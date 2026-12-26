@@ -470,16 +470,20 @@ a.btn{text-decoration:none;display:inline-block}
 <script>
 /* Empresa en uso: cada una con su logo, colores, contacto y numeración. Sin empresa (ingreso o panel de Urbantia) se usa la marca general */
 const LOGO_GENERAL = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijk5IDk1IDYzMSA1MTYiIHdpZHRoPSI2MzEiIGhlaWdodD0iNTE2IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlVyYmFudGlhIj48ZyB0cmFuc2Zvcm09IiI+PHBhdGggZmlsbD0iI2ZmZmZmZiIgZD0iTTEzOSAzODlMMjkzIDMwOS41VjM0Mi41TDE3NiA0MDIuNVY1NDFIMzE1VjU3MUgxMzlaTTM3MyAyODdMNDE4IDI2MlY1NzFIMzczWk01NTAgMjU5TDY5MCAzMzUuNVY1NzFINjU2VjM1MUw1ODUgMzExLjVWNTcxSDU1MFoiLz48cGF0aCBmaWxsPSIjYTlhZGIyIiBkPSJNMzE1IDI1MEw1MzIgMTM1VjU3MUg0ODhWMTk1LjVMMzU0LjUgMjY3VjU3MUgzMTVaIi8+PC9nPjwvc3ZnPg==", ICONO_GENERAL = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlVyYmFudGlhIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzFjMjAyNCIvPjxwYXRoIGZpbGw9IiNiNGI4YmQiIGQ9Ik05IDI1TDM1IDExVjUzSDI4VjIyLjVMMTYgMjlWNTNIOVoiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMzkgMjQuNUw1NyAzNFY1M0g1MVYzNy44TDQ1IDM0LjZWNTNIMzlaIi8+PC9zdmc+", SOPORTE = "hola@urbantia.com.ar";
+/* Ingreso propio de una empresa (por ejemplo /mola): muestra su marca antes de entrar y abre su panel. SITIOS: empresa → carpeta */
+const SITIO = null, SITIOS = {"60200000-0000-4000-b000-000000000001": "mola"}, BASE = SITIO ? "../" : "./";
+const urlBase = () => new URL(BASE, location.origin + location.pathname).href;
+const linkIngreso = () => urlBase() + (SITIOS[S.emp] ? SITIOS[S.emp] + "/" : "");
 const EMP = () => (S.empresas || []).find(e => e.id === S.emp) || null;
 const colorOk = (c, d) => /^#[0-9a-f]{6}$/i.test(c || "") ? c : d;
 const imgOk = u => /^(data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+|img\/[\w.-]+)$/.test(u || "") ? u : "";
 const sobre = c => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b > .36 ? "#14212d" : "#ffffff"; };
-function marca(){ const e = EMP(), m = (e && e.marca) || {}, c = (e && e.contacto) || {}, logo = imgOk(m.logo);
-  return { nombre: e ? e.nombre : "Urbantia", logo: logo || (e ? "" : LOGO_GENERAL), papel: imgOk(m.papel) || logo, color: colorOk(m.color, e ? "#14293b" : "#1c2024"), acento: colorOk(m.acento, e ? "#1f4e79" : "#3a424c"), email: c.email || "", telefono: c.telefono || "" }; }
+function marca(){ const e = EMP() || (!S.uid && SITIO) || null, m = (e && e.marca) || {}, c = (e && e.contacto) || {}, logo = imgOk(m.logo);
+  return { propia: !!e, nombre: e ? e.nombre : "Urbantia", logo: logo || (e ? "" : LOGO_GENERAL), papel: imgOk(m.papel) || logo, color: colorOk(m.color, e ? "#14293b" : "#1c2024"), acento: colorOk(m.acento, e ? "#1f4e79" : "#3a424c"), email: c.email || "", telefono: c.telefono || "" }; }
 const logoPapel = () => { const m = marca(); return m.papel ? `<img src="${esc(m.papel)}" alt="${esc(m.nombre)}">` : `<b>${esc(m.nombre)}</b>`; };
 function ponerMarca(){ const m = marca(), r = document.documentElement.style, l = $("#logo"); l.hidden = !m.logo; if (m.logo) l.src = m.logo; l.alt = m.nombre;
   r.setProperty("--marca", m.color); r.setProperty("--sobre-marca", sobre(m.color)); r.setProperty("--acento", m.acento); r.setProperty("--sobre-acento", sobre(m.acento));
-  document.title = EMP() ? "Gestor " + m.nombre : "Gestor de desarrollos"; document.querySelector('meta[name="theme-color"]').content = m.color; document.querySelector('link[rel="icon"]').href = (EMP() && m.logo) || ICONO_GENERAL; }
+  document.title = m.propia ? "Gestor " + m.nombre : "Gestor de desarrollos"; document.querySelector('meta[name="theme-color"]').content = m.color; document.querySelector('link[rel="icon"]').href = (m.propia && m.logo) || ICONO_GENERAL; }
 const ESTADOS = {disponible:"Disponible",reservado:"Reservado",vendido:"Vendido",no_disponible:"No disponible"};
 const EST_PRESU = {abierto:"Vigente",aceptado:"Aceptado",rechazado:"Rechazado",vencido:"Vencido"};
 const EST_RES = {activa:"Activa",firmada:"Boleto firmado",caida:"Caída"};
@@ -759,7 +763,7 @@ async function abrirSesion(){
   S.perfil = yo || { nombre: "", email: s.user.email, telefono: "", activo: false, rol: "agente" };
   if (yo && s.user.email && yo.email !== s.user.email) { S.perfil.email = s.user.email; sb.from("perfiles").update({ email: s.user.email }).eq("id", S.uid).then(() => {}); }
   pintarYo();
-  if (esSuper()) { S.perfil.permisos = PERMISOS.map(p => p[0]); S.emp = sessionStorage.getItem("gestor-empresa"); const m = rutaPedida();
+  if (esSuper()) { S.perfil.permisos = PERMISOS.map(p => p[0]); S.emp = sessionStorage.getItem("gestor-empresa") || (SITIO && SITIO.id) || null; const m = rutaPedida();
     if (m) { const r = await sb.from("proyectos").select("empresa_id").eq("id", m[1]).maybeSingle(); if (r.data) S.emp = r.data.empresa_id; } }
   else if (!S.perfil.activo || !S.perfil.acceso_id) {
     $("#login").hidden = true; ir("proyectos");
@@ -1614,7 +1618,7 @@ $("#adm-nuevo").addEventListener("submit",async e=>{
     const {error}=await sb.functions.invoke("crear-usuario",{body:d});
     if(error){ let msg=errTxt(error); try{ msg=(await error.context.json()).error||msg; }catch(_){} toast(msg); return; }
     const rol=((S.accesos||[]).find(a=>a.id===d.acceso_id)||{}).nombre||"";
-    const txt=`Hola ${d.nombre.split(" ")[0]}, ya tenés acceso al gestor de ${marca().nombre}.\n${location.origin+location.pathname}\nEmail: ${d.email}\nContraseña temporal: ${d.clave}\nCuando entres, cambiala desde “Mis datos”.`;
+    const txt=`Hola ${d.nombre.split(" ")[0]}, ya tenés acceso al gestor de ${marca().nombre}.\n${linkIngreso()}\nEmail: ${d.email}\nContraseña temporal: ${d.clave}\nCuando entres, cambiala desde “Mis datos”.`;
     e.target.reset(); toast("Usuario creado");
     $("#nu-listo").innerHTML=`<p><b>${esc(d.nombre)}</b> ya puede entrar${rol?` con el rol <b>${esc(rol)}</b>`:""}. Copiá sus datos de acceso ahora: la contraseña no se vuelve a mostrar.</p><textarea rows="5" readonly aria-label="Datos de acceso">${esc(txt)}</textarea><div class="acc-cab" style="margin-top:6px"><button type="button" id="nu-copiar">Copiar datos de acceso</button></div>`;
     $("#nu-copiar").onclick=async()=>{ try{ await navigator.clipboard.writeText(txt); toast("Datos copiados"); }catch(_){ $("#nu-listo textarea").select(); toast("Copiá el texto seleccionado"); } };
@@ -1895,7 +1899,7 @@ function verPresu(p){
 /* Imagen de vista previa del proyecto para mandar junto con el texto del presupuesto */
 async function subirVistaPrevia(){ return await imagenPresu(null, "image/jpeg"); }
 /* WhatsApp arma la vista previa a partir de un link: si el proyecto tiene página pública (paginas.json), va en el mensaje */
-async function linkProyecto(){ S.linkProy = ""; if (!NUBE) return; try { const r = await fetch("paginas.json"); if (r.ok) { const u = (await r.json())[S.pid]; if (u) S.linkProy = new URL(u, location.href.split(/[?#]/)[0]).href; } } catch (e) {} }
+async function linkProyecto(){ S.linkProy = ""; if (!NUBE) return; try { const r = await fetch(BASE + "paginas.json"); if (r.ok) { const u = (await r.json())[S.pid]; if (u) S.linkProy = urlBase() + u; } } catch (e) {} }
 async function prepararEnvioWA(p){
   await linkProyecto();
   const b = $("#d-wa"); const caja = $("#d-prev"); let listo = false;
