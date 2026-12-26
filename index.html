@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gestor Mola</title>
+<title>Gestor de desarrollos</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#14293b">
-<link rel="icon" href="img/icono.png">
-<link rel="apple-touch-icon" href="img/icono.png">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxNDI5M2IiLz48cGF0aCBkPSJNMTQgNTBWMjZoMTJ2MjRNMjYgNTBWMTRoMTR2MzZNNDAgNTBWMzJoMTB2MTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxNDI5M2IiLz48cGF0aCBkPSJNMTQgNTBWMjZoMTJ2MjRNMjYgNTBWMTRoMTR2MzZNNDAgNTBWMzJoMTB2MTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Layout: barra negra de marca arriba, resumen de stock, pestañas; tablero de locales por nave; hoja de presupuesto blanca como papel */
 :root{
   --bg:#f4f6f7; --panel:#ffffff; --ink:#14212d; --muted:#5d6470; --line:#dcdfe4; --soft:#eceef1;
-  --brand:#14293b; --on-brand:#ffffff; --accent:#1f4e79; --on-accent:#ffffff;
+  --brand:var(--marca,#14293b); --on-brand:var(--sobre-marca,#ffffff); --accent:var(--acento,#1f4e79); --on-accent:var(--sobre-acento,#ffffff);
   --disp:#1d7a46; --disp-bg:#e2f3e9; --res:#9a6500; --res-bg:#fdf0d2; --ven:#8b2f2c; --ven-bg:#f6e1e0; --nd:#6b7280; --nd-bg:#eceef1;
   --paper:#ffffff; --paper-ink:#111111;
   --f-display:"Montserrat","Helvetica Neue",Arial,sans-serif; --f-body:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0f1114; --panel:#181b20; --ink:#e8eaee; --muted:#9aa1ad; --line:#2c313a; --soft:#22262d;
-  --brand:#0c1a27; --on-brand:#ffffff; --accent:#8fbbe3; --on-accent:#0b1430;
+  --brand:color-mix(in srgb,var(--marca,#14293b) 55%,#05080c); --on-brand:#ffffff; --accent:color-mix(in srgb,var(--acento,#1f4e79) 40%,#ffffff); --on-accent:#0b1430;
   --disp:#6fd39a; --disp-bg:#16301f; --res:#f2c35b; --res-bg:#3a2d0f; --ven:#f0928d; --ven-bg:#3b1a19; --nd:#a2a9b5; --nd-bg:#262a31; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f1114; --panel:#181b20; --ink:#e8eaee; --muted:#9aa1ad; --line:#2c313a; --soft:#22262d;
-  --brand:#0c1a27; --on-brand:#ffffff; --accent:#8fbbe3; --on-accent:#0b1430;
+  --brand:color-mix(in srgb,var(--marca,#14293b) 55%,#05080c); --on-brand:#ffffff; --accent:color-mix(in srgb,var(--acento,#1f4e79) 40%,#ffffff); --on-accent:#0b1430;
   --disp:#6fd39a; --disp-bg:#16301f; --res:#f2c35b; --res-bg:#3a2d0f; --ven:#f0928d; --ven-bg:#3b1a19; --nd:#a2a9b5; --nd-bg:#262a31; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body);margin:0}
@@ -143,6 +143,14 @@ html:not(.nube) .solo-nube,html.nube .solo-local{display:none!important}
 .en-render #resumen,.en-render #f-planta,.en-render #v-locales>.leyenda{display:none}
 .en-render #v-locales .barra{padding-top:4px}
 .lista-locs b,.lista-locs .pr{white-space:nowrap}.lista-locs .muted{font-size:12px}
+
+/* empresas */
+#logo{object-fit:contain}
+.emp-card img{width:40px;height:40px;object-fit:contain;border-radius:6px;padding:3px}
+.emp-card h3{margin:0;font:700 16px/1.2 var(--f-display)}
+.emp-logo{display:inline-flex;align-items:center;justify-content:center;min-width:88px;height:56px;padding:6px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:#6b7280}
+.emp-logo img{max-width:140px;max-height:44px}
+#adm-emp input[type=color]{height:40px;padding:4px}
 
 </style>
 <style>
@@ -291,9 +299,9 @@ a.btn{text-decoration:none;display:inline-block}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <img src="img/icono.png" alt="Mola">
+  <img id="logo" src="" alt="">
   <button id="volver" hidden title="Volver a los proyectos">← Proyectos</button>
-  <div class="tit-caja"><h1 id="tit">Gestor Mola</h1><div class="sub" id="sub">Coldwell Banker</div></div>
+  <div class="tit-caja"><h1 id="tit">Gestor de desarrollos</h1><div class="sub" id="sub"></div></div>
   <button id="yo" title="Mis datos de contacto">Mis datos</button>
   <button id="salir" class="solo-nube" title="Cerrar sesión en este dispositivo">Salir</button>
   <nav class="tabs" aria-label="Secciones">
@@ -305,7 +313,19 @@ a.btn{text-decoration:none;display:inline-block}
   <div class="estado-conn" id="conn">Cargando…</div>
   <div class="resumen" id="resumen"></div>
 
-  <section class="vista" id="v-proyectos">
+  <section class="vista" id="v-empresas" hidden>
+    <div class="barra"><h2>Empresas</h2><span class="muted">Cada una ve solo sus proyectos, clientes y usuarios.</span></div>
+    <div class="pgrid" id="emp-lista"><div class="vacio">Cargando empresas…</div></div>
+    <h3 class="sec-t">Nueva empresa</h3>
+    <form class="acc-card nuevo" id="emp-nueva" autocomplete="off" novalidate>
+      <div class="dos"><div><label for="en-nom">Nombre</label><input id="en-nom" maxlength="80"></div><div><label for="en-pre">Letras para numerar presupuestos (hasta 5)</label><input id="en-pre" maxlength="5" placeholder="Ej: M → M-0001"></div></div>
+      <div class="dos"><div><label for="en-mail">Email de contacto (sale en los presupuestos)</label><input id="en-mail" type="email"></div><div><label for="en-tel">Teléfono</label><input id="en-tel" type="tel"></div></div>
+      <div class="acc-cab" style="margin-top:10px"><button class="prim" id="en-ok" type="submit">Crear empresa</button></div>
+      <div class="muted" style="font-size:12px;margin-top:6px">Se crea con los roles Administrador y Asesor. Después cargás su logo y su primer usuario.</div>
+    </form>
+  </section>
+
+  <section class="vista" id="v-proyectos" hidden>
     <div class="barra"><h2>Proyectos</h2><input id="proy-buscar" type="search" placeholder="Buscar proyecto, localidad, desarrolladora…" aria-label="Buscar proyectos" style="max-width:300px" autocomplete="off"><label class="chk-in"><input type="checkbox" id="ver-archivados"> Ver archivados</label><button id="btn-admin" hidden>Administración</button><button class="prim" id="btn-nuevo-proy" hidden>Nuevo proyecto</button></div>
     <div class="pgrid" id="proy-lista"><div class="vacio">Cargando proyectos…</div></div>
   </section>
@@ -361,6 +381,7 @@ a.btn{text-decoration:none;display:inline-block}
 
   <section class="vista" id="v-admin" hidden>
     <div class="barra"><h2>Administración</h2><span class="muted"><span class="solo-local">Módulos y copia de seguridad.</span><span class="solo-nube">Usuarios, roles, módulos y copia de seguridad.</span></span></div>
+    <h3 class="sec-t">Empresa</h3><div id="adm-emp"></div>
     <h3 class="sec-t">Módulos</h3><div id="adm-mod"></div>
     <h3 class="sec-t">Copia de seguridad</h3><div class="acc-card"><p class="solo-local" style="margin:0 0 10px">Los datos viven solo en este navegador. Descargá una copia seguido, y usala para pasar los datos a otra computadora.</p><p class="solo-nube" style="margin:0 0 10px">Los datos están en la base compartida. La copia baja todos los datos cargados, sin las fotos y planos subidos.</p><div class="acc-cab"><button class="prim" id="bk-bajar">Descargar copia</button><label class="btn solo-local" for="bk-file" style="margin:0;color:var(--ink);font-size:14px">Restaurar una copia</label><input id="bk-file" type="file" accept=".json" hidden></div><div id="bk-conf"></div></div>
     <div class="solo-nube"><h3 class="sec-t">Nuevo usuario</h3>
@@ -384,7 +405,7 @@ a.btn{text-decoration:none;display:inline-block}
 
 <div class="login" id="login" hidden>
   <form id="f-login" autocomplete="on" novalidate>
-    <div class="marca"><img src="img/icono.png" alt="Mola"><div><h2>Gestor Mola</h2><div class="muted">Mola Construcciones</div></div></div>
+    <div class="marca"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxNDI5M2IiLz48cGF0aCBkPSJNMTQgNTBWMjZoMTJ2MjRNMjYgNTBWMTRoMTR2MzZNNDAgNTBWMzJoMTB2MTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" alt=""><div><h2>Gestor de desarrollos</h2><div class="muted">Urbantia</div></div></div>
     <div data-modo="crear"><label for="l-nombre">Nombre y apellido</label><input id="l-nombre" autocomplete="name"></div>
     <div data-modo="crear"><label for="l-tel">Teléfono / WhatsApp</label><input id="l-tel" type="tel" autocomplete="tel"></div>
     <div data-modo="entrar crear olvide"><label for="l-mail">Email</label><input id="l-mail" type="email" name="email" autocomplete="username" inputmode="email"></div>
@@ -403,7 +424,18 @@ a.btn{text-decoration:none;display:inline-block}
 <script src="lib/three-r170.min.js"></script>
 <script src="lib/supabase-2.121.0.js"></script>
 <script>
-const LOGO = "img/icono.png", LOGO_PAPEL = "img/logo-papel.png";
+/* Empresa en uso: cada una con su logo, colores, contacto y numeración. Sin empresa (ingreso o panel de Urbantia) se usa la marca general */
+const LOGO_GENERAL = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxNDI5M2IiLz48cGF0aCBkPSJNMTQgNTBWMjZoMTJ2MjRNMjYgNTBWMTRoMTR2MzZNNDAgNTBWMzJoMTB2MTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=", SOPORTE = "hola@urbantia.com.ar";
+const EMP = () => (S.empresas || []).find(e => e.id === S.emp) || null;
+const colorOk = (c, d) => /^#[0-9a-f]{6}$/i.test(c || "") ? c : d;
+const imgOk = u => /^(data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+|img\/[\w.-]+)$/.test(u || "") ? u : "";
+const sobre = c => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b > .36 ? "#14212d" : "#ffffff"; };
+function marca(){ const e = EMP(), m = (e && e.marca) || {}, c = (e && e.contacto) || {}, logo = imgOk(m.logo);
+  return { nombre: e ? e.nombre : "Urbantia", logo: logo || (e ? "" : LOGO_GENERAL), papel: imgOk(m.papel) || logo, color: colorOk(m.color, "#14293b"), acento: colorOk(m.acento, "#1f4e79"), email: c.email || "", telefono: c.telefono || "" }; }
+const logoPapel = () => { const m = marca(); return m.papel ? `<img src="${esc(m.papel)}" alt="${esc(m.nombre)}">` : `<b>${esc(m.nombre)}</b>`; };
+function ponerMarca(){ const m = marca(), r = document.documentElement.style, l = $("#logo"); l.hidden = !m.logo; if (m.logo) l.src = m.logo; l.alt = m.nombre;
+  r.setProperty("--marca", m.color); r.setProperty("--sobre-marca", sobre(m.color)); r.setProperty("--acento", m.acento); r.setProperty("--sobre-acento", sobre(m.acento));
+  document.title = EMP() ? "Gestor " + m.nombre : "Gestor de desarrollos"; document.querySelector('meta[name="theme-color"]').content = m.color; document.querySelector('link[rel="icon"]').href = m.logo || LOGO_GENERAL; }
 const ESTADOS = {disponible:"Disponible",reservado:"Reservado",vendido:"Vendido",no_disponible:"No disponible"};
 const EST_PRESU = {abierto:"Vigente",aceptado:"Aceptado",rechazado:"Rechazado",vencido:"Vencido"};
 const EST_RES = {activa:"Activa",firmada:"Boleto firmado",caida:"Caída"};
@@ -421,7 +453,7 @@ const precioDe = l => (l && l.precio!=null) ? l.precio : (l && l.m2 && l.usdM2) 
 /* Cochera: se suma como renglón aparte al presupuesto y al total de la reserva (precio en Proyecto → Condiciones) */
 const cocheraCfg = () => ({ nombre: S.cond.cocheraNombre || "Cochera", precio: +S.cond.cocheraPrecio || 0 });
 const usdM2De = l => l.usdM2 || (l.m2 && precioDe(l) ? precioDe(l) / l.m2 : null);
-/* Precio estimado: valor de relleno, no sale de la lista de Mola. Se ve con “≈” y sale avisado en presupuestos y listas hasta confirmarlo en la ficha */
+/* Precio estimado: valor de relleno, no sale de la lista de la empresa. Se ve con “≈” y sale avisado en presupuestos y listas hasta confirmarlo en la ficha */
 const esEstimado = l => !!(l && l.extras && l.extras.precio_estimado && precioDe(l));
 const precioTxt = l => precioDe(l) ? (esEstimado(l) ? "≈ " : "") + usd(precioDe(l)) : "Sin precio";
 const ordenLoc = (a,b) => (a.orden??0)-(b.orden??0);
@@ -439,14 +471,17 @@ function crearBaseNube(url, clave){
     download: async r => { if (!propia(r)) return s.download(r); try { const q = await fetch(r); if (!q.ok) throw new Error("No se encontró " + r); return { data: await q.blob(), error: null }; } catch (error) { return { data: null, error }; } },
     createSignedUrls: async (rs, t) => { const de = [...new Set(rs.filter(r => !propia(r)))], q = de.length ? await s.createSignedUrls(de, t) : { data: [], error: null };
       return { data: rs.filter(propia).map(r => ({ path: r, signedUrl: r })).concat(q.data || []), error: q.error }; } }; };
+  /* Copia de una sola empresa: cada tabla se limita por empresa o por sus proyectos */
   const TABLAS = { proyectos: "id", unidades: "id", clientes: "id", seguimientos: "id", presupuestos: "id", reservas: "id", cuotas: "id", comentarios: "id", archivos: "id", historial: "id", perfiles: "id", perfiles_acceso: "id", config: "clave" };
   return { from: t => c.from(t), rpc: (n, a) => c.rpc(n, a), auth: c.auth, functions: c.functions, storage: { from: almacen }, channel: n => c.channel(n),
-    respaldo: { exportar: async () => { const datos = {}; for (const [t, k] of Object.entries(TABLAS)) { const r = await todas(() => c.from(t).select("*").order(k)); if (r.error) throw r.error; datos[t] = r.data; }
+    respaldo: { exportar: async (emp, ids) => { const datos = { empresas: S.empresas.filter(e => e.id === emp) }, porPadre = { seguimientos: "clientes", comentarios: "unidades" };
+      for (const [t, k] of Object.entries(TABLAS)) { const pa = porPadre[t], q = () => pa ? c.from(t).select(`*, ${pa}!inner(proyecto_id)`).in(pa + ".proyecto_id", ids) : ["unidades", "clientes", "reservas", "cuotas", "archivos"].includes(t) ? c.from(t).select("*").in("proyecto_id", ids) : c.from(t).select("*").eq("empresa_id", emp);
+        const r = await todas(() => q().order(k)); if (r.error) throw r.error; datos[t] = pa ? r.data.map(({ [pa]: _, ...f }) => f) : r.data; }
       return { sistema: "gestor-mola-nube", version: 1, fecha: new Date().toISOString(), datos }; } } };
 }
 
 const NUBE = true, sb = crearBaseNube("https://fixzzezpmbzqxdebrmtg.supabase.co", "sb_publishable_eHo7SR5dptm4wR-5HdzDGA_nh6eL63m");
-const nroTxt = n => "M-" + String(n||0).padStart(4,"0");
+const nroTxt = n => ((EMP() || {}).prefijo || "P") + "-" + String(n||0).padStart(4,"0");
 const errTxt = e => { const m = String((e && (e.message || e.error_description)) || e || "Error");
   if (/Invalid login credentials/i.test(m)) return "Email o contraseña incorrectos.";
   if (/Email not confirmed/i.test(m)) return "Tu cuenta está pendiente: un administrador tiene que habilitarla.";
@@ -489,8 +524,8 @@ $("#f-login").addEventListener("submit", async e => {
 $("#salir").onclick = async () => {
   $("#adm-nuevo").reset(); $("#nu-listo").innerHTML = "";
   await sb.auth.signOut();
-  S.cargado = false; S.perfil = null; S.uid = null; S.proyectos = []; S.locales = {}; S.presus = []; S.reservas = []; S.hist = []; S.clientes = []; S.cuotas = [];
-  pintarYo(); renderTodo(); mostrarLogin("", "entrar");
+  S.cargado = false; S.perfil = null; S.uid = null; S.proyectos = []; S.locales = {}; S.presus = []; S.reservas = []; S.hist = []; S.clientes = []; S.cuotas = []; S.pid = null; S.todo = null; S.portadas = null; S.portadasRutas = null; S.equipo = []; S.accesos = []; S.empresas = []; S.emp = null; S.panel = null; S.config = {}; sessionStorage.removeItem("gestor-empresa"); $("#emp-lista").innerHTML = ""; $("#proy-lista").innerHTML = ""; $("#adm-equipo").innerHTML = ""; $("#adm-acc").innerHTML = ""; $("#adm-emp").innerHTML = "";
+  ponerMarca(); ir("proyectos"); pintarYo(); renderTodo(); mostrarLogin("", "entrar");
 };
 
 /* Datos: se leen todos los proyectos activos de una vez (el sistema filtra por el proyecto elegido) */
@@ -506,18 +541,21 @@ async function todas(consulta){
     if (!r.data || r.data.length < 1000) return { data: filas, error: null };
   }
 }
+/* La base ya limita a cada uno a su empresa. Urbantia ve todas: cuando entra a una, se piden solo los datos de esa. */
 async function leerTodo(){
+  const sup = esSuper(), pry = await deEmpresa(sb.from("proyectos").select("*")).order("orden").order("creado"); if (pry.error) throw pry.error;
+  const ids = pry.data.map(p => p.id), pro = c => sup ? c.in("proyecto_id", ids) : c;
   const q = await Promise.all([
-    sb.from("proyectos").select("*").order("orden").order("creado"),
-    todas(() => sb.from("unidades").select("*").order("orden").order("id")),
-    todas(() => sb.from("presupuestos").select("*").order("nro", { ascending: false })),
-    todas(() => sb.from("reservas").select("*").order("fecha", { ascending: false }).order("id")),
-    sb.from("historial").select("ts,texto,unidad_id,proyecto_id,usuario").order("id", { ascending: false }).limit(600),
-    sb.from("perfiles").select("id,nombre,telefono,email,rol,activo,creado,acceso_id").order("creado"),
-    todas(() => sb.from("clientes").select("*").order("actualizado", { ascending: false }).order("id")),
-    todas(() => sb.from("cuotas").select("*").order("vencimiento").order("id")),
-    sb.from("perfiles_acceso").select("*").order("orden"),
-    sb.from("config").select("clave,valor")
+    pry,
+    todas(() => pro(sb.from("unidades").select("*")).order("orden").order("id")),
+    todas(() => deEmpresa(sb.from("presupuestos").select("*")).order("nro", { ascending: false })),
+    todas(() => pro(sb.from("reservas").select("*")).order("fecha", { ascending: false }).order("id")),
+    deEmpresa(sb.from("historial").select("ts,texto,unidad_id,proyecto_id,usuario")).order("id", { ascending: false }).limit(600),
+    deEmpresa(sb.from("perfiles").select("id,nombre,telefono,email,rol,activo,creado,acceso_id")).order("creado"),
+    todas(() => pro(sb.from("clientes").select("*")).order("actualizado", { ascending: false }).order("id")),
+    todas(() => pro(sb.from("cuotas").select("*")).order("vencimiento").order("id")),
+    deEmpresa(sb.from("perfiles_acceso").select("*")).order("orden"),
+    deEmpresa(sb.from("config").select("clave,valor"))
   ]);
   /* config es opcional: si no se puede leer, el sistema carga igual con los valores por defecto */
   const err = q.slice(0, 9).find(r => r.error); if (err) throw err.error;
@@ -532,10 +570,44 @@ async function leerTodo(){
     config: Object.fromEntries((cf || []).map(c => [c.clave, c.valor]))
   };
 }
+const deEmpresa = c => esSuper() ? c.eq("empresa_id", S.emp) : c;
+/* Empresas que puede ver la persona (una, salvo Urbantia) y cuál está en uso */
+async function leerEmpresas(){
+  const r = await sb.from("empresas").select("*").order("nombre"); if (r.error) throw r.error; S.empresas = r.data || [];
+  if (!esSuper()) S.emp = S.perfil.empresa_id || (S.empresas[0] || {}).id || null; else if (S.emp && !EMP()) S.emp = null;
+}
+async function leerPanel(){
+  const [p, u] = await Promise.all([todas(() => sb.from("proyectos").select("id,nombre,empresa_id,estado").order("id")), todas(() => sb.from("perfiles").select("id,empresa_id,activo,rol").order("id"))]);
+  if (p.error || u.error) throw p.error || u.error; S.panel = { proyectos: p.data, perfiles: u.data };
+}
+const suspendida = () => { const e = EMP(); return !!e && e.estado === "suspendida" && !esSuper(); };
+function avisoSuspendida(){ S.todo = null; S.proyectos = []; S.pid = null; S.cargado = false; filtrarProyecto(); cerrarDrawer(); ir("proyectos");
+  $("#proy-lista").innerHTML = `<div class="vacio"><b>El acceso de ${esc(marca().nombre)} está suspendido.</b><br>Los datos siguen guardados. Para reactivarlo escribí a ${SOPORTE}.</div>`; $("#conn").textContent = "Acceso suspendido"; }
+/* Urbantia: entrar a una empresa o volver al panel */
+async function usarEmpresa(id){ S.emp = id; S.pid = null; S.todo = null; S.proyectos = []; S.equipo = []; S.accesos = []; S.portadas = null; S.portadasRutas = null; S.cargado = false; filtrarProyecto(); if (id) sessionStorage.setItem("gestor-empresa", id); else sessionStorage.removeItem("gestor-empresa");
+  $("#adm-nuevo").reset(); $("#nu-listo").innerHTML = ""; ponerMarca(); ir(id ? "proyectos" : "empresas"); renderProyectos(); await cargar(); }
+function renderEmpresas(){
+  const caja = $("#emp-lista"), P0 = S.panel || { proyectos: [], perfiles: [] };
+  caja.innerHTML = (S.empresas || []).map(e => { const m = e.marca || {}, us = P0.perfiles.filter(x => x.empresa_id === e.id && x.activo), pr = P0.proyectos.filter(x => x.empresa_id === e.id), logo = imgOk(m.logo);
+    return `<div class="acc-card emp-card" data-id="${esc(e.id)}"><div class="acc-cab">${logo ? `<img src="${esc(logo)}" alt="" style="background:${colorOk(m.color, "#14293b")}">` : ""}<h3>${esc(e.nombre)}</h3><span class="pill ${e.estado === "activa" ? "p-aceptado" : "p-vencido"}">${e.estado === "activa" ? "Activa" : "Suspendida"}</span></div>
+      <div class="muted">${pr.length} proyecto${pr.length === 1 ? "" : "s"} · ${us.length} usuario${us.length === 1 ? "" : "s"}${us.some(x => x.rol === "admin") ? "" : " · falta crear su administrador"}</div>
+      <div class="acc-cab" style="margin-top:10px"><button class="prim" data-e="entrar">Entrar</button><button data-e="admin">Usuarios y marca</button><button data-e="estado" class="${e.estado === "activa" ? "peligro" : ""}">${e.estado === "activa" ? "Suspender" : "Reactivar"}</button></div></div>`; }).join("") || `<div class="vacio">Todavía no hay empresas.</div>`;
+  caja.querySelectorAll("[data-id]").forEach(c => { const id = c.dataset.id, e = S.empresas.find(x => x.id === id);
+    c.querySelector('[data-e="entrar"]').onclick = () => usarEmpresa(id);
+    c.querySelector('[data-e="admin"]').onclick = async () => { await usarEmpresa(id); ir("admin"); };
+    c.querySelector('[data-e="estado"]').onclick = async ev => { const b = ev.target, act = e.estado === "activa"; if (act && b.dataset.conf !== "1") { b.dataset.conf = "1"; b.textContent = "¿Suspender? Nadie de la empresa va a poder entrar"; return; }
+      await guardar("guardarEmpresa", [id, { estado: act ? "suspendida" : "activa" }], act ? "Empresa suspendida" : "Empresa reactivada", b); }; });
+}
+$("#emp-nueva").addEventListener("submit", async ev => { ev.preventDefault(); const v = s => $(s).value.trim(), nombre = v("#en-nom"), prefijo = v("#en-pre").toUpperCase(), email = v("#en-mail");
+  if (!nombre) { toast("Poné el nombre de la empresa"); return; } if (!/^[A-Z0-9]{1,5}$/.test(prefijo)) { toast("Poné de 1 a 5 letras o números para numerar los presupuestos"); return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast("Ese email no es válido"); return; }
+  const r = await guardar("guardarEmpresa", [null, { nombre, prefijo, contacto: { email, telefono: v("#en-tel") } }], "Empresa creada", $("#en-ok")); $("#en-ok").disabled = false;
+  if (r) { ev.target.reset(); await usarEmpresa(r.id); ir("admin"); } });
+
 function aplicar(d, deCopia){
   S.todo = d; S.proyectos = d.proyectos; S.equipo = d.equipo || []; S.accesos = d.accesos || []; S.config = d.config || {};
   S.asesores = S.equipo.filter(p => p.activo).map(p => ({ id: p.id, nombre: p.nombre || p.email, telefono: p.telefono, email: p.email }));
-  const mio = S.equipo.find(p => p.id === S.uid); if (mio) S.perfil = mio;
+  const mio = S.equipo.find(p => p.id === S.uid); if (mio) S.perfil = { ...S.perfil, ...mio };
   S.cargado = true;
   if (S.pid && !S.proyectos.find(p => p.id === S.pid)) S.pid = null;
   filtrarProyecto(); pintarYo();
@@ -559,7 +631,13 @@ function filtrarProyecto(){
 }
 async function cargar(){
   if (!S.uid) return;
-  try { aplicar(await leerTodo()); }
+  const uid = S.uid; let emp;
+  try {
+    await leerEmpresas(); if (S.uid !== uid) return; emp = S.emp; ponerMarca(); if (suspendida()) { avisoSuspendida(); return; }
+    if (esSuper() && !S.emp) { await leerPanel(); if (S.emp || S.uid !== uid) return; renderEmpresas(); pintarYo(); $("#conn").textContent = "Datos al día · " + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }); return; }
+    const d = await leerTodo(); if (S.emp !== emp || S.uid !== uid) return; /* cambió de empresa mientras leía */
+    aplicar(d);
+  }
   catch (e) { $("#conn").textContent = "No se pudieron leer los datos: " + errTxt(e); }
 }
 let recargaPend = null;
@@ -567,7 +645,7 @@ function recargarPronto(){ if (S.vista === "admin") { S.pendRef = true; return; 
 function suscribir(){
   if (S.canal) return;
   S.canal = sb.channel("cambios");
-  ["proyectos", "unidades", "presupuestos", "reservas", "historial", "perfiles", "clientes", "cuotas"].forEach(t => S.canal.on("postgres_changes", { event: "*", schema: "public", table: t }, recargarPronto));
+  ["proyectos", "unidades", "presupuestos", "reservas", "historial", "perfiles", "clientes", "cuotas", "empresas"].forEach(t => S.canal.on("postgres_changes", { event: "*", schema: "public", table: t }, recargarPronto));
   ["comentarios", "archivos"].forEach(t => S.canal.on("postgres_changes", { event: "*", schema: "public", table: t }, p => { const id = (p.new && p.new.unidad_id) || (p.old && p.old.unidad_id); if (S.fichaAbierta && S.fichaAbierta === id) cargarExtrasLocal(id); }));
   S.canal.on("postgres_changes", { event: "*", schema: "public", table: "seguimientos" }, p => { const id = (p.new && p.new.cliente_id) || (p.old && p.old.cliente_id); if (S.clienteAbierto && S.clienteAbierto === id) cargarSeguimientos(id); });
   S.canal.subscribe();
@@ -575,7 +653,9 @@ function suscribir(){
 
 /* Operaciones */
 const aNull = v => v === "" || v == null || Number.isNaN(v) ? "" : v;
+const suya = () => ({ empresa_id: S.emp });
 const OPS = {
+  async guardarEmpresa(id, campos){ const q = id ? sb.from("empresas").update(campos).eq("id", id).select().single() : sb.from("empresas").insert(campos).select().single(); const { data, error } = await q; if (error) throw error; return { id: data.id }; },
   async guardarLocal(id, c){ const { error } = await sb.rpc("guardar_unidad", { p_id: id, c }); if (error) throw error; return {}; },
   async crearPresupuesto(p){ const { data, error } = await sb.rpc("crear_presupuesto", { p: { ...p, proyecto_id: S.pid, cliente_id: p.clienteId || null } }); if (error) throw error; return { id: data.id, numero: nroTxt(data.nro) }; },
   async estadoPresupuesto(id, estado){ const { error } = await sb.rpc("estado_presupuesto", { p_id: id, p_estado: estado }); if (error) throw error; return {}; },
@@ -583,9 +663,9 @@ const OPS = {
   async cerrarReserva(id, tipo){ const { error } = await sb.rpc("cerrar_reserva", { p_id: id, p_tipo: tipo }); if (error) throw error; return {}; },
   async guardarPerfil(d){ const { data, error } = await sb.from("perfiles").update({ nombre: d.nombre, telefono: d.telefono }).eq("id", S.uid).select().single(); if (error) throw error; return { perfil: data }; },
   async cambiarPerfil(id, campos){ const { error } = await sb.from("perfiles").update(campos).eq("id", id); if (error) throw error; return {}; },
-  async guardarAcceso(id, campos){ const q = id ? sb.from("perfiles_acceso").update(campos).eq("id", id) : sb.from("perfiles_acceso").insert(campos); const { error } = await q; if (error) throw error; return {}; },
+  async guardarAcceso(id, campos){ const q = id ? sb.from("perfiles_acceso").update(campos).eq("id", id) : sb.from("perfiles_acceso").insert({ ...campos, ...suya() }); const { error } = await q; if (error) throw error; return {}; },
   async borrarAcceso(id){ const { error } = await sb.from("perfiles_acceso").delete().eq("id", id); if (error) throw error; return {}; },
-  async guardarProyecto(id, campos){ const q = id ? sb.from("proyectos").update(campos).eq("id", id).select().single() : sb.from("proyectos").insert(campos).select().single(); const { data, error } = await q; if (error) throw error; await sb.rpc("registrar", { p_texto: (id ? "Proyecto actualizado: " : "Proyecto nuevo: ") + data.nombre, p_unidad: null, p_proyecto: data.id }); return { id: data.id }; },
+  async guardarProyecto(id, campos){ const q = id ? sb.from("proyectos").update(campos).eq("id", id).select().single() : sb.from("proyectos").insert({ ...campos, ...suya() }).select().single(); const { data, error } = await q; if (error) throw error; await sb.rpc("registrar", { p_texto: (id ? "Proyecto actualizado: " : "Proyecto nuevo: ") + data.nombre, p_unidad: null, p_proyecto: data.id }); return { id: data.id }; },
   async nuevaUnidad(campos){ const { data, error } = await sb.from("unidades").insert({ ...campos, proyecto_id: S.pid }).select().single(); if (error) throw error; await sb.rpc("registrar", { p_texto: "Unidad nueva: " + data.codigo, p_unidad: data.id, p_proyecto: S.pid }); return { id: data.id }; },
   async borrarUnidad(id){ const u = S.locales[id]; const { error } = await sb.from("unidades").delete().eq("id", id); if (error) throw error; await sb.rpc("registrar", { p_texto: "Unidad borrada: " + (u ? u.codigo : id), p_unidad: null, p_proyecto: S.pid }); return {}; },
   async importarUnidades(filas){ const tandas = {}; filas.forEach(f => { const k = Object.keys(f).sort().join(); (tandas[k] = tandas[k] || []).push({ ...f, proyecto_id: S.pid }); });
@@ -607,7 +687,7 @@ const OPS = {
     if (S.pid === id) { S.pid = null; }
     return {};
   },
-  async guardarConfig(clave, valor){ const { error } = await sb.from("config").upsert({ clave, valor }, { onConflict: "clave" }); if (error) throw error; await sb.rpc("registrar", { p_texto: "Configuración: " + clave + " = " + JSON.stringify(valor), p_unidad: null, p_proyecto: null }); return {}; }
+  async guardarConfig(clave, valor){ const { error } = await sb.from("config").upsert({ clave, valor, empresa_id: S.emp }, { onConflict: "empresa_id,clave" }); if (error) throw error; await sb.rpc("registrar", { p_texto: "Configuración: " + clave + " = " + JSON.stringify(valor), p_unidad: null, p_proyecto: null, p_empresa: S.emp }); return {}; }
 };
 async function guardar(fn, args, msg, boton){
   if (boton) boton.disabled = true; document.body.classList.add("cargando"); toast("Guardando…");
@@ -627,14 +707,16 @@ async function iniciarSesion(){
   S.perfil = yo || { nombre: "", email: s.user.email, telefono: "", activo: false, rol: "agente" };
   if (yo && s.user.email && yo.email !== s.user.email) { S.perfil.email = s.user.email; sb.from("perfiles").update({ email: s.user.email }).eq("id", S.uid).then(() => {}); }
   pintarYo();
-  if (!S.perfil.activo || !S.perfil.acceso_id) {
+  if (esSuper()) { S.perfil.permisos = PERMISOS.map(p => p[0]); S.emp = sessionStorage.getItem("gestor-empresa"); const m = location.hash.match(/^#([0-9a-f-]{36})\//);
+    if (m) { const r = await sb.from("proyectos").select("empresa_id").eq("id", m[1]).maybeSingle(); if (r.data) S.emp = r.data.empresa_id; } }
+  else if (!S.perfil.activo || !S.perfil.acceso_id) {
     $("#login").hidden = true; ir("proyectos");
     $("#proy-lista").innerHTML = `<div class="vacio"><b>${S.perfil.activo ? "Tu cuenta todavía no tiene un rol asignado." : "Tu cuenta está pendiente de habilitación."}</b><br>Avisale a un administrador del equipo para que le asigne acceso desde la pestaña Administración. Después recargá esta página.</div>`;
     $("#conn").textContent = "Cuenta pendiente de habilitación · " + (S.perfil.email || ""); return;
   }
   $("#login").hidden = true;
   await cargar(); suscribir();
-  irDesdeHash();
+  if (suspendida()) return; irDesdeHash();
   if (!S.perfil.telefono) setTimeout(() => misDatos("Completá tu nombre y teléfono: van a salir en los presupuestos y reservas que hagas."), 800);
 }
 sb.auth.onAuthStateChange((ev, session) => {
@@ -644,12 +726,13 @@ sb.auth.onAuthStateChange((ev, session) => {
 
 const clavePersona = n => String(n||"").trim().toLowerCase().replace(/\s+/g," ");
 function asesorDe(nombre){ const k=clavePersona(nombre); return (S.asesores||[]).find(a=>clavePersona(a.nombre)===k)||null; }
-/* Mail de contacto que ve el cliente en presupuestos y WhatsApp, sea quien sea el asesor */
-const MAIL_CONTACTO = "hola@urbantia.com.ar";
+/* Mail de contacto que ve el cliente en presupuestos y WhatsApp: el de la empresa, sea quien sea el asesor */
+const mailContacto = a => marca().email || (a && a.email) || "";
 function contactoTxt(a){ return a?[a.telefono,a.email].filter(Boolean).join(" · "):""; }
 /* ---------- ficha del local: planos, fotos y comentarios internos ---------- */
 const TIPOS_ARCH = { foto: "Foto", plano: "Plano", documento: "Documento" };
-const esAdmin = () => !!(S.perfil && S.perfil.rol === "admin" && S.perfil.activo);
+const esSuper = () => !!(S.perfil && S.perfil.rol === "super" && S.perfil.activo);
+const esAdmin = () => esSuper() || !!(S.perfil && S.perfil.rol === "admin" && S.perfil.activo);
 const fechaHora = ts => { const d = new Date(ts); return d.toLocaleDateString("es-AR") + " " + d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }); };
 const pesoTxt = b => b > 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
 
@@ -713,7 +796,7 @@ async function cargarExtrasLocal(id){
       try {
         const { blob, ext, mime } = await prepararArchivo(f);
         if (blob.size > 15 * 1048576) throw new Error(`${f.name} pesa más de 15 MB`);
-        const ruta = `${id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${f.name.replace(/\.[^.]+$/, "").normalize("NFD").replace(/[^\w-]+/g, "_").slice(0, 60)}.${ext}`;
+        const ruta = `${S.emp}/${id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${f.name.replace(/\.[^.]+$/, "").normalize("NFD").replace(/[^\w-]+/g, "_").slice(0, 60)}.${ext}`;
         const up = await sb.storage.from("archivos").upload(ruta, blob, { contentType: mime, upsert: false });
         if (up.error) throw up.error;
         const ins = await sb.from("archivos").insert({ unidad_id: id, proyecto_id: S.pid, tipo, nombre: f.name, ruta, bytes: blob.size });
@@ -773,7 +856,7 @@ function misDatos(msg){
       if (error) { toast(errTxt(error)); return; }
     }
     const r = await guardar("guardarPerfil", [{ nombre, telefono: $("#m-tel").value.trim() }], "Tus datos quedaron guardados", e.target);
-    if (r && r.perfil) { S.perfil = r.perfil; pintarYo(); cerrarDrawer(); }
+    if (r && r.perfil) { S.perfil = { ...S.perfil, ...r.perfil }; pintarYo(); cerrarDrawer(); }
   };
   $("#drawer").querySelectorAll("[data-clave]").forEach(b => b.onclick = () => {
     const fila = b.closest(".eq"); if (fila.querySelector(".eq-clave")) return;
@@ -832,18 +915,18 @@ function calcularPlantas(){
 }
 
 /* ---------- vistas ---------- */
-const VISTAS = ["proyectos", "locales", "presupuestos", "reservas", "clientes", "cobranzas", "historial", "proyecto", "admin"];
+const VISTAS = ["empresas", "proyectos", "locales", "presupuestos", "reservas", "clientes", "cobranzas", "historial", "proyecto", "admin"];
 function ir(v, pid){
   if (pid !== undefined && pid !== S.pid) { S.pid = pid; S.fPlanta = "todas"; S.fEstado = "todos"; filtrarProyecto(); renderTodo(); }
-  if (v !== "proyectos" && v !== "admin" && !S.pid) v = "proyectos";
+  if (esSuper() && !S.emp) v = "empresas"; else if (v !== "proyectos" && v !== "admin" && !S.pid) v = "proyectos";
   const salia = S.vista === "admin" && v !== "admin"; S.vista = v; if (salia && S.pendRef) { S.pendRef = false; cargar(); }
   VISTAS.forEach(x => { $("#v-" + x).hidden = x !== v; const b = document.querySelector(`nav.tabs button[data-v="${x}"]`); if (b) { if (x === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); } });
   aplicarPermisos();
-  const enProy = !!S.pid && v !== "proyectos";
-  $("nav.tabs").hidden = !enProy; $("#volver").hidden = v === "proyectos"; $("#resumen").hidden = !enProy || !["locales", "presupuestos", "reservas"].includes(v);
+  const enProy = !!S.pid && v !== "proyectos" && v !== "empresas", aEmp = v === "proyectos" && esSuper();
+  $("nav.tabs").hidden = !enProy; $("#volver").hidden = v === "empresas" || (v === "proyectos" && !aEmp); $("#volver").textContent = aEmp ? "← Empresas" : "← Proyectos"; $("#volver").title = aEmp ? "Volver a las empresas" : "Volver a los proyectos"; $("#resumen").hidden = !enProy || !["locales", "presupuestos", "reservas"].includes(v);
   const p = P();
-  $("#tit").textContent = enProy && p ? p.nombre : (v === "admin" ? "Administración" : "Gestor Mola");
-  $("#sub").textContent = enProy && p ? [TIPOS_PROY[p.tipo], p.localidad].filter(Boolean).join(" · ") : (v === "admin" ? "Módulos y copia de seguridad" : "Mola Construcciones");
+  $("#tit").textContent = enProy && p ? p.nombre : (v === "admin" ? "Administración" : "Gestor de desarrollos");
+  $("#sub").textContent = enProy && p ? [TIPOS_PROY[p.tipo], p.localidad].filter(Boolean).join(" · ") : marca().nombre;
   document.querySelector('nav.tabs button[data-v="locales"]').textContent = plural(unidadLbl());
   if (v === "proyecto") renderProyectoTab();
   if (v === "locales" && S.pid) renderTablero(); else { cerrar3D(); document.body.classList.remove("en-render"); }
@@ -854,7 +937,7 @@ function ir(v, pid){
 const plural = w => /[aeiouáéó]$/i.test(w) ? w + "s" : w + "es";
 function irDesdeHash(){ const m = location.hash.match(/^#([0-9a-f-]{36})\/(\w+)$/); if (m && (S.proyectos || []).some(p => p.id === m[1])) ir(m[2], m[1]); else ir(S.pid ? S.vista || "locales" : "proyectos"); }
 document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) ir(b.dataset.v); });
-$("#volver").onclick = () => { S.pid = null; filtrarProyecto(); ir("proyectos"); renderProyectos(); };
+$("#volver").onclick = () => { if (S.vista === "proyectos" && esSuper()) { usarEmpresa(null); return; } S.pid = null; filtrarProyecto(); ir("proyectos"); renderProyectos(); };
 
 /* ---------- pantalla de proyectos ---------- */
 function statsProyecto(pid){
@@ -870,7 +953,7 @@ function statsProyecto(pid){
 const esImagen = ruta => /\.(jpe?g|png|webp|gif)$/i.test(ruta || "");
 async function cargarPortadas(){
   if (!S.uid || !S.proyectos || !S.proyectos.length) return;
-  const { data, error } = await sb.from("archivos").select("proyecto_id,ruta,tipo,favorita,creado").is("unidad_id", null).eq("tipo", "foto").order("creado");
+  const { data, error } = await (c => esSuper() ? c.in("proyecto_id", S.proyectos.map(p => p.id)) : c)(sb.from("archivos").select("proyecto_id,ruta,tipo,favorita,creado")).is("unidad_id", null).eq("tipo", "foto").order("creado");
   if (error || !data) return;
   const elegida = {}; data.filter(a => a.proyecto_id && esImagen(a.ruta)).forEach(a => { const e = elegida[a.proyecto_id]; if (!e || (a.favorita && !e.favorita)) elegida[a.proyecto_id] = a; });
   const rutas = Object.values(elegida).map(a => a.ruta); const urls = {};
@@ -1062,7 +1145,7 @@ function listaPreciosHTML(soloDisp){
   const pags = PLANTAS.map(g => ({ g, us: ls.filter(l => l.planta === g.k) })).filter(x => x.us.length);
   const tabla = ({ g, us }) => `<h2>${esc(g.n)}</h2><table><thead><tr><th>${esc(NIV().subgrupo)}</th><th>Unidad</th><th>Amb.</th><th>Orientación</th><th class="r">Total m²</th><th>Estado</th><th class="r">Precio USD</th><th class="r">USD x m²</th></tr></thead><tbody>${us.map((l, i) => { const d = l.estado === "disponible", nuevo = !i || us[i - 1].nave !== l.nave;
     return `<tr class="${esc(l.estado)}${nuevo ? " piso" : ""}"><td>${nuevo ? esc(l.nave) : ""}</td><td><b>${esc(l.codigo)}</b></td><td>${esc(l.ambientes ?? "")}</td><td>${esc(l.orientacion || "")}</td><td class="r">${num(l.m2, 2)}</td><td>${esc((ESTADOS[l.estado] || "").toUpperCase())}</td><td class="r">${d ? (precioDe(l) ? (esEstimado(l) ? "≈ " : "") + ent(precioDe(l)) : "Consultar") : "—"}</td><td class="r">${d && usdM2De(l) ? ent(usdM2De(l)) : "—"}</td></tr>`; }).join("")}</tbody></table>`;
-  const cab = `<header><img src="${LOGO_PAPEL}" alt="Mola"><div><h1>${esc(p.nombre)}</h1><p>${esc([p.direccion, p.localidad].filter(Boolean).join(", "))} · Lista de precios ${esc(mes)}</p></div></header>`;
+  const cab = `<header>${logoPapel()}<div><h1>${esc(p.nombre)}</h1><p>${esc([p.direccion, p.localidad].filter(Boolean).join(", "))} · Lista de precios ${esc(mes)}</p></div></header>`;
   const pie = `<footer>${k.precio ? `${esc(k.nombre)}: USD ${ent(k.precio)} · ` : ""}Precios sujetos a cambios y a disponibilidad.${ls.some(l => l.estado === "disponible" && esEstimado(l)) ? " ≈ Precio estimado, a confirmar." : ""}</footer>`;
   const cuerpo = soloDisp ? `<section>${cab}${pags.map(tabla).join("") || "<p>No hay unidades disponibles.</p>"}${pie}</section>` : pags.map(x => `<section>${cab}${tabla(x)}${pie}</section>`).join("");
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Lista de precios ${esc(p.nombre)} ${esc(mes)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;600&display=swap"><style>@page{size:A4;margin:10mm 14mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0 auto;max-width:182mm;font:8.6pt/1.2 Inter,Arial,sans-serif;color:#14212d}section{break-after:page}section:last-child{break-after:auto}header{display:flex;gap:16px;align-items:center;margin-bottom:8px}header img{width:78px}h1{font:700 15pt/1.1 Montserrat,Arial;margin:0}header p{margin:3px 0 0;color:#5d6470}h2{font:700 10pt/1 Montserrat,Arial;background:#14293b;color:#fff;margin:8px 0 0;padding:6px 8px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-size:7pt;text-transform:uppercase;text-align:left;color:#5d6470}th,td{padding:1.9px 8px;border-bottom:1px solid #e6e9ec}.piso td{border-top:1.2px solid #14293b}.r{text-align:right}.vendido td{color:#8b949e}.vendido td:nth-child(6){color:#b3322d}.reservado td:nth-child(6){color:#9a6500}.disponible td{background:#e2f3e9;font-weight:600}footer{margin-top:8px;font-size:8.5pt}</style></head><body>${cuerpo}</body></html>`;
@@ -1124,7 +1207,7 @@ function crear3D(caja){
     const techo = new T3.Group(); techo.position.y = PB + E.pisos * H; g.add(techo);
     Object.values(D.cuerpo).concat([D.nucleo]).forEach(q => techo.add(prisma(q, .3, M.losa))); caja3(6.6, 2.4, 4.2, M.blanco, 480 * K, 1.5, 575 * K, techo); caja3(6, .12, 4.6, M.deck, 860 * K, .37, 300 * K, techo); caja3(2.6, .1, 2, M.agua, 860 * K, .45, 300 * K, techo); [180, 640, 860].forEach(x => caja3(.7, 1.2, .7, M.calle, x * K, .8, 1000 * K, techo));
     /* planta dibujada sobre el piso elegido */
-    const d = P().plano.plantas[t], img = tex.load(IMAGENES[d.img], pedir); img.colorSpace = T3.SRGBColorSpace; img.anisotropy = 8;
+    const d = P().plano.plantas[t], img = tex.load((typeof IMAGENES !== "undefined" && IMAGENES[d.img]) || d.img, pedir); img.colorSpace = T3.SRGBColorSpace; img.anisotropy = 8;
     const pl = new T3.Mesh(new T3.PlaneGeometry(d.w * K, d.h * K), new T3.MeshBasicMaterial({ map: img, transparent: true, opacity: .55, depthWrite: false })); pl.rotation.x = -Math.PI / 2; pl.position.set(d.w * K / 2, 0, d.h * K / 2); pl.renderOrder = 3; pl.visible = false; g.add(pl);
     const cartel = texto3([`Torre ${t}`, it ? "atrás" : "al frente"], { fondo: "rgba(20,41,59,.9)", alto: 3 }); cartel.position.set(cen[0], PB + E.pisos * H + 5.5, cen[1]); g.add(cartel);
     T[t] = { g, base, pisos, techo, pl, cartel, z: z0 + fondo / 2 };
@@ -1228,7 +1311,7 @@ function abrirLocal(id){
    <div class="tres"><div><label for="d-codigo">Código</label><input id="d-codigo" value="${esc(l.codigo)}"></div><div><label for="d-grupo">${esc(N.grupo)}</label><select id="d-grupo">${opcionesGrupo(l.planta)}</select><input id="d-grupo-nuevo" placeholder="Código del nuevo ${esc(N.grupo.toLowerCase())}" value="${esc(gruposUnidad().includes(l.planta) ? "" : l.planta)}" style="margin-top:6px" ${gruposUnidad().includes(l.planta) ? "hidden" : ""}></div><div><label for="d-sub">${esc(N.subgrupo)}</label><input id="d-sub" value="${esc(l.nave ?? "")}"></div></div>
    <div class="tres"><div><label for="d-m2">${tipo === "barrio" ? "Superficie m²" : "Sup. total m²"}</label><input id="d-m2" type="number" step="0.01" value="${esc(l.m2)}"></div><div><label for="d-usd">USD por m²</label><input id="d-usd" type="number" step="50" value="${esc(l.usdM2 ?? "")}"></div><div><label for="d-pl">Precio fijo USD</label><input id="d-pl" type="number" step="1000" value="${esc(l.precioLista ?? "")}" placeholder="opcional"></div></div>
    <div class="muted" style="font-size:12px;margin-top:4px">Precio: <b id="d-precio">${usd(precioDe(l))}</b> · si cargás precio fijo, se usa ese en lugar de m² × USD/m².</div>
-   ${nueva ? "" : `<label class="chk-in" style="margin-top:8px"><input type="checkbox" id="d-est" ${esEstimado(l) ? "checked" : ""}> Precio estimado, sin confirmar con Mola</label>`}
+   ${nueva ? "" : `<label class="chk-in" style="margin-top:8px"><input type="checkbox" id="d-est" ${esEstimado(l) ? "checked" : ""}> Precio estimado, sin confirmar</label>`}
    ${txtTipos(l) ? `<div class="muted" style="font-size:12px;margin-top:6px">Lista por tipo (solo lectura): ${esc(txtTipos(l))}</div>` : ""}
    <div class="tres">${(CAMPOS_TIPO[tipo] || []).map(campo).join("")}</div>
    <div class="dos"><div><label for="d-estado">Estado</label><select id="d-estado">${Object.entries(ESTADOS).map(([k, n]) => `<option value="${k}" ${l.estado === k ? "selected" : ""}>${n}</option>`).join("")}</select></div><div><label for="d-cliente">Cliente</label><input id="d-cliente" value="${esc(l.cliente)}"></div></div>
@@ -1344,7 +1427,7 @@ async function cargarArchivosProyecto(){
       return `<figure class="arch">${portada && portada.id === a.id ? `<span class="arch-fav">★ Portada</span>` : ""}<a href="${u ? esc(u) : "#"}" target="_blank" rel="noopener">${img && u ? `<img src="${esc(u)}" alt="${esc(a.nombre)}" loading="lazy">` : `<div class="arch-doc">PDF</div>`}</a><figcaption><span class="arch-nom">${esc(a.nombre)}</span><span class="muted">${esc(TIPOS_ARCH[a.tipo] || "")} · ${pesoTxt(a.bytes)}</span>${esFoto && can("archivos_subir") ? `<button class="pa-fav" data-id="${esc(a.id)}">${a.favorita ? "★ Quitar de favorita" : "☆ Usar de portada"}</button>` : ""}${esAdmin() || a.subido_por === S.uid ? `<button class="pa-borrar" data-id="${esc(a.id)}" data-ruta="${esc(a.ruta)}">Borrar</button>` : ""}</figcaption></figure>`; }).join("")}</div>` : `<div class="muted">Todavía no hay archivos generales del proyecto.</div>`}`;
   $("#pa-file").onchange = async e => { const files = [...e.target.files]; e.target.value = ""; let ok = 0;
     for (const f of files) { $("#pa-prog").textContent = `Subiendo ${ok + 1} de ${files.length}…`;
-      try { const { blob, ext, mime } = await prepararArchivo(f); const ruta = `proyectos/${pid}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      try { const { blob, ext, mime } = await prepararArchivo(f); const ruta = `${S.emp}/proyectos/${pid}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
         const up = await sb.storage.from("archivos").upload(ruta, blob, { contentType: mime }); if (up.error) throw up.error;
         const ins = await sb.from("archivos").insert({ proyecto_id: pid, unidad_id: null, tipo: $("#pa-tipo").value, nombre: f.name, ruta, bytes: blob.size }); if (ins.error) { await sb.storage.from("archivos").remove([ruta]); throw ins.error; } ok++;
       } catch (err) { toast(`No se pudo subir ${f.name}: ${errTxt(err)}`); } }
@@ -1409,7 +1492,7 @@ function claveTemporal(){ const abc="abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVW
 $("#nu-gen").onclick=()=>{ $("#nu-pass").value=claveTemporal(); };
 $("#adm-nuevo").addEventListener("submit",async e=>{
   e.preventDefault(); const b=$("#nu-ok"); if(b.disabled) return;
-  const d={nombre:$("#nu-nom").value.trim(),email:$("#nu-mail").value.trim().toLowerCase(),telefono:$("#nu-tel").value.trim(),clave:$("#nu-pass").value.trim(),acceso_id:$("#nu-acc").value,admin:$("#nu-admin").checked};
+  const d={nombre:$("#nu-nom").value.trim(),email:$("#nu-mail").value.trim().toLowerCase(),telefono:$("#nu-tel").value.trim(),clave:$("#nu-pass").value.trim(),acceso_id:$("#nu-acc").value,admin:$("#nu-admin").checked,empresa_id:S.emp};
   if(!d.nombre){ toast("Poné el nombre y apellido"); return; }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){ toast("Ese email no es válido"); return; }
   if(!d.acceso_id){ toast("Elegí un rol"); return; }
@@ -1419,7 +1502,7 @@ $("#adm-nuevo").addEventListener("submit",async e=>{
     const {error}=await sb.functions.invoke("crear-usuario",{body:d});
     if(error){ let msg=errTxt(error); try{ msg=(await error.context.json()).error||msg; }catch(_){} toast(msg); return; }
     const rol=((S.accesos||[]).find(a=>a.id===d.acceso_id)||{}).nombre||"";
-    const txt=`Hola ${d.nombre.split(" ")[0]}, ya tenés acceso al Gestor Mola.\n${location.origin+location.pathname}\nEmail: ${d.email}\nContraseña temporal: ${d.clave}\nCuando entres, cambiala desde “Mis datos”.`;
+    const txt=`Hola ${d.nombre.split(" ")[0]}, ya tenés acceso al gestor de ${marca().nombre}.\n${location.origin+location.pathname}\nEmail: ${d.email}\nContraseña temporal: ${d.clave}\nCuando entres, cambiala desde “Mis datos”.`;
     e.target.reset(); toast("Usuario creado");
     $("#nu-listo").innerHTML=`<p><b>${esc(d.nombre)}</b> ya puede entrar${rol?` con el rol <b>${esc(rol)}</b>`:""}. Copiá sus datos de acceso ahora: la contraseña no se vuelve a mostrar.</p><textarea rows="5" readonly aria-label="Datos de acceso">${esc(txt)}</textarea><div class="acc-cab" style="margin-top:6px"><button type="button" id="nu-copiar">Copiar datos de acceso</button></div>`;
     $("#nu-copiar").onclick=async()=>{ try{ await navigator.clipboard.writeText(txt); toast("Datos copiados"); }catch(_){ $("#nu-listo textarea").select(); toast("Copiá el texto seleccionado"); } };
@@ -1427,14 +1510,33 @@ $("#adm-nuevo").addEventListener("submit",async e=>{
   } catch(err){ toast(errTxt(err)); }
   finally{ b.disabled=false; b.textContent="Crear usuario"; }
 });
-$("#bk-bajar").onclick = async () => { try { const c = await sb.respaldo.exportar(); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(c)], { type: "application/json" })); a.download = `Gestor Mola - copia ${hoyISO()}.json`; a.click(); toast("Copia descargada"); } catch (e) { toast(errTxt(e)); } };
+$("#bk-bajar").onclick = async () => { try { const c = await sb.respaldo.exportar(S.emp, (S.proyectos || []).map(p => p.id)); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(c)], { type: "application/json" })); a.download = `Gestor ${marca().nombre} - copia ${hoyISO()}.json`; a.click(); toast("Copia descargada"); } catch (e) { toast(errTxt(e)); } };
 $("#bk-file").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; let c;
-  try { c = JSON.parse(await f.text()); if (!c.datos) throw 0; } catch (_) { toast("Ese archivo no es una copia del Gestor Mola"); return; }
+  try { c = JSON.parse(await f.text()); if (!c.datos) throw 0; } catch (_) { toast("Ese archivo no es una copia del gestor"); return; }
   $("#bk-conf").innerHTML = `<p class="aviso">Se reemplazan todos los datos actuales por los de la copia del ${esc(fechaHora(c.fecha))}.</p><button class="peligro" id="bk-ok">Reemplazar los datos</button> <button id="bk-no">Cancelar</button>`;
   $("#bk-no").onclick = () => { $("#bk-conf").innerHTML = ""; };
   $("#bk-ok").onclick = async () => { try { await sb.respaldo.importar(c); $("#bk-conf").innerHTML = ""; S.portadasRutas = null; await cargar(); toast("Copia restaurada"); } catch (err) { toast(errTxt(err)); } }; };
+const cargarImg = src => new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => mal(new Error("No se pudo leer la imagen")); im.src = src; });
+/* Marca y contacto de la empresa. El nombre, la numeración y la suspensión los maneja Urbantia */
+async function achicarLogo(f){ const u = URL.createObjectURL(f); try { const im = await cargarImg(u), k = Math.min(1, 480 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); let t = c.toDataURL("image/png"); if (t.length > 300000) t = c.toDataURL("image/webp", .9); if (t.length > 300000) throw new Error("Ese logo es muy pesado. Probá con una imagen más simple."); return t; } finally { URL.revokeObjectURL(u); } }
+function renderEmpresaAdm(){
+  const e = EMP(), caja = $("#adm-emp"); if (!e) { caja.innerHTML = ""; return; } const m = marca(), nuevo = {}, sup = esSuper();
+  const lg = (k, t, u, fondo) => `<div><label for="ea-${k}">${t}</label><div class="acc-cab"><span class="emp-logo" id="ea-${k}-v" style="background:${fondo}">${u ? `<img src="${esc(u)}" alt="">` : "Sin logo"}</span><label class="btn" for="ea-${k}">Elegir imagen</label><input id="ea-${k}" type="file" accept="image/png,image/jpeg,image/webp" hidden></div></div>`;
+  caja.innerHTML = `<div class="acc-card">
+    ${sup ? `<div class="dos"><div><label for="ea-nom">Nombre</label><input id="ea-nom" maxlength="80" value="${esc(e.nombre)}"></div><div><label for="ea-pre">Letras para numerar presupuestos</label><input id="ea-pre" maxlength="5" value="${esc(e.prefijo)}"></div></div>` : `<b>${esc(e.nombre)}</b>`}
+    <div class="dos"><div><label for="ea-mail">Email de contacto (sale en presupuestos y WhatsApp)</label><input id="ea-mail" type="email" value="${esc(m.email)}"></div><div><label for="ea-tel">Teléfono de la empresa</label><input id="ea-tel" type="tel" value="${esc(m.telefono)}"></div></div>
+    <div class="dos">${lg("logo", "Logo para la pantalla", imgOk((e.marca || {}).logo), m.color)}${lg("papel", "Logo para documentos (fondo blanco)", m.papel, "#ffffff")}</div>
+    <div class="dos"><div><label for="ea-col">Color de la barra</label><input id="ea-col" type="color" value="${m.color}"></div><div><label for="ea-ace">Color de los botones</label><input id="ea-ace" type="color" value="${m.acento}"></div></div>
+    <div class="acc-cab" style="margin-top:12px"><button class="prim" id="ea-ok">Guardar empresa</button></div></div>`;
+  ["logo", "papel"].forEach(k => $("#ea-" + k).onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try { nuevo[k] = await achicarLogo(f); $(`#ea-${k}-v`).innerHTML = `<img src="${nuevo[k]}" alt="">`; } catch (err) { toast(errTxt(err)); } });
+  $("#ea-ok").onclick = async ev => { const email = $("#ea-mail").value.trim(); if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast("Ese email no es válido"); return; }
+    const c = { marca: { ...(e.marca || {}), ...nuevo, color: $("#ea-col").value, acento: $("#ea-ace").value }, contacto: { ...(e.contacto || {}), email, telefono: $("#ea-tel").value.trim() } };
+    if (sup) { c.nombre = $("#ea-nom").value.trim(); c.prefijo = $("#ea-pre").value.trim().toUpperCase(); if (!c.nombre) { toast("Poné el nombre de la empresa"); return; } if (!/^[A-Z0-9]{1,5}$/.test(c.prefijo)) { toast("La numeración lleva de 1 a 5 letras o números"); return; } }
+    await guardar("guardarEmpresa", [e.id, c], "Empresa guardada", ev.target); };
+}
 function renderAdmin(){
   const eq=$("#adm-equipo"); if(!eq || !esAdmin()) return;
+  renderEmpresaAdm();
   const mod=$("#adm-mod");
   if(mod){
     mod.innerHTML=`<label class="chk-in"><input type="checkbox" id="adm-cob" ${cobranzasOn()?"checked":""}> Mostrar el control de cobranzas</label><div class="muted" style="font-size:12px;margin:4px 0 8px">Pestaña Cobranzas, planes de pago de las reservas y avisos de cuotas vencidas. Si lo destildás, se oculta para todo el equipo; los datos no se borran.</div>`;
@@ -1638,16 +1740,16 @@ function calcItems(items,c){ return items.map(i=>{ const anticipo=i.precio*c.ant
 function hojaHTML(p){
   const c=p.cond, it=calcItems(p.items,c); const sum=k=>it.reduce((s,i)=>s+(i[k]||0),0); const vA=+c.anticipoPct>0, vC=+c.cuotas>0;
   const conds=[["Forma de pago",formaPago(c)],["Moneda","Dólares estadounidenses"]]; if(+c.honorariosPct>0) conds.push(["A la firma: honorarios inmobiliarios",`${num(c.honorariosPct)}%`]); if(+c.certificacionArs>0) conds.push(["Certificación de firmas (aprox.)",`${ars(c.certificacionArs)} por ${unidadLbl().toLowerCase()}`]);
-  return `<table class="h-cab"><tr><td style="width:104px"><img src="${LOGO_PAPEL}" alt="Mola"></td><td><div class="h-t">Presupuesto</div><div class="h-s">${esc([(P()||{}).nombre,(P()||{}).localidad].filter(Boolean).join(" · "))}</div></td><td class="h-n"><b>${esc(p.numero||"Borrador")}</b>${fmtF(p.fecha)}</td></tr></table>
+  return `<table class="h-cab"><tr><td style="width:104px">${logoPapel()}</td><td><div class="h-t">Presupuesto</div><div class="h-s">${esc([(P()||{}).nombre,(P()||{}).localidad].filter(Boolean).join(" · "))}</div></td><td class="h-n"><b>${esc(p.numero||"Borrador")}</b>${fmtF(p.fecha)}</td></tr></table>
   <table class="h-cli"><tr><td><b>Cliente:</b> ${esc(p.cliente||"—")}${p.contacto?` · ${esc(p.contacto)}`:""}</td><td style="text-align:right"><b>Vigente hasta:</b> ${fmtF(p.vigencia)}</td></tr>
-  ${p.asesor&&p.asesor.nombre?`<tr class="h-ase"><td colspan="2"><b>Asesor:</b> ${esc(p.asesor.nombre)}${` · ${esc(contactoTxt({ ...p.asesor, email: MAIL_CONTACTO }))}`}</td></tr>`:""}</table>
+  ${p.asesor&&p.asesor.nombre?`<tr class="h-ase"><td colspan="2"><b>Asesor:</b> ${esc(p.asesor.nombre)}${` · ${esc(contactoTxt({ telefono: p.asesor.telefono || marca().telefono, email: mailContacto(p.asesor) }))}`}</td></tr>`:""}</table>
   <table class="h-tab"><thead><tr><th>${esc(unidadLbl())}</th><th>Ubicación</th><th class="r">Sup. m²</th><th class="r">USD/m²</th><th class="r">Precio USD</th>${vA?`<th class="r">Anticipo ${num(c.anticipoPct)}%</th>`:""}${vC?`<th class="r">${c.cuotas} cuotas de</th>`:""}<th>${it.some(i=>i.rubro)?"Destino":""}</th></tr></thead><tbody>
   ${it.map(i=>`<tr><td><b>${esc(i.codigo)}</b></td><td>${esc(i.ubic)}</td><td class="r">${i.m2?num(i.m2,2):"—"}</td><td class="r">${i.usdM2?ent(i.usdM2):"—"}</td><td class="r">${i.estimado?"≈ ":""}${ent(i.precio)}</td>${vA?`<td class="r">${ent(i.anticipo)}</td>`:""}${vC?`<td class="r">${ent(i.cuota)}</td>`:""}<td>${esc(i.rubro||"")}</td></tr>`).join("")}
   ${it.length>1?`<tr class="tot"><td colspan="2">Total</td><td class="r">${num(sum("m2"),2)}</td><td></td><td class="r">${ent(sum("precio"))}</td>${vA?`<td class="r">${ent(sum("anticipo"))}</td>`:""}${vC?`<td class="r">${ent(sum("cuota"))}</td>`:""}<td></td></tr>`:""}</tbody></table>
   <table class="h-cond">${conds.reduce((f,x,k)=>k%2?f:[...f,[x,conds[k+1]]],[]).map(([x,y])=>`<tr><td>${esc(x[0])}</td><td class="v">${esc(x[1])}</td><td class="sep"></td>${y?`<td>${esc(y[0])}</td><td class="v">${esc(y[1])}</td>`:`<td></td><td></td>`}</tr>`).join("")}</table>
   ${p.notas?`<div class="h-nota">${esc(p.notas)}</div>`:""}
   ${it.some(i=>i.estimado)?`<div class="h-nota"><b>≈ Precio estimado, sujeto a confirmación.</b></div>`:""}
-  <div class="h-pie">Mola Construcciones · Precios sujetos a disponibilidad al momento de la reserva. Presupuesto vigente hasta ${fmtF(p.vigencia)}.</div>`;
+  <div class="h-pie">${esc(marca().nombre)} · Precios sujetos a disponibilidad al momento de la reserva. Presupuesto vigente hasta ${fmtF(p.vigencia)}.</div>`;
 }
 function documentoPresu(p){
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Presupuesto ${esc(p.numero)} ${esc(p.cliente||"")}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;600&display=swap"><style>body{margin:0;background:#fff;font:13px/1.45 Inter,Arial,sans-serif;color:#111}.hoja{max-width:820px;margin:24px auto;padding:0 28px}@media print{.hoja{margin:0;padding:0}}${$("#hoja-css").textContent}</style></head><body><div class="hoja">${hojaHTML(p)}</div></body></html>`;
@@ -1683,7 +1785,7 @@ async function subirVistaPrevia(){ return await imagenPresu(null, "image/jpeg");
 async function prepararEnvioWA(p){
   const b = $("#d-wa"); const caja = $("#d-prev"); let listo = false;
   try { const blob = await subirVistaPrevia(S.pid); listo = true;
-    if (caja) caja.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Imagen del proyecto"><div class="muted"><a href="${URL.createObjectURL(blob)}" download="Tigrevista.jpg">Descargar imagen</a> para adjuntarla al mensaje.</div>`;
+    if (caja) caja.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Imagen del proyecto"><div class="muted"><a href="${URL.createObjectURL(blob)}" download="${esc((P() || {}).nombre || "Proyecto")}.jpg">Descargar imagen</a> para adjuntarla al mensaje.</div>`;
   } catch (e) { if (caja) caja.innerHTML = `<div class="muted">No se pudo preparar la vista previa (${esc(errTxt(e))}). El mensaje sale igual.</div>`; }
   if (!b) return; b.disabled = false;
   const movil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
@@ -1707,27 +1809,26 @@ async function imagenPresu(p, formato){
   const pr = P() || {}; const W = 1200, H = 630, FH = 400;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
   try { await Promise.all([document.fonts.load('700 46px "Montserrat"'), document.fonts.load('500 26px "Inter"'), document.fonts.load('600 26px "Inter"')]); } catch (e) {}
-  const cargarImg = src => new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => mal(new Error("No se pudo leer la imagen")); im.src = src; });
   const cubrir = (im, x, y, w, h) => { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; const k = Math.max(w / iw, h / ih); const sw = w / k, sh = h / k; g.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h); };
   g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
   let foto = null; const ruta = S.portadasRutas && S.portadasRutas[pr.id];
   if (ruta) { try { const r = await sb.storage.from("archivos").download(ruta); if (r.data) { const u = URL.createObjectURL(r.data); foto = await cargarImg(u); } } catch (e) { foto = null; } }
   if (!foto) foto = await cargarImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(ilustracion(pr.tipo, true)));
   cubrir(foto, 0, 0, W, FH);
-  g.fillStyle = "#14293b"; g.fillRect(0, FH, W, H - FH); g.fillStyle = "#d8b98c"; g.fillRect(0, FH, W, 5);
-  try { const lg = await cargarImg(LOGO); g.drawImage(lg, 44, FH + 44, 104, 104); } catch (e) {}
+  const mc = marca(), osc = sobre(mc.color) === "#ffffff"; g.fillStyle = mc.color; g.fillRect(0, FH, W, H - FH); g.fillStyle = "#d8b98c"; g.fillRect(0, FH, W, 5);
+  if (mc.logo) try { const lg = await cargarImg(mc.logo), k = 104 / Math.max(lg.width, lg.height); g.drawImage(lg, 44 + (104 - lg.width * k) / 2, FH + 44 + (104 - lg.height * k) / 2, lg.width * k, lg.height * k); } catch (e) {}
   const corta = (t, max) => { t = String(t || ""); if (g.measureText(t).width <= max) return t; while (t.length > 1 && g.measureText(t + "…").width > max) t = t.slice(0, -1); return t + "…"; };
-  const x = 178, maxW = W - x - 44; g.textBaseline = "alphabetic";
-  g.fillStyle = "#ffffff"; g.font = '700 46px "Montserrat", Arial, sans-serif'; g.fillText(corta(pr.nombre || "Proyecto", maxW), x, FH + 82);
-  g.fillStyle = "#b9bfca"; g.font = '500 26px "Inter", Arial, sans-serif'; g.fillText(corta([pr.localidad, pr.desarrolladora].filter(Boolean).join(" · ") || (TIPOS_PROY[pr.tipo] || ""), maxW), x, FH + 124);
+  const x = mc.logo ? 178 : 44, maxW = W - x - 44; g.textBaseline = "alphabetic";
+  g.fillStyle = osc ? "#ffffff" : "#14212d"; g.font = '700 46px "Montserrat", Arial, sans-serif'; g.fillText(corta(pr.nombre || "Proyecto", maxW), x, FH + 82);
+  g.fillStyle = osc ? "#b9bfca" : "#3b4754"; g.font = '500 26px "Inter", Arial, sans-serif'; g.fillText(corta([pr.localidad, pr.desarrolladora].filter(Boolean).join(" · ") || (TIPOS_PROY[pr.tipo] || ""), maxW), x, FH + 124);
   const it = (p && p.items) || []; const tot = it.reduce((a, i) => a + (+i.precio || 0), 0); const ul = unidadLbl();
   const linea = !p ? (TIPOS_PROY[pr.tipo] || "") : it.length === 1 ? `${ul} ${it[0].codigo}${it[0].m2 ? " · " + num(it[0].m2, 2) + " m²" : ""} · USD ${ent(tot)}` : `${it.length} ${plural(ul).toLowerCase()} (${it.map(i => i.codigo).join(", ")}) · USD ${ent(tot)}`;
-  g.fillStyle = "#d8b98c"; g.font = '600 28px "Inter", Arial, sans-serif'; g.fillText(corta(linea, maxW), x, FH + 176);
-  g.fillStyle = "#8a909b"; g.font = '500 20px "Inter", Arial, sans-serif'; g.textAlign = "right"; g.fillText(p ? `Presupuesto ${p.numero || ""} · Mola Construcciones` : "Mola Construcciones", W - 44, FH + 212); g.textAlign = "left";
+  g.fillStyle = osc ? "#d8b98c" : "#14212d"; g.font = '600 28px "Inter", Arial, sans-serif'; g.fillText(corta(linea, maxW), x, FH + 176);
+  g.fillStyle = osc ? "#a7adb8" : "#3b4754"; g.font = '500 20px "Inter", Arial, sans-serif'; g.textAlign = "right"; g.fillText(p ? `Presupuesto ${p.numero || ""} · ${mc.nombre}` : mc.nombre, W - 44, FH + 212); g.textAlign = "left";
   return await new Promise((ok, mal) => cv.toBlob(b => b ? ok(b) : mal(new Error("No se pudo generar la imagen")), formato || "image/png", .85));
 }
 function textoWhatsApp(p){ const c=p.cond, it=calcItems(p.items,c), ul=unidadLbl(), A=+c.anticipoPct>0, C=+c.cuotas>0;
-  const L=[`*Mola Construcciones · ${(P()||{}).nombre||""}*`, "",`*Presupuesto ${p.numero||""}*`];
+  const L=[`*${marca().nombre} · ${(P()||{}).nombre||""}*`, "",`*Presupuesto ${p.numero||""}*`];
   if (p.cliente) L.push(`Cliente: ${p.cliente}`);
   it.forEach(i=>{ L.push("", i.id==="cochera"?`*${i.codigo}*`:`*${ul} ${i.codigo}*`); if (i.ubic) L.push(i.ubic);
     L.push(`${i.m2?num(i.m2,2)+" m² · ":""}USD ${ent(i.precio)}${i.estimado?" (estimado, a confirmar)":""}`);
@@ -1737,7 +1838,7 @@ function textoWhatsApp(p){ const c=p.cond, it=calcItems(p.items,c), ul=unidadLbl
   const firma=[+c.honorariosPct>0?`${num(c.honorariosPct)}% honorarios inmobiliarios`:"", +c.certificacionArs>0?`Certificación de firmas: ${ars(c.certificacionArs)} por ${ul.toLowerCase()} (aprox.)`:""].filter(Boolean);
   if (firma.length) L.push("", "*A la firma*", ...firma);
   if (p.vigencia) L.push("", `Vigente hasta ${fmtF(p.vigencia)}`);
-  if (p.asesor&&p.asesor.nombre) { L.push("", p.asesor.nombre); if (p.asesor.telefono) L.push(p.asesor.telefono); L.push(MAIL_CONTACTO); }
+  if (p.asesor&&p.asesor.nombre) { L.push("", p.asesor.nombre); if (p.asesor.telefono || marca().telefono) L.push(p.asesor.telefono || marca().telefono); if (mailContacto(p.asesor)) L.push(mailContacto(p.asesor)); }
   return L.join("\n"); }
 async function copiarTexto(t){ try{ await navigator.clipboard.writeText(t); toast("Copiado"); }catch(e){ abrirDrawer(`<div class="cab"><h3>Copiá el texto</h3><button id="d-x">Cerrar</button></div><textarea id="d-txt" rows="16">${esc(t)}</textarea>`); $("#d-x").onclick=cerrarDrawer; $("#d-txt").select(); } }
 function editorPresu(base){
@@ -1830,7 +1931,7 @@ function enLetras(n){
 const uss = n => "U$S"+ent(n);
 const m2txt = n => Number(n||0).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
 
-/* Constancia de reserva. Texto base: lo tiene que revisar el escribano o abogado de Mola antes de usarlo. */
+/* Constancia de reserva. Texto base: lo tiene que revisar el escribano o abogado de la empresa antes de usarlo. */
 function docReservaHTML(R){
   const D = (P() || {}).doc || {}, ls = R.locales, varias = ls.length > 1, cs = R.compradores.length ? R.compradores : [{ genero: "m" }];
   const v = (x, ph) => x ? `<span class="dv">${esc(x)}</span>` : `<span class="dh">${esc(ph)}</span>`, dd = (k, ph) => D[k] ? esc(D[k]) : `<span class="dh">${esc(ph)}</span>`;
@@ -1842,7 +1943,7 @@ function docReservaHTML(R){
   const pago = !R.anticipo && !cuo ? "al contado" : [R.anticipo ? `con un anticipo de ${plata(R.anticipo)} a la firma del boleto` : "", cuo ? `${R.anticipo ? "el saldo de " : "con "}${plata(saldo)} en ${R.cuotas} cuotas mensuales de ${uss(saldo / R.cuotas)}` : saldo ? `el saldo de ${plata(saldo)} según se acuerde en el boleto` : ""].filter(Boolean).join(" y ");
   const f = R.fecha ? new Date(R.fecha + "T12:00:00") : null, n = (() => { let i = 0; return () => ++i; })();
   const firmas = [{ t: "Por la vendedora", n: D.fideicomiso }, ...cs.map(c => ({ t: "Interesado/a", n: c.nombre }))];
-  return `<section class="dpag"><div class="dmem"><img src="${LOGO_PAPEL}" alt="Mola"></div>
+  return `<section class="dpag"><div class="dmem">${logoPapel()}</div>
 <h2 class="dtit">CONSTANCIA DE RESERVA</h2>
 <p>En Tigre, ${f ? `a los ${f.getDate()} días del mes de ${MESES[f.getMonth()].toLowerCase()} de ${f.getFullYear()}` : "a los ___ días del mes de ________ de ____"}, <b>${dd("fideicomiso", "RAZÓN SOCIAL DE LA VENDEDORA")}</b>, CUIT ${dd("cuit", "CUIT")}, con domicilio en ${dd("domicilioVendedora", "domicilio de la vendedora")} (“la Vendedora”), recibe de ${personas} (“${cs.length > 1 ? "los Interesados" : "el Interesado"}”) la suma de ${plata(R.monto)} en concepto de reserva, en las siguientes condiciones:</p>
 <p><b>${n()}. Objeto.</b> Se ${varias ? "reservan las siguientes unidades" : "reserva la siguiente unidad"} del edificio ${dd("emprendimiento", "NOMBRE DEL EDIFICIO")}, ${dd("ubicacion", "ubicación")}: ${us}${coch}.</p>
