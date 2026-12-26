@@ -562,7 +562,7 @@ $("#f-login").addEventListener("submit", async e => {
 $("#salir").onclick = async () => {
   $("#adm-nuevo").reset(); $("#nu-listo").innerHTML = "";
   await sb.auth.signOut();
-  S.cargado = false; S.perfil = null; S.uid = null; S.proyectos = []; S.locales = {}; S.presus = []; S.reservas = []; S.hist = []; S.clientes = []; S.cuotas = []; S.pid = null; S.todo = null; S.portadas = null; S.portadasRutas = null; S.equipo = []; S.accesos = []; S.empresas = []; S.emp = null; S.panel = null; S.config = {}; sessionStorage.removeItem("gestor-empresa"); $("#emp-lista").innerHTML = ""; $("#proy-lista").innerHTML = ""; $("#adm-equipo").innerHTML = ""; $("#adm-acc").innerHTML = ""; $("#adm-emp").innerHTML = "";
+  DESTINO = ""; S.cargado = false; S.perfil = null; S.uid = null; S.proyectos = []; S.locales = {}; S.presus = []; S.reservas = []; S.hist = []; S.clientes = []; S.cuotas = []; S.pid = null; S.todo = null; S.portadas = null; S.portadasRutas = null; S.equipo = []; S.accesos = []; S.empresas = []; S.emp = null; S.panel = null; S.config = {}; sessionStorage.removeItem("gestor-empresa"); $("#emp-lista").innerHTML = ""; $("#proy-lista").innerHTML = ""; $("#adm-equipo").innerHTML = ""; $("#adm-acc").innerHTML = ""; $("#adm-emp").innerHTML = "";
   ponerMarca(); ir("proyectos"); pintarYo(); renderTodo(); mostrarLogin("", "entrar");
 };
 
@@ -737,7 +737,11 @@ $("#btn-act").onclick = () => { $("#conn").textContent = "Actualizando…"; carg
 setInterval(() => { if (S.uid && !document.hidden && $("#drawer").hidden && $("#presu-editor").hidden && $("#gen").hidden && S.vista !== "admin") cargar(); }, 120000);
 
 /* Sesión */
-async function iniciarSesion(){
+/* Una sola a la vez: el arranque y el aviso de Supabase pueden llegar juntos. DESTINO guarda la pantalla pedida hasta poder abrirla */
+const RUTA = /^#([0-9a-f-]{36})\/(\w+)$/; let DESTINO = location.hash, ingresando = null;
+const rutaPedida = () => location.hash.match(RUTA) || DESTINO.match(RUTA);
+function iniciarSesion(){ return ingresando = ingresando || abrirSesion().finally(() => { ingresando = null; }); }
+async function abrirSesion(){
   const { data } = await sb.auth.getSession(); const s = data && data.session;
   if (!s) { S.uid = null; mostrarLogin(); $("#conn").textContent = "Entrá con tu email y contraseña."; return; }
   S.uid = s.user.id;
@@ -745,7 +749,7 @@ async function iniciarSesion(){
   S.perfil = yo || { nombre: "", email: s.user.email, telefono: "", activo: false, rol: "agente" };
   if (yo && s.user.email && yo.email !== s.user.email) { S.perfil.email = s.user.email; sb.from("perfiles").update({ email: s.user.email }).eq("id", S.uid).then(() => {}); }
   pintarYo();
-  if (esSuper()) { S.perfil.permisos = PERMISOS.map(p => p[0]); S.emp = sessionStorage.getItem("gestor-empresa"); const m = location.hash.match(/^#([0-9a-f-]{36})\//);
+  if (esSuper()) { S.perfil.permisos = PERMISOS.map(p => p[0]); S.emp = sessionStorage.getItem("gestor-empresa"); const m = rutaPedida();
     if (m) { const r = await sb.from("proyectos").select("empresa_id").eq("id", m[1]).maybeSingle(); if (r.data) S.emp = r.data.empresa_id; } }
   else if (!S.perfil.activo || !S.perfil.acceso_id) {
     $("#login").hidden = true; ir("proyectos");
@@ -993,9 +997,9 @@ function ir(v, pid){
   window.scrollTo(0, 0);
 }
 const plural = w => /[aeiouáéó]$/i.test(w) ? w + "s" : w + "es";
-function irDesdeHash(){ const m = location.hash.match(/^#([0-9a-f-]{36})\/(\w+)$/); if (m && (S.proyectos || []).some(p => p.id === m[1])) ir(m[2], m[1]); else ir(S.pid ? S.vista || "locales" : "proyectos"); }
+function irDesdeHash(){ const m = rutaPedida(); if (m && (S.proyectos || []).some(p => p.id === m[1])) { DESTINO = ""; ir(m[2], m[1]); } else ir(S.pid ? S.vista || "locales" : "proyectos"); }
 document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) ir(b.dataset.v); });
-$("#volver").onclick = () => { if (S.vista === "proyectos" && esSuper()) { usarEmpresa(null); return; } S.pid = null; filtrarProyecto(); ir("proyectos"); renderProyectos(); };
+$("#volver").onclick = () => { DESTINO = ""; if (S.vista === "proyectos" && esSuper()) { usarEmpresa(null); return; } S.pid = null; filtrarProyecto(); ir("proyectos"); renderProyectos(); };
 
 /* ---------- pantalla de proyectos ---------- */
 function statsProyecto(pid){
@@ -2248,7 +2252,7 @@ function renderHist(){
 
 function renderTodo(){ renderProyectos(); aplicarPermisos(); renderAdmin(); if(!S.pid) return; renderResumen(); renderTablero(); renderPresus(); renderReservas(); renderClientes(); renderCobranzas(); renderHist(); }
 /* al recargar, volver al proyecto y la pestaña en que estaba */
-const HASH_INI = location.hash; ir("proyectos"); if (/^#[0-9a-f-]{36}\/\w+$/.test(HASH_INI)) history.replaceState(null, "", HASH_INI);
+ir("proyectos");
 ponerMarca(); renderFiltros(); iniciarSesion();
 </script>
 </body>
