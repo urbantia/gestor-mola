@@ -180,9 +180,10 @@ html:not(.nube) .solo-nube,html.nube .solo-local{display:none!important}
 .r3-lista{display:grid;gap:5px}.r3-dep{border:1px solid var(--line);border-radius:7px;overflow:hidden}.r3-dep.on{border-color:var(--accent);background:var(--soft)}
 .r3-dep>button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:4px 10px;border:0;border-radius:0;font-variant-numeric:tabular-nums}
 .r3-dep b{font:700 17px/1 var(--f-display);width:18px}.r3-dep span{font-size:12.5px;line-height:1.3}.r3-dep .pr{margin-left:auto;text-align:right;font-weight:600}.r3-dep small{display:block;font-size:11.5px;font-weight:400}.r3-dep [aria-pressed="true"] small{color:inherit}
-.r3-acc{display:flex;flex-wrap:wrap;gap:6px;padding:9px 10px}.r3-acc button{flex:1}
+.r3-acc{display:flex;flex-wrap:wrap;gap:6px;padding:9px 10px}.r3-acc button{flex:1 1 44%}
 #r3-ley{align-items:center}#r3-ley .r3-color{margin-left:auto;padding:4px 10px;font-size:12.5px}
 @media (max-width:820px){.r3-cab{display:none}}
+#res-lista .acc,#bol-lista .acc,#presu-lista .acc,#cob-lista .acc{min-width:190px}#presu-lista td:first-child{white-space:nowrap}#res-lista th,#res-lista td,#bol-lista th,#bol-lista td{padding-left:8px;padding-right:8px}
 
 </style>
 <style>
@@ -338,7 +339,7 @@ a.btn{text-decoration:none;display:inline-block}
   <button id="yo" title="Mis datos de contacto">Mis datos</button>
   <button id="salir" class="solo-nube" title="Cerrar sesión en este dispositivo">Salir</button>
   <nav class="tabs" aria-label="Secciones">
-    <button data-v="locales">Unidades</button><button data-v="presupuestos">Presupuestos</button><button data-v="reservas">Reservas</button><button data-v="clientes">Clientes</button><button data-v="cobranzas">Cobranzas</button><button data-v="historial">Historial</button><button data-v="admin" hidden>Administración</button><button data-v="proyecto">Proyecto</button>
+    <button data-v="locales">Unidades</button><button data-v="presupuestos">Presupuestos</button><button data-v="reservas">Reservas</button><button data-v="boletos">Boletos</button><button data-v="clientes">Clientes</button><button data-v="cobranzas">Cobranzas</button><button data-v="historial">Historial</button><button data-v="admin" hidden>Administración</button><button data-v="proyecto">Proyecto</button>
   </nav>
 </div></header>
 
@@ -390,6 +391,11 @@ a.btn{text-decoration:none;display:inline-block}
   <section class="vista" id="v-reservas" hidden>
     <div class="barra"><h2>Reservas</h2><button class="prim" id="btn-nueva-res">Crear reserva</button></div>
     <div class="tabla" id="res-lista"></div>
+  </section>
+
+  <section class="vista" id="v-boletos" hidden>
+    <div class="barra"><h2>Boletos</h2><button class="prim" id="btn-nuevo-bol">Crear boleto</button></div>
+    <div class="tabla" id="bol-lista"></div>
   </section>
 
   <section class="vista" id="v-clientes" hidden>
@@ -602,7 +608,7 @@ async function leerTodo(){
     proyectos: pr,
     unidades: un.map(mapUnidad),
     presus: pre.map(p => ({ id: p.id, pid: p.proyecto_id, clienteId: p.cliente_id, numero: nroTxt(p.nro), fecha: p.fecha || "", cliente: p.cliente, contacto: p.contacto, vigencia: p.vigencia || "", estado: p.estado, notas: p.notas, items: p.items || [], cond: { anticipoPct: 0, cuotas: 0, honorariosPct: 0, certificacionArs: 0, ...(p.cond || {}) }, asesor: p.asesor })),
-    reservas: re.map(r => ({ id: r.id, pid: r.proyecto_id, clienteId: r.cliente_id, fecha: r.fecha, localId: r.unidad_id, codigo: r.codigo, cliente: r.cliente, contacto: r.contacto, precio: +r.precio || 0, sena: +r.sena || 0, vence: r.vence || "", estado: r.estado, presupuesto: r.presupuesto_nro, notas: r.notas, cerrada: r.cerrada || "", asesor: r.asesor, documento: r.documento })),
+    reservas: re.map(r => ({ id: r.id, pid: r.proyecto_id, clienteId: r.cliente_id, fecha: r.fecha, localId: r.unidad_id, codigo: r.codigo, cliente: r.cliente, contacto: r.contacto, precio: +r.precio || 0, sena: +r.sena || 0, vence: r.vence || "", estado: r.estado, presupuesto: r.presupuesto_nro, presuId: r.presupuesto_id, op: r.operacion, boleto: r.boleto || null, notas: r.notas, cerrada: r.cerrada || "", asesor: r.asesor, documento: r.documento })),
     hist: hi.map(h => ({ ts: new Date(h.ts).toLocaleString("sv-SE").replace(" ", "T"), texto: h.texto, localId: h.unidad_id, pid: h.proyecto_id, por: h.usuario })),
     equipo: pe.map(p => ({ ...p, permisos: ((ac || []).find(a => a.id === p.acceso_id) || {}).permisos || [] })), accesos: ac || [], clientes: cl, cuotas: cu.map(c => ({ ...c, monto: +c.monto, pagado: +c.pagado })),
     config: Object.fromEntries((cf || []).map(c => [c.clave, c.valor]))
@@ -643,6 +649,8 @@ $("#emp-nueva").addEventListener("submit", async ev => { ev.preventDefault(); co
   if (r) { ev.target.reset(); await usarEmpresa(r.id); ir("admin"); } });
 
 function aplicar(d, deCopia){
+  /* El comprador sale de la operación: en la unidad no se guarda, porque la ven todas las inmobiliarias */
+  const porId = Object.fromEntries(d.unidades.map(u => [u.id, u])); d.reservas.forEach(r => { if (["activa", "firmada"].includes(r.estado) && porId[r.localId]) porId[r.localId].cliente = r.cliente; });
   S.todo = d; S.proyectos = d.proyectos; S.equipo = d.equipo || []; S.accesos = d.accesos || []; S.config = d.config || {};
   S.asesores = S.equipo.filter(p => p.activo).map(p => ({ id: p.id, nombre: p.nombre || p.email, telefono: p.telefono, email: p.email }));
   const mio = S.equipo.find(p => p.id === S.uid); if (mio) S.perfil = { ...S.perfil, ...mio };
@@ -698,6 +706,8 @@ const OPS = {
   async crearPresupuesto(p){ const { data, error } = await sb.rpc("crear_presupuesto", { p: { ...p, proyecto_id: S.pid, cliente_id: p.clienteId || null } }); if (error) throw error; return { id: data.id, numero: nroTxt(data.nro) }; },
   async estadoPresupuesto(id, estado){ const { error } = await sb.rpc("estado_presupuesto", { p_id: id, p_estado: estado }); if (error) throw error; return {}; },
   async reservar(ids, d, presuId){ const { error } = await sb.rpc("reservar", { p_ids: ids, d, p_presu: presuId || null }); if (error) throw error; return {}; },
+  async boletoDirecto(ids, d, b, presuId){ const { error } = await sb.rpc("boleto_directo", { p_ids: ids, d, p_boleto: b, p_presu: presuId || null }); if (error) throw error; return {}; },
+  async prepararBoleto(id, d){ const { error } = await sb.rpc("preparar_boleto", { p_reserva: id, d }); if (error) throw error; return {}; },
   async cerrarReserva(id, tipo){ const { error } = await sb.rpc("cerrar_reserva", { p_id: id, p_tipo: tipo }); if (error) throw error; return {}; },
   async guardarPerfil(d){ const { data, error } = await sb.from("perfiles").update({ nombre: d.nombre, telefono: d.telefono }).eq("id", S.uid).select().single(); if (error) throw error; return { perfil: data }; },
   async cambiarPerfil(id, campos){ const { error } = await sb.from("perfiles").update(campos).eq("id", id); if (error) throw error; return {}; },
@@ -947,7 +957,7 @@ function aplicarPermisos(){
   v('nav.tabs button[data-v="cobranzas"]', can("cobranzas_ver") && cobranzasOn());
   if (S.vista === "cobranzas" && !cobranzasOn()) setTimeout(() => ir("locales"));
   v('#btn-nuevo-presu', can("presupuestos_crear"));
-  v('#btn-nueva-res', can("reservar"));
+  v('#btn-nueva-res', can("reservar")); v('#btn-nuevo-bol', can("reservar"));
   v('#btn-nuevo-cli', can("clientes_cargar"));
   v('#btn-admin', esAdmin());
 }
@@ -977,7 +987,7 @@ function calcularPlantas(){
 }
 
 /* ---------- vistas ---------- */
-const VISTAS = ["empresas", "proyectos", "locales", "presupuestos", "reservas", "clientes", "cobranzas", "historial", "proyecto", "admin"];
+const VISTAS = ["empresas", "proyectos", "locales", "presupuestos", "reservas", "boletos", "clientes", "cobranzas", "historial", "proyecto", "admin"];
 function ir(v, pid){
   if (pid !== undefined && pid !== S.pid) { S.pid = pid; S.fPlanta = "todas"; S.fEstado = "todos"; filtrarProyecto(); renderTodo(); }
   if (esSuper() && !S.emp) v = "empresas"; else if (v !== "proyectos" && v !== "admin" && !S.pid) v = "proyectos";
@@ -985,7 +995,7 @@ function ir(v, pid){
   VISTAS.forEach(x => { $("#v-" + x).hidden = x !== v; const b = document.querySelector(`nav.tabs button[data-v="${x}"]`); if (b) { if (x === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); } });
   aplicarPermisos();
   const enProy = !!S.pid && v !== "proyectos" && v !== "empresas", aEmp = v === "proyectos" && esSuper();
-  $("nav.tabs").hidden = !enProy; $("#volver").hidden = v === "empresas" || (v === "proyectos" && !aEmp); $("#volver").textContent = aEmp ? "← Empresas" : "← Proyectos"; $("#volver").title = aEmp ? "Volver a las empresas" : "Volver a los proyectos"; $("#resumen").hidden = !enProy || !["locales", "presupuestos", "reservas"].includes(v);
+  $("nav.tabs").hidden = !enProy; $("#volver").hidden = v === "empresas" || (v === "proyectos" && !aEmp); $("#volver").textContent = aEmp ? "← Empresas" : "← Proyectos"; $("#volver").title = aEmp ? "Volver a las empresas" : "Volver a los proyectos"; $("#resumen").hidden = !enProy || !["locales", "presupuestos", "reservas", "boletos"].includes(v);
   const p = P();
   $("#tit").textContent = enProy && p ? p.nombre : (v === "admin" ? "Administración" : "Gestor de desarrollos");
   $("#sub").textContent = enProy && p ? [TIPOS_PROY[p.tipo], p.localidad].filter(Boolean).join(" · ") : marca().nombre;
@@ -1355,7 +1365,7 @@ function render3D(){
 function panel3D(){
   const ls = Object.values(S.locales), ts = ordenTorres(), enT = ls.filter(l => l.planta === R3.torre), pisos = [...new Set(enT.map(l => +l.nave))].sort((a, b) => a - b), disp = a => a.filter(l => l.estado === "disponible").length;
   const lista = R3.torre && R3.piso ? enT.filter(l => +l.nave === R3.piso).sort(ordenLoc) : [], clase = { disponible: "disp", reservado: "res", vendido: "ven" }, volver = `<button class="r3-volver" data-g="t" data-k="">← Ver todo el edificio</button>`;
-  const depto = l => { const on = R3.unidad === l.id; return `<div class="r3-dep${on ? " on" : ""}"><button data-g="u" data-k="${esc(l.id)}" aria-pressed="${on}"><b>${esc(l.codigo.slice(-1))}</b><span>${esc(datoTile(l))}<small>${esc(l.orientacion)}</small></span><span class="pr">${esc(precioTxt(l))}<small class="c-${clase[l.estado] || ""}">${esc(ESTADOS[l.estado])}</small></span></button>${on ? `<div class="r3-acc"><button class="prim" data-g="f" data-k="${esc(l.id)}">Ver ficha</button>${l.estado === "disponible" && can("presupuestos_crear") ? `<button data-g="b" data-k="${esc(l.id)}">Presupuestar</button>` : ""}</div>` : ""}</div>`; };
+  const depto = l => { const on = R3.unidad === l.id; return `<div class="r3-dep${on ? " on" : ""}"><button data-g="u" data-k="${esc(l.id)}" aria-pressed="${on}"><b>${esc(l.codigo.slice(-1))}</b><span>${esc(datoTile(l))}<small>${esc(l.orientacion)}</small></span><span class="pr">${esc(precioTxt(l))}<small class="c-${clase[l.estado] || ""}">${esc(ESTADOS[l.estado])}</small></span></button>${on ? `<div class="r3-acc"><button class="prim" data-g="f" data-k="${esc(l.id)}">Ver ficha</button>${l.estado === "disponible" && can("presupuestos_crear") ? `<button data-g="b" data-k="${esc(l.id)}">Presupuestar</button>` : ""}${accionesUnidad(l)}</div>` : ""}</div>`; };
   $("#r3-panel").innerHTML = `${R3.torre ? `<div class="r3-cab">${volver}</div>` : ""}
     <div class="r3-t">1. Elegí la torre</div><div class="r3-torres">${ts.map((t, k) => `<button data-g="t" data-k="${esc(t)}" aria-pressed="${R3.torre === t}">Torre ${esc(t)}<small>${k ? "Atrás" : "Al frente"} · ${disp(ls.filter(l => l.planta === t))} libres</small></button>`).join("")}</div>
     ${R3.torre ? `<div class="r3-t">2. Elegí el piso</div><div class="r3-pisos">${pisos.map(p => { const n = disp(enT.filter(l => +l.nave === p)); return `<button data-g="p" data-k="${p}" aria-pressed="${R3.piso === p}" title="${n} disponible${n === 1 ? "" : "s"}">${p}</button>`; }).join("")}</div>` : `<p class="muted">También podés tocar un departamento directamente en el render.</p>`}
@@ -1401,21 +1411,21 @@ function abrirLocal(id){
   if (!l) return;
   const tipo = (P() || {}).tipo || "otro"; const N = NIV(); const U = unidadLbl();
   const presus = nueva ? [] : S.presus.filter(p => (p.items || []).some(i => i.id === id));
-  const res = nueva ? [] : S.reservas.filter(r => String(r.localId) === String(id));
+  const res = nueva ? [] : S.reservas.filter(r => String(r.localId) === String(id)), opU = res.find(r => ["activa", "firmada"].includes(r.estado));
   const hist = nueva ? [] : S.hist.filter(h => h.localId === l.id).slice(0, 8);
   const campo = k => { const [lab, , t] = CAMPO[k]; const v = l[k] ?? ""; return `<div><label for="d-${k}">${lab}</label><input id="d-${k}" ${t === "txt" ? "" : `type="number" step="${t === "int" ? 1 : 0.01}"`} value="${esc(v)}"></div>`; };
   abrirDrawer(`<div class="cab"><div><h3>${nueva ? "Nuevo " + esc(U.toLowerCase()) : esc(U) + " " + esc(l.codigo)}</h3><div class="muted">${nueva ? esc(P().nombre) : esc(ubicTxt(l))}</div></div><button id="d-x">Cerrar</button></div>
    <div class="tres"><div><label for="d-codigo">Código</label><input id="d-codigo" value="${esc(l.codigo)}"></div><div><label for="d-grupo">${esc(N.grupo)}</label><select id="d-grupo">${opcionesGrupo(l.planta)}</select><input id="d-grupo-nuevo" placeholder="Código del nuevo ${esc(N.grupo.toLowerCase())}" value="${esc(gruposUnidad().includes(l.planta) ? "" : l.planta)}" style="margin-top:6px" ${gruposUnidad().includes(l.planta) ? "hidden" : ""}></div><div><label for="d-sub">${esc(N.subgrupo)}</label><input id="d-sub" value="${esc(l.nave ?? "")}"></div></div>
    <div class="tres"><div><label for="d-m2">${tipo === "barrio" ? "Superficie m²" : "Sup. total m²"}</label><input id="d-m2" type="number" step="0.01" value="${esc(l.m2)}"></div><div><label for="d-usd">USD por m²</label><input id="d-usd" type="number" step="50" value="${esc(l.usdM2 ?? "")}"></div><div><label for="d-pl">Precio fijo USD</label><input id="d-pl" type="number" step="1000" value="${esc(l.precioLista ?? "")}" placeholder="opcional"></div></div>
-   <div class="muted" style="font-size:12px;margin-top:4px">Precio: <b id="d-precio">${usd(precioDe(l))}</b> · si cargás precio fijo, se usa ese en lugar de m² × USD/m².</div>
+   ${opU ? `<div class="calc" style="margin:8px 0">${opU.estado === "firmada" ? "Vendido" : "Reservado"} a <b>${esc(opU.cliente)}</b><div class="acc" style="margin-top:6px">${botonesOp(opU)}</div></div>` : ""}<div class="muted" style="font-size:12px;margin-top:4px">Precio: <b id="d-precio">${usd(precioDe(l))}</b> · si cargás precio fijo, se usa ese en lugar de m² × USD/m².</div>
    ${nueva ? "" : `<label class="chk-in" style="margin-top:8px"><input type="checkbox" id="d-est" ${esEstimado(l) ? "checked" : ""}> Precio estimado, sin confirmar</label>`}
    ${txtTipos(l) ? `<div class="muted" style="font-size:12px;margin-top:6px">Lista por tipo (solo lectura): ${esc(txtTipos(l))}</div>` : ""}
    <div class="tres">${(CAMPOS_TIPO[tipo] || []).map(campo).join("")}</div>
-   <div class="dos"><div><label for="d-estado">Estado</label><select id="d-estado">${Object.entries(ESTADOS).map(([k, n]) => `<option value="${k}" ${l.estado === k ? "selected" : ""}>${n}</option>`).join("")}</select></div><div><label for="d-cliente">Cliente</label><input id="d-cliente" value="${esc(l.cliente)}"></div></div>
+   <div class="dos"><div><label for="d-estado">Estado</label><select id="d-estado" ${opU ? `disabled title="Cambia desde Reservas o Boletos"` : ""}>${Object.entries(ESTADOS).filter(([k]) => k === l.estado || (k !== "reservado" && (k !== "vendido" || esAdmin()) && (l.estado !== "vendido" || esAdmin()))).map(([k, n]) => `<option value="${k}" ${l.estado === k ? "selected" : ""}>${n}</option>`).join("")}</select></div><div><label for="d-cliente">Cliente</label><input id="d-cliente" value="${esc(l.cliente)}" ${opU ? "readonly" : ""}></div></div>
    <label for="d-notas">Notas</label><textarea id="d-notas" rows="2">${esc(l.notas)}</textarea>
-   <div class="pie"><button class="prim" id="d-guardar">${nueva ? "Crear " + esc(U.toLowerCase()) : "Guardar cambios"}</button>${!nueva && l.estado === "disponible" && can("presupuestos_crear") ? `<button id="d-presu">Presupuestar</button>` : ""}${!nueva && l.estado === "disponible" && can("reservar") ? `<button id="d-reservar">Reservar</button>` : ""}${!nueva && can("unidades_crear") ? `<button class="peligro" id="d-borrar">Borrar</button>` : ""}</div>
+   <div class="pie"><button class="prim" id="d-guardar">${nueva ? "Crear " + esc(U.toLowerCase()) : "Guardar cambios"}</button>${!nueva && l.estado === "disponible" && can("presupuestos_crear") ? `<button id="d-presu">Presupuestar</button>` : ""}${nueva || opU ? "" : accionesUnidad(l)}${!nueva && can("unidades_crear") ? `<button class="peligro" id="d-borrar">Borrar</button>` : ""}</div>
    ${nueva ? "" : `<h4 style="margin:22px 0 6px">Presupuestos donde aparece</h4>${presus.length ? presus.map(p => `<div>${esc(p.numero)} · ${esc(p.cliente || "sin cliente")} <span class="pill p-${estadoPresu(p)}">${EST_PRESU[estadoPresu(p)]}</span></div>`).join("") : `<div class="muted">Ninguno</div>`}
-   <h4 style="margin:16px 0 6px">Reservas</h4>${res.length ? res.map(r => `<div>${fmtF(r.fecha)} · ${esc(r.cliente)}${r.asesor ? ` · <span class="muted">${esc(r.asesor)}</span>` : ""} <span class="pill p-${esc(r.estado)}">${EST_RES[r.estado] || esc(r.estado)}</span></div>`).join("") : `<div class="muted">Ninguna</div>`}
+   <h4 style="margin:16px 0 6px">Reservas</h4>${res.length ? res.map(r => `<div>${fmtF(r.fecha)} · ${esc(r.cliente)}${r.asesor ? ` · <span class="muted">${esc(r.asesor)}</span>` : ""} <span class="pill p-${esc(r.estado)}">${EST_RES[r.estado] || esc(r.estado)}</span> <span class="acc" style="display:inline-flex">${botonesOp(r)}</span></div>`).join("") : `<div class="muted">Ninguna</div>`}
    <div id="d-extras"><div class="muted" style="margin-top:18px">Cargando planos, fotos y comentarios…</div></div>
    <h4 style="margin:22px 0 6px">Movimientos</h4>${hist.length ? hist.map(h => `<div class="muted">${fmtF((h.ts || "").slice(0, 10))} · ${esc(h.texto)}${h.por ? ` · ${esc(h.por)}` : ""}</div>`).join("") : `<div class="muted">Sin movimientos</div>`}`}`);
   if (!nueva) { S.fichaAbierta = l.id; cargarExtrasLocal(l.id); }
@@ -1427,14 +1437,13 @@ function abrirLocal(id){
     const val = s => $(s).value.trim();
     const c = { codigo: val("#d-codigo"), grupo: grupoElegido(), subgrupo: val("#d-sub"), m2: val("#d-m2"), usd_m2: val("#d-usd"), precio_lista: val("#d-pl"), estado: $("#d-estado").value, cliente: val("#d-cliente"), notas: val("#d-notas") };
     (CAMPOS_TIPO[tipo] || []).forEach(k => c[CAMPO[k][1]] = val("#d-" + k));
-    if (!c.codigo) { toast("Poné el código"); return; }
+    if (!c.codigo) { toast("Poné el código"); return; } if (opU) { delete c.cliente; delete c.estado; }
     if (nueva) {
       const fila = { codigo: c.codigo, grupo: c.grupo, subgrupo: c.subgrupo, m2: +c.m2 || 0, usd_m2: c.usd_m2 === "" ? null : +c.usd_m2, precio_lista: c.precio_lista === "" ? null : +c.precio_lista, estado: c.estado, cliente: c.cliente, notas: c.notas, rubro: c.rubro || "", orden: Object.keys(S.locales).length + 1 };
       (CAMPOS_TIPO[tipo] || []).forEach(k => { const [, col, t] = CAMPO[k]; const v = c[col]; fila[col] = t === "txt" ? (v || "") : (v === "" ? null : +v); });
       if (await guardar("nuevaUnidad", [fila], U + " creado", e.target)) cerrarDrawer();
     } else if ((c.precio_estimado = $("#d-est").checked, await guardar("guardarLocal", [l.id, c], U + " actualizado", e.target))) cerrarDrawer();
   };
-  const r = $("#d-reservar"); if (r) r.onclick = () => { cerrarDrawer(); generadorReserva({ ids: [l.id] }); };
   const pr = $("#d-presu"); if (pr) pr.onclick = () => presupuestar(l.id);
   const b = $("#d-borrar"); if (b) b.onclick = async () => { if (b.dataset.conf !== "1") { b.dataset.conf = "1"; b.textContent = "¿Borrar? Tocá de nuevo"; return; } if (await guardar("borrarUnidad", [l.id], U + " borrado", b)) cerrarDrawer(); };
 }
@@ -1457,7 +1466,7 @@ function editorProyecto(id){
     <div class="tres"><div><label for="pf-ant">Anticipo %</label><input id="pf-ant" type="number" value="${esc(c.anticipoPct)}"></div><div><label for="pf-cuo">Cuotas</label><input id="pf-cuo" type="number" value="${esc(c.cuotas)}"></div><div><label for="pf-hon">Honorarios % (presupuesto)</label><input id="pf-hon" type="number" step="0.5" value="${esc(c.honorariosPct)}"></div></div>
     <div class="dos"><div><label for="pf-cert">Certificación $ por unidad</label><input id="pf-cert" type="number" step="1000" value="${esc(c.certificacionArs)}"></div><div><label for="pf-vig">Vigencia del presupuesto (días)</label><input id="pf-vig" type="number" value="${esc(c.vigenciaDias)}"></div></div>
     <div class="dos"><div><label for="pf-cochn">Cochera (descripción)</label><input id="pf-cochn" value="${esc(c.cocheraNombre || "")}" placeholder="Cochera cubierta doble"></div><div><label for="pf-cochp">Precio de cada cochera USD</label><input id="pf-cochp" type="number" step="500" value="${esc(c.cocheraPrecio || "")}"></div></div>
-    <details class="fijos" ${id ? "" : "open"}><summary>Datos legales para el documento de reserva</summary>
+    <details class="fijos" ${id ? "" : "open"}><summary>Datos legales para la reserva y el boleto</summary>
       <div class="dos"><div><label for="pf-fid">Vendedora (razón social)</label><input id="pf-fid" value="${esc(d.fideicomiso || "")}"></div><div><label for="pf-cuit">CUIT</label><input id="pf-cuit" value="${esc(d.cuit || "")}"></div></div>
       <label for="pf-domv">Domicilio de la vendedora</label><input id="pf-domv" value="${esc(d.domicilioVendedora || "")}">
       <label for="pf-emp">Nombre del edificio</label><input id="pf-emp" value="${esc(d.emprendimiento || "")}">
@@ -1468,6 +1477,8 @@ function editorProyecto(id){
       <div class="tres"><div><label for="pf-vfir">Firma por la vendedora</label><input id="pf-vfir" value="${esc(d.vendFirmante || "")}"></div><div><label for="pf-vdni">Su DNI</label><input id="pf-vdni" value="${esc(d.vendDni || "")}"></div><div><label for="pf-vcar">Carácter</label><input id="pf-vcar" value="${esc(d.vendCaracter || "")}" placeholder="Apoderado, presidente…"></div></div>
       <div class="dos"><div><label for="pf-cnom">Corredor público</label><input id="pf-cnom" value="${esc(d.corrNombre || "")}"></div><div><label for="pf-cmat">Matrícula</label><input id="pf-cmat" value="${esc(d.corrMat || "")}"></div></div>
       <div class="dos"><div><label for="pf-cinm">Inmobiliaria del corredor</label><input id="pf-cinm" value="${esc(d.corrInmob || "")}"></div><div><label for="pf-cofi">Oficina (dirección)</label><input id="pf-cofi" value="${esc(d.corrOfi || "")}"></div></div>
+      <label for="pf-cat">Nomenclatura catastral y partida</label><textarea id="pf-cat" rows="2">${esc(d.catastro || "")}</textarea>
+      <label for="pf-titu">Título de la vendedora (escritura, fecha y escribano)</label><textarea id="pf-titu" rows="2">${esc(d.titulo || "")}</textarea>
       <label for="pf-jur">Tribunales de</label><input id="pf-jur" value="${esc(d.jurisdiccion || "")}" placeholder="San Isidro">
       <label for="pf-cres">Observaciones fijas de la reserva</label><textarea id="pf-cres" rows="3">${esc(d.condicionesReserva || "")}</textarea>
     </details>
@@ -1503,7 +1514,7 @@ function editorProyecto(id){
     const campos = { nombre: v("#pf-nom"), tipo: v("#pf-tipo"), direccion: v("#pf-dir"), localidad: v("#pf-loc"), desarrolladora: v("#pf-des"), descripcion: v("#pf-desc"), estado: v("#pf-est"),
       niveles: { ...(p.niveles || {}), grupo: v("#pf-g") || "Sector", subgrupo: v("#pf-s") || "Grupo", unidad: v("#pf-u") || "Unidad" },
       cond: { anticipoPct: +v("#pf-ant") || 0, cuotas: +v("#pf-cuo") || 0, honorariosPct: +v("#pf-hon") || 0, certificacionArs: +v("#pf-cert") || 0, vigenciaDias: +v("#pf-vig") || 30, cocheraNombre: v("#pf-cochn"), cocheraPrecio: +v("#pf-cochp") || 0 },
-      doc: { ...(p.doc || {}), fideicomiso: v("#pf-fid"), cuit: v("#pf-cuit"), emprendimiento: v("#pf-emp"), ubicacion: v("#pf-ubi"), escribano: v("#pf-esc"), banco: v("#pf-ban"), domicilioVendedora: v("#pf-domv"), montoReserva: +v("#pf-mres") || 0, diasBoleto: +v("#pf-dias") || 0, condicionesReserva: v("#pf-cres"), vendFirmante: v("#pf-vfir"), vendDni: v("#pf-vdni"), vendCaracter: v("#pf-vcar"), corrNombre: v("#pf-cnom"), corrMat: v("#pf-cmat"), corrInmob: v("#pf-cinm"), corrOfi: v("#pf-cofi"), jurisdiccion: v("#pf-jur") } };
+      doc: { ...(p.doc || {}), fideicomiso: v("#pf-fid"), cuit: v("#pf-cuit"), emprendimiento: v("#pf-emp"), ubicacion: v("#pf-ubi"), escribano: v("#pf-esc"), banco: v("#pf-ban"), domicilioVendedora: v("#pf-domv"), montoReserva: +v("#pf-mres") || 0, diasBoleto: +v("#pf-dias") || 0, condicionesReserva: v("#pf-cres"), vendFirmante: v("#pf-vfir"), vendDni: v("#pf-vdni"), vendCaracter: v("#pf-vcar"), corrNombre: v("#pf-cnom"), corrMat: v("#pf-cmat"), corrInmob: v("#pf-cinm"), corrOfi: v("#pf-cofi"), jurisdiccion: v("#pf-jur"), catastro: v("#pf-cat"), titulo: v("#pf-titu") } };
     const r = await guardar("guardarProyecto", [id, campos], id ? "Proyecto guardado" : "Proyecto creado", e.target);
     if (r && !id) { cerrarDrawer(); ir("proyecto", r.id); }
   };
@@ -1580,7 +1591,7 @@ function pintarImport(){
 }
 
 /* ---------- administración: cuentas, perfiles de acceso y proyectos por perfil ---------- */
-const PERMISOS = [["unidades_editar","Editar unidades: estado, cliente, notas"],["unidades_crear","Crear, importar y borrar unidades"],["precios_editar","Cambiar precios y superficies"],["presupuestos_crear","Armar presupuestos"],["reservar","Registrar reservas"],["firmar_reservas","Marcar boletos firmados o caídos"],["clientes_cargar","Cargar y editar clientes"],["clientes_ver_todos","Ver los clientes de todo el equipo (si no, solo los propios)"],["cobranzas_ver","Ver cobranzas"],["pagos_registrar","Registrar pagos"],["plan_pagos","Armar planes de pago"],["comentarios_ver","Ver y escribir comentarios internos"],["archivos_subir","Subir planos y fotos"],["proyectos_admin","Crear y editar proyectos"]];
+const PERMISOS = [["unidades_editar","Editar unidades: estado, cliente, notas"],["unidades_crear","Crear, importar y borrar unidades"],["precios_editar","Cambiar precios y superficies"],["presupuestos_crear","Armar presupuestos"],["reservar","Registrar reservas y preparar boletos"],["firmar_reservas","Confirmar boletos firmados y dar de baja reservas"],["clientes_cargar","Cargar y editar clientes"],["clientes_ver_todos","Ver los clientes de todo el equipo (si no, solo los propios)"],["cobranzas_ver","Ver cobranzas"],["pagos_registrar","Registrar pagos"],["plan_pagos","Armar planes de pago"],["comentarios_ver","Ver y escribir comentarios internos"],["archivos_subir","Subir planos y fotos"],["proyectos_admin","Crear y editar proyectos"]];
 function wireProy(root,clase){ const todos=root.querySelector("."+clase+"-todos"); if(!todos) return; const pros=[...root.querySelectorAll("."+clase+"-pro")];
   todos.onchange=()=>{ if(todos.checked) pros.forEach(c=>c.checked=false); else if(!pros.some(c=>c.checked)) todos.checked=true; };
   pros.forEach(c=>c.onchange=()=>{ if(c.checked) todos.checked=false; else if(!pros.some(p=>p.checked)) todos.checked=true; }); }
@@ -1752,8 +1763,8 @@ function abrirCliente(id){
     <div class="dos"><div><label for="c-est">Estado</label><select id="c-est">${Object.entries(EST_CLI).map(([k, n]) => `<option value="${k}" ${c.estado === k ? "selected" : ""}>${n}</option>`).join("")}</select></div><div><label for="c-prox">Próximo contacto</label><input id="c-prox" type="date" value="${esc(c.proximo || "")}"></div></div>
     <div class="dos"><div><label for="c-int">Qué busca</label><input id="c-int" value="${esc(c.interes)}" placeholder="2 amb con balcón, lote esquina…"></div><div><label for="c-max">Presupuesto hasta USD</label><input id="c-max" type="number" step="1000" value="${esc(c.presupuesto_max ?? "")}"></div></div>
     <label for="c-not">Notas</label><textarea id="c-not" rows="2">${esc(c.notas)}</textarea>
-    <div class="pie"><button class="prim" id="c-ok">${id ? "Guardar" : "Crear cliente"}</button>${id ? `<button id="c-presu">Armar presupuesto</button><button id="c-res">Reservar</button>${c.telefono ? `<a class="btn" href="https://wa.me/${esc(String(c.telefono).replace(/\D/g, "").replace(/^0/, "549").replace(/^(?!54)/, "549"))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${esAdmin() || c.asesor_id === S.uid ? `<button class="peligro" id="c-borrar">Borrar</button>` : ""}` : ""}</div>
-    ${id ? `${pres.length || res.length ? `<h4 style="margin:18px 0 6px">Operaciones</h4>${pres.map(p => `<div>${esc(p.numero)} · ${(p.items || []).map(i => esc(i.codigo)).join(", ")} <span class="pill p-${estadoPresu(p)}">${EST_PRESU[estadoPresu(p)]}</span></div>`).join("")}${res.map(r => `<div>Reserva ${esc(r.codigo)} · ${fmtF(r.fecha)} <span class="pill p-${esc(r.estado)}">${EST_RES[r.estado]}</span></div>`).join("")}` : ""}
+    <div class="pie"><button class="prim" id="c-ok">${id ? "Guardar" : "Crear cliente"}</button>${id ? `<button id="c-presu">Armar presupuesto</button>${can("reservar") ? `<button id="c-res">Reservar</button><button id="c-bol">Hacer boleto</button>` : ""}${c.telefono ? `<a class="btn" href="https://wa.me/${esc(String(c.telefono).replace(/\D/g, "").replace(/^0/, "549").replace(/^(?!54)/, "549"))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}${esAdmin() || c.asesor_id === S.uid ? `<button class="peligro" id="c-borrar">Borrar</button>` : ""}` : ""}</div>
+    ${id ? `${pres.length || res.length ? `<h4 style="margin:18px 0 6px">Operaciones</h4>${pres.map(p => `<div>${esc(p.numero)} · ${(p.items || []).map(i => esc(i.codigo)).join(", ")} <span class="pill p-${estadoPresu(p)}">${EST_PRESU[estadoPresu(p)]}</span></div>`).join("")}${res.map(r => `<div>Reserva ${esc(r.codigo)} · ${fmtF(r.fecha)} <span class="pill p-${esc(r.estado)}">${EST_RES[r.estado]}</span> <span class="acc" style="display:inline-flex">${botonesOp(r)}</span></div>`).join("")}` : ""}
     <h4 style="margin:22px 0 6px">Seguimiento</h4>
     <div class="dos"><select id="s-tipo">${Object.entries(TIPOS_SEG).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select><button id="s-ok">Agregar</button></div>
     <textarea id="s-txt" rows="2" placeholder="Qué se habló, qué quedó pendiente…" style="margin-top:6px"></textarea>
@@ -1765,7 +1776,7 @@ function abrirCliente(id){
   if (!id) return;
   S.clienteAbierto = id; cargarSeguimientos(id);
   $("#c-presu").onclick = () => { cerrarDrawer(); ir("presupuestos"); editorPresu({ cliente: c.nombre, contacto: [c.telefono, c.email].filter(Boolean).join(" · "), clienteId: c.id }); };
-  $("#c-res").onclick = () => { cerrarDrawer(); generadorReserva({ cliente: c.nombre, contacto: c.email || c.telefono, clienteId: c.id }); };
+  if ($("#c-res")) { const de = { cliente: c.nombre, contacto: [c.telefono, c.email].filter(Boolean).join(" · "), clienteId: c.id }; $("#c-res").onclick = () => { cerrarDrawer(); generadorReserva(de); }; $("#c-bol").onclick = () => { cerrarDrawer(); boletoNuevo(de); }; }
   const b = $("#c-borrar"); if (b) b.onclick = async () => { if (b.dataset.conf !== "1") { b.dataset.conf = "1"; b.textContent = "¿Borrar? Tocá de nuevo"; return; } if (await guardar("borrarCliente", [id], "Cliente borrado", b)) cerrarDrawer(); };
   $("#s-ok").onclick = async e => { const t = $("#s-txt").value.trim(); if (!t) { toast("Escribí el seguimiento"); return; } e.target.disabled = true;
     const { error } = await sb.from("seguimientos").insert({ cliente_id: id, tipo: $("#s-tipo").value, texto: t });
@@ -1785,13 +1796,13 @@ async function cargarSeguimientos(id){
 const estadoCuota = (c, hoy) => c.pagado >= c.monto - 0.005 ? "pagada" : c.vencimiento < hoy ? "vencida" : c.pagado > 0 ? "parcial" : "pendiente";
 const EST_CUO = { pagada: ["Pagada", "aceptado"], parcial: ["Pago parcial", "reservado"], vencida: ["Vencida", "vendido"], pendiente: ["Pendiente", "no_disponible"] };
 function planPagos(r){
-  const plan = S.cuotas.filter(c => c.reserva_id === r.id).sort((a, b) => a.numero - b.numero);
+  const op = opDe(r), suyas = new Set(op.rs.map(x => x.id)), plan = S.cuotas.filter(c => suyas.has(c.reserva_id)).sort((a, b) => a.numero - b.numero);
   const doc = r.documento || {}; const precio = r.precio || doc.precio || 0; const ant = doc.anticipo != null ? Math.round(doc.anticipo * (doc.precio ? precio / doc.precio : 1)) : Math.round(precio * (S.cond.anticipoPct ?? 0) / 100); const n = doc.cuotas ?? S.cond.cuotas ?? 0;
   const hayPagos = plan.some(c => c.pagado > 0);
-  abrirDrawer(`<div class="cab"><div><h3>Plan de pagos · ${esc(r.codigo)}</h3><div class="muted">${esc(r.cliente)} · precio ${usd(precio)}</div></div><button id="d-x">Cerrar</button></div>
+  abrirDrawer(`<div class="cab"><div><h3>Plan de pagos · ${esc(op.codigo)}</h3><div class="muted">${esc(r.cliente)} · precio ${usd(op.precio)}</div><div class="acc" style="margin-top:6px">${botonesOp(r)}</div></div><button id="d-x">Cerrar</button></div>
     ${plan.length ? `<div class="calc">${plan.length} pagos · total ${usd(plan.reduce((s, c) => s + c.monto, 0))} · cobrado ${usd(plan.reduce((s, c) => s + c.pagado, 0))}</div>
-      <div class="tabla" style="margin-top:10px"><table><thead><tr><th>Concepto</th><th>Vence</th><th class="num">Monto</th><th class="num">Pagado</th><th>Estado</th></tr></thead><tbody>${plan.map(c => { const e = estadoCuota(c, hoyISO()); return `<tr><td>${esc(c.concepto)}</td><td>${fmtF(c.vencimiento)}</td><td class="num">${usd(c.monto)}</td><td class="num">${c.pagado ? usd(c.pagado) : "—"}</td><td><span class="pill p-${EST_CUO[e][1]}">${EST_CUO[e][0]}</span></td></tr>`; }).join("")}</tbody></table></div>` : ""}
-    ${hayPagos ? `<p class="muted">El plan ya tiene pagos registrados, por eso no se puede rehacer. Los pagos se cargan en la pestaña Cobranzas.</p>` : `
+      <div class="tabla" style="margin-top:10px"><table><thead><tr><th>Concepto</th><th>Vence</th><th class="num">Monto</th><th class="num">Pagado</th><th>Estado</th><th></th></tr></thead><tbody>${plan.map(c => { const e = estadoCuota(c, hoyISO()); return `<tr><td>${esc(c.concepto)}${op.rs.length > 1 ? `<div class="muted">${esc((S.locales[c.unidad_id] || {}).codigo || "")}</div>` : ""}</td><td>${fmtF(c.vencimiento)}</td><td class="num">${usd(c.monto)}</td><td class="num">${c.pagado ? usd(c.pagado) : "—"}</td><td><span class="pill p-${EST_CUO[e][1]}">${EST_CUO[e][0]}</span></td><td>${e !== "pagada" && can("pagos_registrar") ? `<button data-pagar="${esc(c.id)}">Registrar pago</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div>` : ""}
+    ${hayPagos ? `<p class="muted">El plan sale del boleto firmado.</p>` : `
     <h4>${plan.length ? "Rehacer el plan" : "Armar el plan"}</h4>
     <div class="dos"><div><label for="pp-ant">Anticipo USD</label><input id="pp-ant" type="number" step="100" value="${esc(ant)}"></div><div><label for="pp-vant">Vence el anticipo</label><input id="pp-vant" type="date" value="${esc(r.cerrada || hoyISO())}"></div></div>
     <div class="tres"><div><label for="pp-n">Cuotas</label><input id="pp-n" type="number" value="${esc(n)}"></div><div><label for="pp-m">Monto de cada cuota USD</label><input id="pp-m" type="number" step="1" value="${esc(n ? Math.round((precio - ant) / n * 100) / 100 : 0)}"></div><div><label for="pp-1">Primera cuota vence</label><input id="pp-1" type="date" value="${esc(masDias(r.cerrada || hoyISO(), 30))}"></div></div>
@@ -1816,14 +1827,14 @@ function renderCobranzas(){
   $("#f-cob").innerHTML = [["proximas", "Vencidas y próximas"], ["vencidas", "Vencidas"], ["pendientes", "Pendientes"], ["pagadas", "Pagadas"], ["todas", "Todas"]].map(([k, n]) => `<button data-k="${k}" aria-pressed="${f === k}">${n}</button>`).join("");
   let lista = cs.filter(c => f === "todas" || (f === "vencidas" ? c.est === "vencida" : f === "pagadas" ? c.est === "pagada" : f === "pendientes" ? c.est !== "pagada" : c.est === "vencida" || (c.est !== "pagada" && c.vencimiento <= en30)));
   if (q) lista = lista.filter(c => (c.cliente + " " + c.codigo + " " + c.concepto).toLowerCase().includes(q));
-  caja.innerHTML = !cs.length ? `<div class="vacio">Todavía no hay planes de pago. Se arman desde <b>Reservas</b>, con el botón “Plan de pagos” de cada reserva activa o firmada.</div>`
+  caja.innerHTML = !cs.length ? `<div class="vacio">Todavía no hay planes de pago. Se arman solos al confirmar la firma de un boleto.</div>`
     : lista.length ? `<table><thead><tr><th>Vence</th><th>${esc(unidadLbl())}</th><th>Cliente</th><th>Concepto</th><th class="num">Monto</th><th class="num">Pagado</th><th>Estado</th><th></th></tr></thead><tbody>${lista.map(c => `<tr>
       <td>${fmtF(c.vencimiento)}</td><td><b>${esc(c.codigo)}</b></td><td>${esc(c.cliente)}</td><td>${esc(c.concepto)}${c.notas ? `<div class="muted">${esc(c.notas)}</div>` : ""}</td><td class="num">${usd(c.monto)}</td><td class="num">${c.pagado ? usd(c.pagado) : "—"}${c.fecha_pago ? `<div class="muted">${fmtF(c.fecha_pago)}</div>` : ""}</td>
-      <td><span class="pill p-${EST_CUO[c.est][1]}">${EST_CUO[c.est][0]}</span></td><td>${c.est !== "pagada" && can("pagos_registrar") ? `<button data-pagar="${esc(c.id)}">Registrar pago</button>` : ""}</td></tr>`).join("")}</tbody></table>` : `<div class="vacio">No hay cuotas con ese filtro.</div>`;
+      <td><span class="pill p-${EST_CUO[c.est][1]}">${EST_CUO[c.est][0]}</span></td><td><div class="acc">${c.est !== "pagada" && can("pagos_registrar") ? `<button data-pagar="${esc(c.id)}">Registrar pago</button>` : ""}<button data-plan="${esc(c.reserva_id)}">Plan</button><button data-op="boleto" data-id="${esc(c.reserva_id)}">Boleto</button></div></td></tr>`).join("")}</tbody></table>` : `<div class="vacio">No hay cuotas con ese filtro.</div>`;
 }
 $("#f-cob").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { S.fCob = b.dataset.k; renderCobranzas(); } });
 $("#cob-buscar").addEventListener("input", renderCobranzas);
-$("#cob-lista").addEventListener("click", e => { const b = e.target.closest("[data-pagar]"); if (!b) return; const c = S.cuotas.find(x => x.id === b.dataset.pagar); if (!c) return;
+document.addEventListener("click", e => { const b = e.target.closest("[data-pagar]"); if (!b) return; const c = S.cuotas.find(x => x.id === b.dataset.pagar); if (!c) return;
   abrirDrawer(`<div class="cab"><div><h3>Registrar pago</h3><div class="muted">${esc(c.concepto)} · ${esc(c.cliente)} · vence ${fmtF(c.vencimiento)}</div></div><button id="d-x">Cerrar</button></div>
     <div class="dos"><div><label for="pg-m">Monto pagado USD</label><input id="pg-m" type="number" step="0.01" value="${esc(Math.round((c.monto - c.pagado) * 100) / 100)}"></div><div><label for="pg-f">Fecha de pago</label><input id="pg-f" type="date" value="${hoyISO()}"></div></div>
     <label for="pg-n">Nota (forma de pago, recibo…)</label><input id="pg-n" placeholder="Transferencia, recibo N°…">
@@ -1862,13 +1873,13 @@ function renderPresus(){
     const est=estadoPresu(p); const ocupados=(p.items||[]).filter(i=>S.locales[i.id]&&S.locales[i.id].estado!=="disponible"&&S.locales[i.id].cliente!==p.cliente);
     return `<tr><td><b>${esc(p.numero)}</b></td><td>${fmtF(p.fecha)}</td><td>${esc(p.cliente||"—")}${p.asesor&&p.asesor.nombre?`<div class="muted">Asesor: ${esc(p.asesor.nombre)}</div>`:""}</td><td>${(p.items||[]).map(i=>esc(i.codigo)).join(", ")}${ocupados.length&&est==="abierto"?`<div class="aviso">Ya no disponibles: ${ocupados.map(i=>esc(i.codigo)).join(", ")}</div>`:""}</td>
     <td class="num">${usd((p.items||[]).reduce((s,i)=>s+i.precio,0))}</td><td>${esc(formaPago(p.cond))}</td><td>${fmtF(p.vigencia)}</td><td><span class="pill p-${est}">${EST_PRESU[est]||esc(est)}</span></td>
-    <td><div class="acc"><button data-a="ver" data-id="${esc(p.id)}">Ver</button><button data-a="copiar" data-id="${esc(p.id)}">Duplicar</button>${est==="abierto"?`<button data-a="aceptar" data-id="${esc(p.id)}">Reservar</button><button data-a="rechazar" data-id="${esc(p.id)}">Rechazado</button>`:""}</div></td></tr>`;}).join("")}</tbody></table>`;
+    <td><div class="acc"><button data-a="ver" data-id="${esc(p.id)}">Ver</button><button data-a="copiar" data-id="${esc(p.id)}">Duplicar</button>${S.reservas.some(r=>r.presuId===p.id)?botonesOp(S.reservas.find(r=>r.presuId===p.id)):""}${est==="abierto"?`${can("reservar")?`<button data-a="aceptar" data-id="${esc(p.id)}">Reservar</button><button data-a="boleto" data-id="${esc(p.id)}">Hacer boleto</button>`:""}<button data-a="rechazar" data-id="${esc(p.id)}">Rechazado</button>`:""}</div></td></tr>`;}).join("")}</tbody></table>`;
 }
 $("#presu-lista").addEventListener("click",async e=>{ const b=e.target.closest("button[data-a]"); if(!b) return; const p=S.presus.find(x=>x.id===b.dataset.id); if(!p) return;
   if(b.dataset.a==="ver") verPresu(p);
   if(b.dataset.a==="copiar") editorPresu({cliente:p.cliente,contacto:p.contacto,notas:p.notas,cond:{...p.cond},ids:p.items.map(i=>i.id),cocheras:(p.items.find(i=>i.id==="cochera")||{}).cant||0});
   if(b.dataset.a==="rechazar") guardar("estadoPresupuesto",[p.id,"rechazado"],"Presupuesto marcado como rechazado",b);
-  if(b.dataset.a==="aceptar") reservarDesdePresu(p);
+  if(b.dataset.a==="aceptar") reservarDesdePresu(p,generadorReserva); if(b.dataset.a==="boleto") reservarDesdePresu(p,boletoNuevo);
 });
 function verPresu(p){
   abrirDrawer(`<div class="cab"><h3>${esc(p.numero)}</h3><button id="d-x">Cerrar</button></div>
@@ -1986,27 +1997,47 @@ new MutationObserver(()=>{ $("#btn-nuevo-presu").textContent=editorAbierto()?"Gu
   .observe($("#presu-editor"),{attributes:true,attributeFilter:["hidden"],childList:true});
 
 /* ---------- reservas ---------- */
-function reservarDesdePresu(p){
+function reservarDesdePresu(p,abrir){
+  if(estadoPresu(p)!=="abierto"){ toast("Ese presupuesto ya no está vigente. Duplicalo para armar uno nuevo."); return; }
   const libres=p.items.filter(i=>S.locales[i.id]?.estado==="disponible");
   if(!libres.length){ toast("Ninguna de esas unidades sigue disponible"); return; }
-  generadorReserva({ids:libres.map(i=>i.id), presu:p, cliente:p.cliente, contacto:p.contacto});
+  abrir({ids:libres.map(i=>i.id), presu:p, cliente:p.cliente, contacto:p.contacto, clienteId:p.clienteId});
 }
-$("#btn-nueva-res").onclick=()=>generadorReserva({});
+$("#btn-nueva-res").onclick=()=>generadorReserva({}); $("#btn-nuevo-bol").onclick=()=>boletoNuevo({});
+/* Una operación junta las unidades que se vendieron juntas: tienen una sola reserva y un solo boleto */
+const mismaOp = (a, b) => a.id === b.id || (a.op && a.op === b.op);
+/* Se puede empezar por cualquiera: presupuesto, reserva o boleto. Lo que ya está hecho completa lo que sigue */
+const accionesUnidad = l => { const r = S.reservas.find(x => x.localId === l.id && ["activa", "firmada"].includes(x.estado)); return r ? botonesOp(r) : l.estado === "disponible" && can("reservar") ? `<button data-nueva="reserva" data-id="${esc(l.id)}">Reservar</button><button data-nueva="boleto" data-id="${esc(l.id)}">Hacer boleto</button>` : ""; };
+document.addEventListener("click", e => { const b = e.target.closest("[data-nueva]"); if (!b) return; cerrarDrawer(); (b.dataset.nueva === "boleto" ? boletoNuevo : generadorReserva)({ ids: [b.dataset.id] }); });
+function opDe(r){ const rs = S.reservas.filter(x => mismaOp(x, r)).sort((a, b) => a.codigo < b.codigo ? -1 : 1); return { ...r, rs, codigo: rs.map(x => x.codigo).join(", "), precio: rs.reduce((s, x) => s + x.precio, 0), sena: rs.reduce((s, x) => s + x.sena, 0), ids: rs.map(x => x.localId) }; }
+const operaciones = () => S.reservas.filter(r => S.reservas.find(x => mismaOp(x, r)) === r).map(opDe);
+/* Acceso directo a la reserva y al boleto desde cualquier pantalla */
+const botonesOp = r => `${r.documento ? `<button data-op="reserva" data-id="${esc(r.id)}">Reserva</button>` : ""}${r.boleto ? `<button data-op="boleto" data-id="${esc(r.id)}">Boleto</button>` : ""}`;
+document.addEventListener("click", e => { const b = e.target.closest("[data-op],[data-plan]"); if (!b) return; const r = S.reservas.find(x => x.id === (b.dataset.id || b.dataset.plan)); if (!r) return;
+  if (b.dataset.plan) return planPagos(r); const op = opDe(r); cerrarDrawer(); if (b.dataset.op === "boleto") generadorBoleto(op); else generadorReserva({ ids: op.ids.map(String), reserva: op }); });
+const cobradoOp = op => { const ids = new Set(op.rs.map(x => x.id)), cs = S.cuotas.filter(c => ids.has(c.reserva_id)), tot = cs.reduce((s, c) => s + c.monto, 0); return tot ? { pct: Math.round(cs.reduce((s, c) => s + c.pagado, 0) / tot * 100), venc: cs.filter(c => estadoCuota(c, hoyISO()) === "vencida").length } : null; };
+const pagoBoleto = b => { const p = b.anticipo / b.precio * 100; return p >= 100 ? "Todo a la firma" : `${num(p)}% a la firma + ${b.cuotas ? `${b.cuotas} cuotas` : "saldo a la escritura"}`; };
+const cerrarBtns = op => op.estado === "activa" && can("firmar_reservas") ? `${op.boleto ? `<button class="prim" data-a="firmada" data-id="${esc(op.id)}">Confirmar firma</button>` : ""}<button class="peligro" data-a="caida" data-id="${esc(op.id)}">Se cayó</button>` : "";
 function renderReservas(){
-  const rs=[...S.reservas].sort((a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||"")));
-  if(!rs.length){ $("#res-lista").innerHTML=`<div class="vacio">Sin reservas registradas. Reservá desde un presupuesto, desde un cliente o con “Crear reserva”.</div>`; return; }
-  const hoy=hoyISO();
-  $("#res-lista").innerHTML=`<table><thead><tr><th>Fecha</th><th>${esc(unidadLbl())}</th><th>Cliente</th><th>Asesor</th><th class="num">Precio</th><th class="num">Seña</th><th>Vence</th><th>Estado</th><th></th></tr></thead><tbody>${rs.map(r=>`<tr>
-   <td>${fmtF(r.fecha)}</td><td><b>${esc(r.codigo)}</b>${r.presupuesto?`<div class="muted">${esc(r.presupuesto)}</div>`:""}</td><td>${esc(r.cliente)}${r.contacto?`<div class="muted">${esc(r.contacto)}</div>`:""}</td>
+  const os=operaciones().filter(o=>o.documento||!o.boleto).sort((a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||""))), hoy=hoyISO();
+  if(!os.length){ $("#res-lista").innerHTML=`<div class="vacio">Sin reservas registradas. Tocá “Crear reserva”, o “Reservar” en un presupuesto, un cliente o un departamento.</div>`; return; }
+  $("#res-lista").innerHTML=`<table><thead><tr><th>Fecha</th><th>${esc(unidadLbl())}</th><th>Cliente</th><th>Vende</th><th class="num">Precio</th><th class="num">Reserva</th><th>Vence</th><th>Estado</th><th></th></tr></thead><tbody>${os.map(r=>`<tr>
+   <td>${fmtF(r.fecha)}</td><td><b>${esc(r.codigo)}</b>${r.presupuesto?`<div class="muted">${esc(r.presupuesto)}</div>`:""}</td><td>${esc(r.cliente)}${r.contacto?`<div class="muted">${esc(r.contacto.split(" · ")[0])}</div>`:""}</td>
    <td>${r.asesor?esc(r.asesor):"—"}${contactoTxt(asesorDe(r.asesor))?`<div class="muted">${esc(contactoTxt(asesorDe(r.asesor)))}</div>`:""}</td>
    <td class="num">${usd(r.precio)}</td><td class="num">${r.sena?usd(r.sena):"—"}</td><td>${fmtF(r.vence)}${r.estado==="activa"&&r.vence&&r.vence<hoy?`<div class="aviso">Vencida</div>`:""}</td>
-   <td><span class="pill p-${esc(r.estado)}">${EST_RES[r.estado]||esc(r.estado)}</span></td>
-   <td><div class="acc"><button data-a="doc" data-id="${esc(r.id)}">Documento</button>${["activa","firmada"].includes(r.estado)&&can("plan_pagos")&&cobranzasOn()?`<button data-a="plan" data-id="${esc(r.id)}">Plan de pagos${S.cuotas.some(c=>c.reserva_id===r.id)?" ✓":""}</button>`:""}${r.estado==="activa"&&can("firmar_reservas")?`<button data-a="firmada" data-id="${esc(r.id)}">Firmó boleto</button><button class="peligro" data-a="caida" data-id="${esc(r.id)}">Se cayó</button>`:""}</div></td></tr>`).join("")}</tbody></table>`;
+   <td><span class="pill p-${esc(r.estado)}">${EST_RES[r.estado]||esc(r.estado)}</span>${r.estado==="activa"?`<div class="muted">${r.boleto?"Boleto por firmar":"Falta el boleto"}</div>`:""}</td>
+   <td><div class="acc">${r.estado==="activa"&&!r.boleto&&(can("reservar")||can("firmar_reservas"))?`<button class="prim" data-op="boleto" data-id="${esc(r.id)}">Hacer boleto</button>`:""}${botonesOp(r)}${cerrarBtns(r)}</div></td></tr>`).join("")}</tbody></table>`;
 }
-$("#res-lista").addEventListener("click",e=>{ const b=e.target.closest("button[data-a]"); if(!b) return; const r=S.reservas.find(x=>x.id===b.dataset.id); if(!r) return;
-  if(b.dataset.a==="doc"){ generadorReserva({ids:[String(r.localId)], reserva:r}); return; }
-  if(b.dataset.a==="plan"){ planPagos(r); return; }
-  guardar("cerrarReserva",[r.id,b.dataset.a], b.dataset.a==="firmada"?`${r.codigo} pasó a vendida`:`${r.codigo} vuelve a estar disponible`, b); });
+function renderBoletos(){
+  const os=operaciones().filter(o=>o.boleto&&o.estado!=="caida").sort((a,b)=>String(b.boleto.fecha).localeCompare(String(a.boleto.fecha))), cob=can("cobranzas_ver")&&cobranzasOn();
+  $("#bol-lista").innerHTML=!os.length?`<div class="vacio">Todavía no hay boletos. Tocá “Crear boleto”, o “Hacer boleto” en una reserva, un presupuesto, un cliente o un departamento.</div>`:`<table><thead><tr><th>Fecha</th><th>${esc(unidadLbl())}</th><th>Comprador</th><th>Vende</th><th class="num">Precio</th><th>Forma de pago</th>${cob?"<th>Cobrado</th>":""}<th>Estado</th><th></th></tr></thead><tbody>${os.map(o=>{ const b=o.boleto, c=cob&&cobradoOp(o), f=o.estado==="firmada"; return `<tr>
+   <td>${fmtF(b.fecha)}</td><td><b>${esc(o.codigo)}</b><div class="muted">${esc(o.presupuesto)}</div></td><td>${esc(o.cliente)}</td><td>${esc(o.asesor||"—")}</td><td class="num">${usd(o.precio)}</td><td>${esc(pagoBoleto(b))}</td>
+   ${cob?`<td>${c?`${c.pct}%${c.venc?`<div class="aviso">${c.venc} vencida${c.venc>1?"s":""}</div>`:""}`:"—"}</td>`:""}<td><span class="pill p-${f?"firmada":"activa"}">${f?"Firmado":"Por firmar"}</span></td>
+   <td><div class="acc">${botonesOp(o)}${c?`<button data-plan="${esc(o.id)}">Plan de pagos</button>`:""}${cerrarBtns(o)}${f&&esAdmin()&&can("firmar_reservas")?`<button class="peligro" data-a="caida" data-id="${esc(o.id)}">Anular venta</button>`:""}</div></td></tr>`; }).join("")}</tbody></table>`;
+}
+["#res-lista","#bol-lista"].forEach(sel=>$(sel).addEventListener("click",e=>{ const b=e.target.closest("button[data-a]"); if(!b) return; const r=S.reservas.find(x=>x.id===b.dataset.id); if(!r) return; const op=opDe(r);
+  if(b.dataset.conf!=="1"){ b.dataset.conf="1"; b.textContent=b.dataset.a==="firmada"?"¿Ya firmaron? Tocá de nuevo":"¿Seguro? Tocá de nuevo"; return; }
+  guardar("cerrarReserva",[r.id,b.dataset.a], b.dataset.a==="firmada"?`${op.codigo}: venta cerrada y plan de cobranzas creado`:`${op.codigo} vuelve a estar disponible`, b); }));
 
 /* ---------- documento de reserva (modelo legal; los datos variables salen del proyecto) ---------- */
 const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -2042,10 +2073,15 @@ const m2txt = n => Number(n||0).toLocaleString("es-AR",{minimumFractionDigits:2,
 const OPC_RES = () => { const D = (P() || {}).doc || {}; return { medio: "en efectivo", refuerzo: true, refMonto: "", refHoras: 48, medioSaldo: "en efectivo", validez: 3, escrituraDias: 30, vendFirmante: D.vendFirmante || "", vendDni: D.vendDni || "", vendCaracter: D.vendCaracter || "",
   corrInmob: D.corrInmob || "", corrNombre: D.corrNombre || "", corrMat: D.corrMat || "", corrOfi: D.corrOfi || "", honOf: +S.cond.honorariosPct || "", honProp: "", escDesigna: "OFERENTE", altBonos: true, billetes: false, docMunicipal: true, comisionPen: true, estadoActual: false, jurisdiccion: D.jurisdiccion || "" }; };
 const ORDINAL = ["PRIMERO", "SEGUNDO", "TERCERO", "CUARTO", "QUINTO", "SEXTO", "SÉPTIMO", "OCTAVO", "NOVENO", "DÉCIMO", "DÉCIMO PRIMERO", "DÉCIMO SEGUNDO", "DÉCIMO TERCERO"];
-function docReservaHTML(R){
-  const D = (P() || {}).doc || {}, O = R.op, ls = R.locales, cs = R.compradores.length ? R.compradores : [{}], varios = cs.length > 1;
+const DOCU = (() => {
   const h = ph => `<span class="dh">${esc(ph)}</span>`, v = (x, ph) => x || x === 0 ? `<span class="dv">${esc(x)}</span>` : h(ph), fijo = (x, ph) => x ? esc(x) : h(ph);
   const plata = n => n ? `DÓLARES ESTADOUNIDENSES ${enLetras(n)} (${uss(n)}.-)` : h("monto en dólares"), dias = n => n ? `${enLetras(n).toLowerCase().replace(/veintiuno$/, "veintiún").replace(/uno$/, "un")} (${n})` : h("__");
+  const firma = (t, a, b) => `<td><div class="dlin"></div>${t}${a ? `<div class="dacl">${a}</div>` : ""}${b ? `<div class="dacl">${b}</div>` : ""}</td>`, tabla = xs => { const fs = []; xs.forEach((x, i) => { if (i % 2 === 0) fs.push([]); fs[fs.length - 1].push(x); }); return `<table class="dfirmas">${fs.map(z => `<tr>${z.join("")}${z.length < 2 && xs.length > 1 ? "<td></td>" : ""}</tr>`).join("")}</table>`; };
+  return { h, v, fijo, plata, dias, firma, tabla };
+})();
+function docReservaHTML(R){
+  const D = (P() || {}).doc || {}, O = R.op, ls = R.locales, cs = R.compradores.length ? R.compradores : [{}], varios = cs.length > 1;
+  const { h, v, fijo, plata, dias, firma, tabla } = DOCU;
   const f = R.fecha ? new Date(R.fecha + "T12:00:00") : null, vto = f && O.validez ? new Date(+f + O.validez * 864e5) : null, larga = d => d.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(",", "");
   const corredor = `${v(O.corrNombre, "NOMBRE DEL CORREDOR")}, matrícula N° ${v(O.corrMat, "matrícula")}`, edificio = `edificio ${fijo(D.emprendimiento || (P() || {}).nombre, "NOMBRE DEL EDIFICIO")}, ubicado en ${fijo(D.ubicacion, "ubicación")}`, vendedora = fijo(D.fideicomiso, "RAZÓN SOCIAL DE LA VENDEDORA");
   const unidad = l => `${esc(unidadLbl().toLowerCase())} <b>${esc(l.codigo)}</b> (${esc(ubicTxt(l))}${l.ambientes ? `, ${l.ambientes} ambientes` : ""}${l.orientacion ? `, ${esc(l.orientacion.toLowerCase())}` : ""}, ${m2txt(l.m2)} m² totales)`;
@@ -2075,7 +2111,6 @@ ${O.comisionPen ? `<p>En cualquiera de los supuestos previstos en esta cláusula
     ["SERVICIOS INMOBILIARIOS", `<p>El OFERENTE abonará al corredor inmobiliario ${corredor}, en concepto de honorarios, diligenciamiento y gastos pactados, el ${v(O.honOf && num(O.honOf, 2), "__")}% más IVA del precio total, sólo en el caso de concretarse la operación, en el acto de la firma del boleto de compraventa; y el PROPIETARIO abonará al corredor inmobiliario ${O.honProp ? `el ${v(num(O.honProp, 2))}% más IVA del precio total` : "el porcentaje aceptado en la autorización de venta firmada oportunamente"}.</p>`],
     ref && ["REFUERZO", `<p>En el caso de ser aceptada y conformada la presente reserva por el PROPIETARIO, el OFERENTE deberá realizar un refuerzo de ${plata(+O.refMonto || 0)}, consolidando la operación en curso, dentro de las ${v(O.refHoras, "__")} hs de conformada la misma. Dicho refuerzo se sumará al monto entregado en el día de la fecha${O.refMonto && R.monto ? `, por lo que el total entregado será de ${plata(entregado)}` : ""}. Si el OFERENTE no realizara el refuerzo dentro del plazo establecido, se lo tendrá por desistido de la presente oferta sin necesidad de notificación previa.</p>`],
     ["JURISDICCIÓN Y DOMICILIOS", `<p>Las partes constituyen domicilio en los indicados en la presente${cs.some(c => c.email) ? ", y el OFERENTE, además, domicilio electrónico en el correo consignado en el encabezado" : ""}, donde serán válidas todas las notificaciones judiciales y extrajudiciales, y se someten a la jurisdicción de los tribunales ordinarios de ${v(O.jurisdiccion, "departamento judicial")}, con expresa renuncia a cualquier otro fuero o jurisdicción.</p>`]].filter(Boolean);
-  const firma = (t, a, b) => `<td><div class="dlin"></div>${t}${a ? `<div class="dacl">${a}</div>` : ""}${b ? `<div class="dacl">${b}</div>` : ""}</td>`, tabla = xs => { const fs = []; xs.forEach((x, i) => { if (i % 2 === 0) fs.push([]); fs[fs.length - 1].push(x); }); return `<table class="dfirmas">${fs.map(z => `<tr>${z.join("")}${z.length < 2 && xs.length > 1 ? "<td></td>" : ""}</tr>`).join("")}</table>`; };
   const ofs = cs.map(c => firma("OFERENTE", fijo(c.nombre, "nombre"), `${esc(c.tipoDoc || "D.N.I.")} ${fijo(c.doc, "número")}`)), dadoEn = `<p>En ${h("lugar")}, a los ${h("__")} días del mes de ${h("mes")} de 20${h("__")}.</p>`;
   return `<section class="dpag"><div class="dmem">${logoPapel()}</div>
 <h2 class="dtit">RESERVA DE COMPRA</h2>
@@ -2111,40 +2146,70 @@ const DOC_CSS = `
 .dpag ul{margin:0 0 9px;padding-left:20px}.dpag li{margin-bottom:5px}
 .dren{border-bottom:1px solid #777;height:22px}.dblo{break-inside:avoid}.dsep{margin-top:26px;padding-top:4px;border-top:1px solid #999}h3.dtit{margin:14px 0}
 .dacep{margin-top:70px}
+.danexo{width:100%;border-collapse:collapse;margin:10px 0}.danexo td,.danexo th{border:1px solid #bbb;padding:5px 9px;text-align:right}.danexo td:first-child,.danexo th:first-child{text-align:left}
 .dcampos{width:100%;border-collapse:collapse;margin:0 0 9px}
 .dcampos td{padding:0}
 `;
-function documentoReserva(R){
-  const html=docReservaHTML(R).replace(/<span class="dh">__<\/span>/g,"____").replace(/<span class="dh">[^<]*<\/span>/g,"______________").replace(/<span class="d[vh]">|<\/span>/g,"");
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reserva ${esc(R.locales.map(l=>l.codigo).join("-"))} ${esc(R.nombre||"")}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap"><style>@page{size:A4;margin:15mm 20mm 16mm}body{margin:0;background:#fff}${DOC_CSS}.dh4{break-after:avoid}.dpag{box-shadow:none;margin:0;padding:0;max-width:none;page-break-after:always;break-after:page}.dpag:last-child{page-break-after:auto;break-after:auto}</style></head><body>${html}</body></html>`;
+const documentoReserva=R=>documentoLegal(`Reserva ${R.locales.map(l=>l.codigo).join("-")} ${R.nombre||""}`,docReservaHTML(R));
+function documentoLegal(titulo,cuerpo){
+  const html=cuerpo.replace(/<span class="dh">__<\/span>/g,"____").replace(/<span class="dh">[^<]*<\/span>/g,"______________").replace(/<span class="d[vh]">|<\/span>/g,"");
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(titulo)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap"><style>@page{size:A4;margin:15mm 20mm 16mm}body{margin:0;background:#fff}${DOC_CSS}.dh4{break-after:avoid}.dpag{box-shadow:none;margin:0;padding:0;max-width:none;page-break-after:always;break-after:page}.dpag:last-child{page-break-after:auto;break-after:auto}</style></head><body>${html}</body></html>`;
 }
 
 /* Panel de la izquierda + vista del documento */
+const camposDoc=op0=>({
+  inp1:(k,t,tipo,ph)=>`<label for="g-${k}">${t}</label><input id="g-${k}" data-o="${k}" type="${tipo||"text"}" ${tipo==="number"?'min="0" step="any"':""} placeholder="${esc(ph||"")}" value="${esc(op0[k])}">`,
+  chk1:(k,t)=>`<label class="chk-in" style="display:flex;margin-top:10px"><input type="checkbox" id="g-${k}" data-o="${k}" ${op0[k]?"checked":""}> ${t}</label>`,
+  sel1:(k,ops)=>`<select id="g-${k}" data-o="${k}">${ops.map(([v,t])=>`<option value="${esc(v)}" ${op0[k]===v?"selected":""}>${t}</option>`).join("")}</select>`,
+  txt1:(k,t,n)=>`<label for="g-${k}">${t}</label><textarea id="g-${k}" data-o="${k}" rows="${n||2}">${esc(op0[k])}</textarea>`});
+const leerCampos=g=>{ const op={}; g.querySelectorAll("[data-o]").forEach(x=>{ op[x.dataset.o]=x.type==="checkbox"?x.checked:x.type==="number"?(+x.value||0):x.value.trim(); }); return op; };
+const bloqueComprador=(c,i)=>`<div class="gcomp" data-i="${i}"><div class="gcomp-cab"><b>Comprador ${i+1}</b>${i?`<button type="button" class="c-quitar">Quitar</button>`:""}</div>
+      <div class="seg c-gen" role="group" aria-label="Género"><button type="button" data-g="m" aria-pressed="${c.genero!=="f"}">Sr.</button><button type="button" data-g="f" aria-pressed="${c.genero==="f"}">Sra.</button></div>
+      <label>Nombre y apellido</label><input class="c-nom" value="${esc(c.nombre||"")}">
+      <div class="dos"><div><label>Documento</label><select class="c-tdoc">${["D.N.I.","C.U.I.T.","Pasaporte"].map(t=>`<option ${c.tipoDoc===t?"selected":""}>${t}</option>`).join("")}</select></div><div><label>Número</label><input class="c-doc" inputmode="numeric" placeholder="18.155.356" value="${esc(c.doc||"")}"></div></div>
+      <label>Estado civil</label><input class="c-ec" list="g-ecs" placeholder="${c.genero==="f"?"casada":"casado"}" value="${esc(c.estadoCivil||"")}">
+      <label>Domicilio (calle, número, piso, localidad)</label><input class="c-dom" placeholder="Mendoza 5056 6°A CABA" value="${esc(c.domicilio||"")}">
+      <div class="dos"><div><label>Email</label><input class="c-mail" type="email" value="${esc(c.email||"")}"></div><div><label>Teléfono</label><input class="c-tel" type="tel" value="${esc(c.tel||"")}"></div></div></div>`;
+/* Lista editable de compradores: la usan la reserva y el boleto. Devuelve la función que los lee */
+function listaCompradores(g,compradores,cambio){
+  const leerComps=()=>[...g.querySelectorAll(".gcomp")].map(b=>({genero:b.querySelector('.c-gen [aria-pressed="true"]').dataset.g,nombre:b.querySelector(".c-nom").value.trim(),tipoDoc:b.querySelector(".c-tdoc").value,doc:b.querySelector(".c-doc").value.trim(),estadoCivil:b.querySelector(".c-ec").value.trim(),domicilio:b.querySelector(".c-dom").value.trim(),email:b.querySelector(".c-mail").value.trim(),tel:b.querySelector(".c-tel").value.trim()}));
+  const pintarComps=()=>{ $("#g-comps").innerHTML=compradores.map(bloqueComprador).join(""); $("#g-addc").hidden=compradores.length>=4; };
+  pintarComps();
+  $("#g-addc").onclick=()=>{ compradores=leerComps(); compradores.push({genero:"m",tipoDoc:"D.N.I."}); pintarComps(); cambio(); g.querySelector(`.gcomp[data-i="${compradores.length-1}"] .c-nom`).focus(); };
+  $("#g-comps").addEventListener("click",e=>{
+    const q=e.target.closest(".c-quitar"); if(q){ compradores=leerComps(); compradores.splice(+q.closest(".gcomp").dataset.i,1); pintarComps(); cambio(); return; }
+    const gb=e.target.closest(".c-gen button"); if(gb){ gb.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===gb))); cambio(); }
+  });
+  return leerComps;
+}
+const HTML_COMPS=`<fieldset><legend>Compradores</legend>
+      <datalist id="g-ecs"><option>soltero</option><option>soltera</option><option>casado</option><option>casada</option><option>divorciado</option><option>divorciada</option><option>viudo</option><option>viuda</option></datalist>
+      <div id="g-comps"></div>
+      <button type="button" id="g-addc" style="margin-top:10px">+ Agregar otro comprador</button>
+    </fieldset>`;
+/* Unidades para elegir: con presupuesto, solo las suyas; ya registrada, fijas; si no, todas las disponibles */
+function htmlUnidades(ids,presu,fijas){ const sel=new Set(ids||[]), cand=Object.values(S.locales).filter(l=>sel.has(l.id)||(!fijas&&!presu&&l.estado==="disponible")).sort((a,b)=>(sel.has(b.id)-sel.has(a.id))||PLANTAS.findIndex(p=>p.k===a.planta)-PLANTAS.findIndex(p=>p.k===b.planta)||ordenLoc(a,b));
+  return `<fieldset><legend>${esc(plural(unidadLbl()))}</legend>${fijas||presu?"":`<input id="g-buscar" placeholder="Filtrar: Delta, piso 1, D-1D…">`}
+      <div class="lista-locs" id="g-locs">${cand.map(l=>`<label data-q="${esc((l.codigo+" "+ubicTxt(l)).toLowerCase())}"><input type="checkbox" value="${esc(l.id)}" ${sel.has(l.id)?"checked":""} ${fijas?"disabled":""}> <b>${esc(l.codigo)}</b> <span class="muted">${esc(ubicCorta(l))} · ${esc(datoTile(l))}</span><span class="pr">${precioTxt(l)}</span></label>`).join("")}</div></fieldset>`; }
+const filtroUnidades=g=>{ const b=$("#g-buscar"); if(b) b.addEventListener("input",e=>{ const q=e.target.value.toLowerCase().trim(); g.querySelectorAll("#g-locs label").forEach(l=>l.hidden=q&&!l.dataset.q.includes(q)); }); };
+const fichaCliente=base=>S.clientes.find(c=>c.id===base.clienteId)||{};
+const primerComprador=(base,contacto)=>{ const c=fichaCliente(base), p=String(contacto||"").split(" · "); return [{genero:"m",nombre:base.cliente||"",tipoDoc:"D.N.I.",doc:c.documento||"",email:p.find(x=>/@/.test(x))||"",tel:p.find(x=>x&&!/@/.test(x))||""}]; };
+const imprimirDoc=html=>{ const w=window.open("","_blank"); if(!w){toast("El navegador bloqueó la ventana. Permití ventanas emergentes.");return;} w.document.write(html); w.document.close(); setTimeout(()=>{ try{w.print();}catch(e){} },900); };
 function generadorReserva(base){
   base=base||{};
   const presu=base.presu||null;
   const sel=new Set(base.ids||[]);
   const cond=presu?presu.cond:S.cond;
   const soloDoc=!!base.reserva;
-  const cand=Object.values(S.locales).filter(l=>l.estado==="disponible"||sel.has(l.id)).sort((a,b)=>(sel.has(b.id)-sel.has(a.id))||PLANTAS.findIndex(p=>p.k===a.planta)-PLANTAS.findIndex(p=>p.k===b.planta)||ordenLoc(a,b));
   const g=$("#gen"); g.hidden=false; document.body.style.overflow="hidden";
   const r=base.reserva||{}, op0={...OPC_RES(),...((r.documento||{}).op||{})};
-  const inp1=(k,t,tipo,ph)=>`<label for="g-${k}">${t}</label><input id="g-${k}" data-o="${k}" type="${tipo||"text"}" ${tipo==="number"?'min="0" step="any"':""} placeholder="${esc(ph||"")}" value="${esc(op0[k])}">`;
-  const chk1=(k,t)=>`<label class="chk-in" style="display:flex;margin-top:10px"><input type="checkbox" id="g-${k}" data-o="${k}" ${op0[k]?"checked":""}> ${t}</label>`;
-  const sel1=(k,ops)=>`<select id="g-${k}" data-o="${k}">${ops.map(([v,t])=>`<option value="${esc(v)}" ${op0[k]===v?"selected":""}>${t}</option>`).join("")}</select>`;
+  const {inp1,chk1,sel1}=camposDoc(op0);
   g.innerHTML=`<div class="gbar"><button id="g-x">← Volver</button><h2>${soloDoc?"Documento de reserva":"Crear reserva"}</h2>
-    <div class="gacc"><button id="g-imp">Imprimir / PDF</button>${soloDoc?"":`<button class="prim" id="g-reg">Registrar reserva</button>`}</div></div>
+    <div class="gacc"><button id="g-imp">Imprimir / PDF</button>${soloDoc?(base.reserva.boleto?`<button id="g-bol">Ver boleto</button>`:base.reserva.estado==="activa"?`<button class="prim" id="g-bol">Hacer boleto</button>`:""):`<button class="prim" id="g-reg">Registrar reserva</button>`}</div></div>
   <div class="gcuerpo"><aside class="gpanel" id="g-form">
     ${presu?`<div class="muted" style="margin-bottom:6px">Desde presupuesto ${esc(presu.numero)}</div>`:""}
-    <fieldset><legend>${esc(plural(unidadLbl()))}</legend>
-      <input id="g-buscar" placeholder="Filtrar: Delta, piso 1, D-1D…" ${soloDoc?"hidden":""}>
-      <div class="lista-locs" id="g-locs">${cand.map(l=>`<label data-q="${esc((l.codigo+" "+ubicTxt(l)).toLowerCase())}"><input type="checkbox" value="${esc(l.id)}" ${sel.has(l.id)?"checked":""} ${soloDoc?"disabled":""}> <b>${esc(l.codigo)}</b> <span class="muted">${esc(ubicCorta(l))} · ${esc(datoTile(l))}</span><span class="pr">${precioTxt(l)}</span></label>`).join("")}</div>
-    </fieldset>
-    <fieldset><legend>Compradores</legend>
-      <datalist id="g-ecs"><option>soltero</option><option>soltera</option><option>casado</option><option>casada</option><option>divorciado</option><option>divorciada</option><option>viudo</option><option>viuda</option></datalist>
-      <div id="g-comps"></div>
-      <button type="button" id="g-addc" style="margin-top:10px">+ Agregar otro comprador</button>
-    </fieldset>
+    ${htmlUnidades([...sel],presu,soloDoc)}
+    ${HTML_COMPS}
     <fieldset><legend>Montos (USD)</legend>
       <label for="g-monto">Monto de la reserva</label><input id="g-monto" type="number" step="500" value="${esc(r.sena||(((P()||{}).doc||{}).montoReserva)||"")}">
       ${cocheraCfg().precio?`<label for="g-coch">${esc(cocheraCfg().nombre)} · ${usd(cocheraCfg().precio)} c/u</label><input id="g-coch" type="number" min="0" step="1" value="${esc(((presu&&presu.items||[]).find(i=>i.id==="cochera")||{}).cant||0)}">`:""}
@@ -2181,23 +2246,9 @@ function generadorReserva(base){
   </aside>
   <div class="gvista"><div id="g-doc-vista"></div></div></div>`;
   const contactoIni=base.contacto||r.contacto||"";
-  const bloqueComprador=(c,i)=>`<div class="gcomp" data-i="${i}"><div class="gcomp-cab"><b>Comprador ${i+1}</b>${i?`<button type="button" class="c-quitar">Quitar</button>`:""}</div>
-      <div class="seg c-gen" role="group" aria-label="Género"><button type="button" data-g="m" aria-pressed="${c.genero!=="f"}">Sr.</button><button type="button" data-g="f" aria-pressed="${c.genero==="f"}">Sra.</button></div>
-      <label>Nombre y apellido</label><input class="c-nom" value="${esc(c.nombre||"")}">
-      <div class="dos"><div><label>Documento</label><select class="c-tdoc">${["D.N.I.","C.U.I.T.","Pasaporte"].map(t=>`<option ${c.tipoDoc===t?"selected":""}>${t}</option>`).join("")}</select></div><div><label>Número</label><input class="c-doc" inputmode="numeric" placeholder="18.155.356" value="${esc(c.doc||"")}"></div></div>
-      <label>Estado civil</label><input class="c-ec" list="g-ecs" placeholder="${c.genero==="f"?"casada":"casado"}" value="${esc(c.estadoCivil||"")}">
-      <label>Domicilio (calle, número, piso, localidad)</label><input class="c-dom" placeholder="Mendoza 5056 6°A CABA" value="${esc(c.domicilio||"")}">
-      <div class="dos"><div><label>Email</label><input class="c-mail" type="email" value="${esc(c.email||"")}"></div><div><label>Teléfono</label><input class="c-tel" type="tel" value="${esc(c.tel||"")}"></div></div></div>`;
   const docG=(base.reserva&&base.reserva.documento)||null;
-  let compradores=docG&&docG.compradores&&docG.compradores.length?docG.compradores:[{genero:"m",nombre:base.cliente||r.cliente||"",tipoDoc:"D.N.I.",email:/@/.test(contactoIni)?contactoIni.split(" · ").find(x=>/@/.test(x)):"",tel:contactoIni.split(" · ").find(x=>x&&!/@/.test(x))||""}];
-  const leerComps=()=>[...g.querySelectorAll(".gcomp")].map(b=>({genero:b.querySelector('.c-gen [aria-pressed="true"]').dataset.g,nombre:b.querySelector(".c-nom").value.trim(),tipoDoc:b.querySelector(".c-tdoc").value,doc:b.querySelector(".c-doc").value.trim(),estadoCivil:b.querySelector(".c-ec").value.trim(),domicilio:b.querySelector(".c-dom").value.trim(),email:b.querySelector(".c-mail").value.trim(),tel:b.querySelector(".c-tel").value.trim()}));
-  const pintarComps=()=>{ $("#g-comps").innerHTML=compradores.map(bloqueComprador).join(""); $("#g-addc").hidden=compradores.length>=4; };
-  pintarComps();
-  $("#g-addc").onclick=()=>{ compradores=leerComps(); compradores.push({genero:"m",tipoDoc:"D.N.I."}); pintarComps(); pintar(); g.querySelector(`.gcomp[data-i="${compradores.length-1}"] .c-nom`).focus(); };
-  $("#g-comps").addEventListener("click",e=>{
-    const q=e.target.closest(".c-quitar"); if(q){ compradores=leerComps(); compradores.splice(+q.closest(".gcomp").dataset.i,1); pintarComps(); pintar(); return; }
-    const gb=e.target.closest(".c-gen button"); if(gb){ gb.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===gb))); pintar(); }
-  });
+  const compradores=docG&&docG.compradores&&docG.compradores.length?docG.compradores:primerComprador({...base,cliente:base.cliente||r.cliente},contactoIni);
+  const leerComps=listaCompradores(g,compradores,()=>pintar());
   let precioTocado=false, antTocado=false;
   const leer=()=>{
     const ids=[...g.querySelectorAll("#g-locs input:checked")].map(i=>i.value);
@@ -2210,7 +2261,7 @@ function generadorReserva(base){
     const anticipo=+$("#g-ant").value||0, cuotas=+$("#g-cuo").value||0, saldo=Math.max(0,precio-anticipo);
     $("#g-lista").textContent=lista?`${locales.some(esEstimado)?"Precio estimado, a confirmar":"Precio de lista"}: ${usd(lista)}${precio&&precio!==lista?` · diferencia ${usd(precio-lista)}`:""}`:"";
     $("#g-saldo").textContent=precio?`Saldo ${usd(saldo)}${cuotas&&saldo?` en ${cuotas} cuotas de ${usd(saldo/cuotas)}`:""}`:"Elegí al menos una unidad.";
-    const comps=leerComps(), op={}; g.querySelectorAll("[data-o]").forEach(x=>{ op[x.dataset.o]=x.type==="checkbox"?x.checked:x.type==="number"?(+x.value||0):x.value.trim(); }); $("#g-refcaja").hidden=!op.refuerzo;
+    const comps=leerComps(), op=leerCampos(g); $("#g-refcaja").hidden=!op.refuerzo;
     return {op,ids,locales,precio,anticipo,cuotas,monto:+$("#g-monto").value||0,compradores:comps,nombre:comps.map(c=>c.nombre).filter(Boolean).join(" y "),
       dias:+$("#g-dias").value||0,cocheras,condiciones:$("#g-cond").value.trim(),comparte:$("#g-comp").value.trim(),fecha:$("#g-fecha").value};
   };
@@ -2219,15 +2270,15 @@ function generadorReserva(base){
   $("#g-ant").addEventListener("input",()=>{antTocado=true;});
   g.querySelector("#g-form").addEventListener("input",pintar);
   g.querySelector("#g-form").addEventListener("change",pintar);
-  const buscar=$("#g-buscar"); if(buscar) buscar.addEventListener("input",e=>{ const q=e.target.value.toLowerCase().trim(); g.querySelectorAll("#g-locs label").forEach(l=>l.hidden=q&&!l.dataset.q.includes(q)); });
   if(docG){ const setv=(id,v)=>{ if(v!=null&&v!==""&&$(id)) $(id).value=v; };
     setv("#g-precio",docG.precio); setv("#g-ant",docG.anticipo); setv("#g-cuo",docG.cuotas); setv("#g-monto",docG.monto); setv("#g-dias",docG.dias); setv("#g-coch",docG.cocheras); setv("#g-cond",docG.condiciones); setv("#g-comp",docG.comparte); setv("#g-fecha",docG.fecha);
     if(docG.precio) precioTocado=true; if(docG.anticipo) antTocado=true; }
-  pintar();
+  filtroUnidades(g); pintar();
   $("#g-x").onclick=cerrarGenerador;
   const falta=R=>{ if(!R.locales.length) return "Elegí al menos una unidad."; if(R.compradores.some(c=>!c.nombre)) return "Falta el nombre de un comprador."; if(!R.monto) return "Falta el monto de la reserva."; if(!R.precio) return "Falta el precio."; if(R.op.refuerzo&&!R.op.refMonto) return "Falta el monto del refuerzo. Si no lleva, destildalo."; if(!R.op.validez) return "Falta en cuántos días acepta la vendedora."; if(!R.dias) return "Falta en cuántos días se firma el boleto."; return ""; };
   const nombreArchivo=R=>`Reserva ${R.locales.map(l=>l.codigo).join("-")} ${R.nombre}`.replace(/[\\/:*?"<>|]/g,"").trim();
-  $("#g-imp").onclick=()=>{ const R=leer(); const w=window.open("","_blank"); if(!w){toast("El navegador bloqueó la ventana. Permití ventanas emergentes.");return;} w.document.write(documentoReserva(R)); w.document.close(); setTimeout(()=>{ try{w.print();}catch(e){} },900); };
+  $("#g-imp").onclick=()=>imprimirDoc(documentoReserva(leer()));
+  const gb=$("#g-bol"); if(gb) gb.onclick=()=>generadorBoleto(base.reserva);
   const reg=$("#g-reg"); if(reg) reg.onclick=async e=>{
     const R=leer(); const m=falta(R); if(m){toast(m);return;}
     const ocup=R.locales.filter(l=>l.estado!=="disponible"); if(ocup.length){ toast(`Ya no está disponible: ${ocup.map(l=>l.codigo).join(", ")}`); return; }
@@ -2236,9 +2287,100 @@ function generadorReserva(base){
     const documento={op:R.op,compradores:R.compradores,precio:R.precio,anticipo:R.anticipo,cuotas:R.cuotas,monto:R.monto,dias:R.dias,cocheras:R.cocheras,condiciones:R.condiciones,comparte:R.comparte,fecha:R.fecha,ids:R.ids};
     const d={cliente_id:base.clienteId||(base.reserva&&base.reserva.clienteId)||null,cliente:R.nombre,contacto:[c1.tel,c1.email].filter(Boolean).join(" · "),fecha:R.fecha,sena:R.monto,vence:masDias(R.fecha||hoyISO(),R.op.validez+R.dias),notas,documento};
     if(await guardar("reservar",[R.ids,d,presu?presu.id:null],R.ids.length>1?`${R.ids.length} unidades reservadas`:"Reserva registrada",e.target)){
-      e.target.hidden=true; toast("Reserva registrada. Ahora podés imprimir o guardar el PDF.");
+      const nueva=S.reservas.find(x=>x.localId===R.ids[0]&&x.estado==="activa"); toast("Reserva registrada. Ya podés imprimirla o hacer el boleto."); if(nueva){ const op=opDe(nueva); generadorReserva({ids:op.ids.map(String),reserva:op}); }
     }
   };
+}
+/* ---------- boleto de compraventa ----------
+   Adaptado del modelo de boleto de la inmobiliaria (detalle en LEEME): vende una empresa, admite cuotas y lleva el plan de pagos como anexo.
+   Texto modelo: lo tiene que revisar el escribano o abogado de la empresa antes de usarlo. */
+const ORDF = ["PRIMERA", "SEGUNDA", "TERCERA", "CUARTA", "QUINTA", "SEXTA", "SÉPTIMA", "OCTAVA", "NOVENA", "DÉCIMA", "DÉCIMO PRIMERA", "DÉCIMO SEGUNDA", "DÉCIMO TERCERA", "DÉCIMO CUARTA"];
+const masMeses = (f, n) => { const [y, m, d] = f.split("-").map(Number), x = new Date(y, m - 1 + n, Math.min(d, new Date(y, m + n, 0).getDate()), 12); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+/* Mismo cálculo que hace la base al confirmar la firma: la última cuota lleva la diferencia de redondeo */
+function cuotasBoleto(B){ const n = +B.cuotas || 0, saldo = Math.round((B.precio - B.anticipo) * 100) / 100; if (!n || saldo <= 0 || !B.primer) return []; const base = Math.trunc(Math.round(saldo * 1e4 / n) / 100) / 100;
+  return Array.from({ length: n }, (_, i) => ({ n: i + 1, vence: masMeses(B.primer, i), monto: i === n - 1 ? Math.round((saldo - base * (n - 1)) * 100) / 100 : base })); }
+const ussD = n => "U$S" + Number(n).toLocaleString("es-AR", { minimumFractionDigits: Number.isInteger(+n) ? 0 : 2, maximumFractionDigits: 2 });
+function docBoletoHTML(B){
+  const { h, v, fijo, plata, dias, firma, tabla } = DOCU, D = (P() || {}).doc || {}, cs = B.compradores.length ? B.compradores : [{}], varios = cs.length > 1, f = B.fecha ? new Date(B.fecha + "T12:00:00") : null;
+  const vendedora = fijo(D.fideicomiso, "RAZÓN SOCIAL DE LA VENDEDORA"), plan = cuotasBoleto(B), saldo = Math.max(0, B.precio - B.anticipo), n = +B.cuotas || 0, conEsc = B.posesion !== "boleto";
+  const unidad = l => `${esc(unidadLbl().toLowerCase())} <b>${esc(l.codigo)}</b> (${esc(ubicTxt(l))}${l.ambientes ? `, ${l.ambientes} ambientes` : ""}${l.orientacion ? `, ${esc(l.orientacion.toLowerCase())}` : ""}, ${m2txt(l.m2)} m² totales)`;
+  const saldoTxt = m => Number.isInteger(m) ? plata(m) : `DÓLARES ESTADOUNIDENSES ${enLetras(Math.trunc(m))} con ${Math.round(m % 1 * 100)}/100 (${ussD(m)}.-)`;
+  const pago = `<p>El precio total, único y definitivo de la compraventa se fija en la suma de ${plata(B.precio)}, pagadero de la siguiente forma:</p><ul>
+<li>La suma de ${plata(B.anticipo)} en este acto, ${saldo ? "a cuenta de precio y como principio de ejecución" : "con la que queda cancelado el precio"}, sirviendo el presente de suficiente recibo y carta de pago.${B.entregado ? ` Dicha suma incluye ${plata(B.entregado)} entregados anteriormente en concepto de reserva y refuerzo, que se imputan a cuenta de precio.` : ""}</li>
+${!saldo ? "" : n ? `<li>El saldo, o sea la suma de ${plata(saldo)}, ${esc(B.medioSaldo)}, en ${dias(n)} cuotas mensuales y consecutivas${plan.length ? ` de ${ussD(plan[0].monto)} cada una${plan[n - 1].monto !== plan[0].monto ? ` (la última, de ${ussD(plan[n - 1].monto)})` : ""}, con vencimiento la primera el ${fmtF(plan[0].vence)} y la última el ${fmtF(plan[n - 1].vence)}` : `, con vencimiento la primera el ${h("fecha")}`}, según el plan de pagos que se agrega como Anexo I y forma parte del presente. EL COMPRADOR podrá adelantar cuotas en cualquier momento.</li>`
+    : `<li>El saldo, o sea la suma de ${plata(saldo)}, ${esc(B.medioSaldo)}, en el acto de la escritura traslativa de dominio${conEsc ? " y entrega de la posesión" : ""}.</li>`}</ul>`;
+  const estado = B.estadoActual ? ", en el estado en que se encuentra, que EL COMPRADOR declara conocer y aceptar" : "", plazo = n && saldo ? `dentro de los ${dias(B.escrituraDias)} días corridos de cancelada la totalidad del precio` : `dentro de los ${dias(B.escrituraDias)} días corridos a partir de la firma del presente`;
+  const cl = [["OBJETO", `<p>EL VENDEDOR vende a EL COMPRADOR, y éste adquiere, ${B.locales.length > 1 ? "las siguientes unidades" : "la siguiente unidad"}: ${B.locales.map(unidad).join("; ") || h("unidad")}${B.cocheras ? `, con ${B.cocheras} ${B.cocheras > 1 ? "unidades" : "unidad"} de ${esc(cocheraCfg().nombre.toLowerCase())}` : ""}, del edificio ${fijo(D.emprendimiento || (P() || {}).nombre, "EDIFICIO")}, ubicado en ${fijo(D.ubicacion, "ubicación")} (en adelante, “EL INMUEBLE”). Nomenclatura catastral: ${v(B.catastro, "circunscripción, sección, manzana, parcela, unidad funcional y partida")}.</p>
+<p>Le corresponde a EL VENDEDOR por ${v(B.titulo, "escritura N°, fecha y escribano")}. La venta comprende todo lo edificado, clavado, plantado y adherido al suelo.</p>`],
+    ["PRECIO Y FORMA DE PAGO", pago],
+    ["MONEDA DE PAGO", `<p>Habida cuenta que constituye una condición esencial el pago del precio en dólares billete estadounidenses, EL COMPRADOR sólo se liberará entregando la moneda pactada (arts. 765 y 766 del CCyCN, según DNU 70/2023), y renuncia a invocar la teoría de la imprevisión (art. 1091 CCyCN).${B.altBonos ? " No obstante, si existiera una restricción jurídica a la libre adquisición o entrega de dólares billete, el saldo adeudado se abonará con la cantidad de pesos suficiente para adquirir en el mercado local títulos o bonos que coticen en el exterior, a elección de EL VENDEDOR, que vendidos en el mercado de Montevideo (República Oriental del Uruguay) o de Nueva York (Estados Unidos de América) permitan obtener la misma cantidad de dólares adeudada, neta de gastos, impuestos y comisiones." : ""}${B.billetes ? " Los pagos en efectivo se realizarán en billetes en buen estado, sin roturas, escrituras ni marcas, de denominación USD 100 y de serie emitida a partir del año 1996." : ""}</p>`],
+    ["POSESIÓN", conEsc ? `<p>La posesión de EL INMUEBLE, totalmente desocupado y libre de ocupantes, inquilinos, simples tenedores o intrusos, se entregará a EL COMPRADOR en el acto de la escritura${estado}. Con anterioridad, EL COMPRADOR podrá constatar el estado del inmueble, previa coordinación con EL VENDEDOR.</p>`
+      : `<p>En este acto EL VENDEDOR entrega a EL COMPRADOR la posesión de EL INMUEBLE, totalmente desocupado y libre de ocupantes, inquilinos o intrusos${estado}, sirviendo el presente de suficiente constancia. Desde hoy son a cargo de EL COMPRADOR los impuestos, tasas, servicios y expensas de EL INMUEBLE.</p>`],
+    ["TÍTULOS Y DEUDAS", `<p>La venta se realiza en base a títulos perfectos, libre de todo gravamen, embargo, inhibición y derecho real, con todos los impuestos, tasas, contribuciones, servicios y expensas pagos hasta el día de ${conEsc ? "la escritura" : "la firma del presente"}.</p>`],
+    ["ESCRITURA", `<p>La escritura traslativa de dominio se otorgará ante ${v(B.escribano, "escribano y registro")}, designado por EL ${B.escDesigna}, ${plazo}${conEsc ? ", simultáneamente con la entrega de la posesión" : ""}. EL VENDEDOR entregará al escribano toda la documentación necesaria dentro de los cinco (5) días hábiles de requerida. LAS PARTES facultan al escribano a citarlas en forma fehaciente, indicando día, hora y lugar del acto. Las demoras que se produzcan por atrasos de los organismos administrativos no serán imputables a ninguna de las partes.</p>
+<p>Los gastos, honorarios e impuestos de la escritura serán soportados por LAS PARTES de acuerdo con la ley y los usos y costumbres.</p>`],
+    ["MORA E INCUMPLIMIENTO", `<p>LAS PARTES pactan la mora automática, que se producirá por el solo vencimiento de los plazos acordados, sin necesidad de interpelación judicial o extrajudicial alguna. La mora de cualquiera de las partes dará derecho a la otra a optar entre exigir el cumplimiento del contrato o darlo por resuelto.</p>
+<p>Si la mora fuera de EL COMPRADOR y EL VENDEDOR optara por resolver la compraventa, EL COMPRADOR perderá las sumas entregadas, en concepto de indemnización y como cláusula penal libremente pactada, quedando EL VENDEDOR facultado para disponer del inmueble. Si la mora fuera de EL VENDEDOR y EL COMPRADOR optara por resolver la compraventa, EL VENDEDOR deberá restituir, dentro de los cinco (5) días de notificado, las sumas percibidas con más otra cantidad igual, en concepto de indemnización y como cláusula penal.</p>
+${B.multaDiaria ? `<p>Si se optara por exigir el cumplimiento, la parte morosa abonará a la otra la suma de ${plata(B.multaDiaria)} por cada día de demora en cumplir la prestación a su cargo.</p>` : ""}`],
+    ["FALLECIMIENTO", "<p>Si falleciera EL COMPRADOR antes de la escritura, sus herederos deberán unificar personería dentro de los sesenta (60) días de abierta la sucesión, y quedarán obligados al cumplimiento de todas las cláusulas del presente.</p>"],
+    ["INTERVENCIÓN DEL CORREDOR", `<p>Intervino en la presente operación el corredor inmobiliario ${v(B.corrNombre, "NOMBRE DEL CORREDOR")}, matrícula N° ${v(B.corrMat, "matrícula")}${B.corrInmob ? `, de ${v(B.corrInmob.toUpperCase())}` : ""}. En concepto de honorarios, EL COMPRADOR le abona en este acto el ${v(B.honOf && num(B.honOf, 2), "__")}% más IVA del precio total, y EL VENDEDOR ${B.honProp ? `el ${v(num(B.honProp, 2))}% más IVA del precio total` : "el porcentaje pactado en la autorización de venta"}.</p>`],
+    B.adicionales && ["CLÁUSULAS ADICIONALES", `<p>${esc(B.adicionales).replace(/\n/g, "<br>")}</p>`],
+    ["JURISDICCIÓN Y DOMICILIOS", `<p>Para todos los efectos del presente, LAS PARTES constituyen domicilios especiales en los indicados al comienzo, donde serán válidas todas las notificaciones judiciales y extrajudiciales, y se someten a la jurisdicción de los tribunales ordinarios de ${v(B.jurisdiccion, "departamento judicial")}, con renuncia a cualquier otro fuero o jurisdicción.</p>`]].filter(Boolean);
+  const comp = cs.map(c => `${v(c.nombre && c.nombre.toUpperCase(), "NOMBRE Y APELLIDO")}, ${esc(c.tipoDoc || "D.N.I.")} N° ${v(c.doc, "número")}, de estado civil ${v(c.estadoCivil, "estado civil")}, con domicilio en ${v(c.domicilio, "domicilio")}${c.email ? `, y domicilio electrónico ${v(c.email)}` : ""}`).join("; y ");
+  const firmas = () => tabla([firma("VENDEDOR", `P/ ${vendedora}`, fijo(B.vendFirmante, "nombre")), ...cs.map(c => firma("COMPRADOR", fijo(c.nombre, "nombre"), `${esc(c.tipoDoc || "D.N.I.")} ${fijo(c.doc, "número")}`)), firma("CORREDOR", fijo(B.corrNombre, "corredor"), `Mat. ${fijo(B.corrMat, "matrícula")}`)]);
+  return `<section class="dpag"><div class="dmem">${logoPapel()}</div>
+<h2 class="dtit">BOLETO DE COMPRAVENTA</h2>
+<p>Entre ${vendedora}, CUIT ${fijo(D.cuit, "CUIT")}, con domicilio en ${fijo(D.domicilioVendedora, "domicilio de la vendedora")}, representada en este acto por ${v(B.vendFirmante, "NOMBRE DE QUIEN FIRMA")}, D.N.I. N° ${v(B.vendDni, "número")}, en su carácter de ${v(B.vendCaracter, "apoderado / presidente")}, en adelante <b>“EL VENDEDOR”</b>, por una parte; y por la otra ${comp}, en adelante${varios ? ", en conjunto," : ""} <b>“EL COMPRADOR”</b>; convienen en celebrar el presente boleto de compraventa, sujeto a las siguientes cláusulas y condiciones:</p>
+${cl.map((x, i) => `<p class="dh4">${ORDF[i]} – ${x[0]}:</p>${x[1]}`).join("\n")}
+<div class="dblo"><p>En prueba de conformidad, LAS PARTES firman ${dias(cs.length + 2)} ejemplares de un mismo tenor y a un solo efecto, en ${v(B.lugar, "lugar")}, ${f ? `a los ${f.getDate()} días del mes de ${MESES[f.getMonth()].toLowerCase()} de ${f.getFullYear()}` : h("fecha")}.</p>
+${firmas()}</div></section>
+${plan.length ? `<section class="dpag"><h2 class="dtit">ANEXO I – PLAN DE PAGOS</h2><p>${B.locales.map(l => esc(l.codigo)).join(", ")}, edificio ${fijo(D.emprendimiento || (P() || {}).nombre, "EDIFICIO")}. Comprador: ${esc(cs.map(c => c.nombre).filter(Boolean).join(" y "))}.</p>
+<table class="danexo"><thead><tr><th>Pago</th><th>Vencimiento</th><th>Monto</th><th>Saldo pendiente</th></tr></thead><tbody><tr><td>A la firma del boleto</td><td>${B.fecha ? fmtF(B.fecha) : "—"}</td><td>${ussD(B.anticipo)}</td><td>${ussD(saldo)}</td></tr>${(() => { let q = saldo; return plan.map(c => { q = Math.round((q - c.monto) * 100) / 100; return `<tr><td>Cuota ${c.n} de ${n}</td><td>${fmtF(c.vence)}</td><td>${ussD(c.monto)}</td><td>${ussD(q)}</td></tr>`; }).join(""); })()}<tr><th>Total</th><th></th><th>${ussD(B.precio)}</th><th></th></tr></tbody></table>${firmas()}</section>` : ""}`;
+}
+/* Boleto sin reserva previa: arranca vacío, desde un departamento, un cliente o un presupuesto */
+function boletoNuevo(base){ const presu=base.presu||null, c=presu?presu.cond:S.cond, D=(P()||{}).doc||{};
+  generadorBoleto({nuevo:true,presu,clienteId:base.clienteId||null,ids:base.ids||[],cocheras:((presu&&presu.items||[]).find(i=>i.id==="cochera")||{}).cant||0,pct:+c.anticipoPct||0,codigo:"nuevo",presupuesto:presu?presu.numero:"",cliente:base.cliente||"",precio:0,sena:0,estado:"activa",rs:[],documento:{compradores:primerComprador(base,base.contacto),cuotas:+c.cuotas||0,op:{refuerzo:false,honOf:+c.honorariosPct||S.cond.honorariosPct||""}}}); }
+/* op: operación con su reserva. Mientras la reserva esté activa se puede corregir; firmado, solo se ve e imprime */
+function generadorBoleto(op){
+  const D=(P()||{}).doc||{}, R=op.documento||{}, ro={...OPC_RES(),...(R.op||{})}, ya=op.boleto, editable=op.estado==="activa"&&(can("reservar")||can("firmar_reservas"));
+  const entregado=op.sena+(ro.refuerzo?+ro.refMonto||0:0), g=$("#gen"); g.hidden=false; document.body.style.overflow="hidden"; g.scrollTop=0;
+  const b0={fecha:hoyISO(),lugar:(P()||{}).localidad||"",anticipo:R.anticipo||(R.cuotas?0:entregado),cuotas:R.cuotas||0,primer:masMeses(hoyISO(),1),entregado,medioSaldo:ro.medioSaldo,escrituraDias:ro.escrituraDias||30,posesion:"escritura",multaDiaria:"",escribano:D.escribano||"",escDesigna:ro.escDesigna==="PROPIETARIO"?"VENDEDOR":"COMPRADOR",catastro:D.catastro||"",titulo:D.titulo||"",adicionales:"",
+    ...Object.fromEntries(["estadoActual","altBonos","billetes","vendFirmante","vendDni","vendCaracter","corrInmob","corrNombre","corrMat","honOf","honProp","jurisdiccion"].map(k=>[k,ro[k]])),...(ya||{})};
+  const {inp1,chk1,sel1,txt1}=camposDoc(b0), elegidos=()=>(op.nuevo?[...g.querySelectorAll("#g-locs input:checked")].map(i=>i.value):op.ids).map(i=>S.locales[i]).filter(Boolean), firmado=op.estado==="firmada";
+  g.innerHTML=`<div class="gbar"><button id="g-x">← Volver</button><h2>${op.nuevo?"Crear boleto":`Boleto ${esc(op.codigo)}`}</h2><div class="gacc">${op.documento&&!op.nuevo?`<button id="g-res">Ver reserva</button>`:""}<button id="g-imp">Imprimir / PDF</button>${editable?`<button class="prim" id="g-reg">Guardar boleto</button>`:""}</div></div>
+  <div class="gcuerpo"><aside class="gpanel" id="g-form">
+    <div class="calc" style="margin:0 0 10px">${op.nuevo?(presu=>presu?`Desde el presupuesto ${esc(presu.numero)}. `:"")(op.presu):`${op.presupuesto?esc(op.presupuesto)+" · ":""}<b>${esc(op.codigo)}</b> · ${usd(op.precio)}<br>`}${op.nuevo?"Al guardarlo, las unidades quedan apartadas hasta la firma.":firmado?`Firmado el ${fmtF(ya.fecha)}. Ya no se modifica.`:ya?"Por firmar. Cuando firmen, se confirma desde Boletos.":"Revisá los datos que vienen de la reserva y guardalo."}</div>
+    <fieldset id="g-todo" ${editable?"":"disabled"} style="border:0;padding:0;margin:0;min-width:0">
+    ${op.nuevo?htmlUnidades(op.ids,op.presu,false):""}
+    <fieldset><legend>Firma</legend><div class="dos"><div>${inp1("fecha","Fecha","date")}</div><div>${inp1("lugar","Lugar")}</div></div></fieldset>
+    <fieldset><legend>Pago (USD)</legend>
+      ${op.nuevo?`${cocheraCfg().precio?`<label for="g-coch">${esc(cocheraCfg().nombre)} · ${usd(cocheraCfg().precio)} c/u</label><input id="g-coch" type="number" min="0" step="1" value="${esc(op.cocheras)}">`:""}<label for="g-precio">Precio total</label><input id="g-precio" type="number" min="0" step="any">`:""}
+      ${inp1("anticipo","Se paga a la firma, con la reserva incluida","number")}
+      <div class="dos"><div>${inp1("cuotas","Cuotas del saldo (0 = a la escritura)","number")}</div><div id="g-primercaja">${inp1("primer","Vence la primera cuota","date")}</div></div>
+      <label for="g-medioSaldo">El saldo se paga</label>${sel1("medioSaldo",[["en efectivo","En efectivo"],["mediante transferencia bancaria","Transferencia"],["en efectivo y/o mediante transferencia bancaria","Efectivo o transferencia"]])}
+      <div class="calc" id="g-saldo"></div></fieldset>
+    ${HTML_COMPS}
+    <fieldset><legend>Escritura y posesión</legend><div class="dos"><div>${inp1("escrituraDias","Días para escriturar","number")}</div><div><label for="g-posesion">Posesión</label>${sel1("posesion",[["escritura","En la escritura"],["boleto","En el boleto"]])}</div></div>
+      ${inp1("escribano","Escribano y registro")}<label for="g-escDesigna">Lo designa</label>${sel1("escDesigna",[["COMPRADOR","El comprador"],["VENDEDOR","La vendedora"]])}
+      ${txt1("catastro","Nomenclatura catastral y partida")}${txt1("titulo","Título de la vendedora")}</fieldset>
+    <fieldset><legend>Quien firma por la vendedora</legend>${inp1("vendFirmante","Nombre y apellido")}<div class="dos"><div>${inp1("vendDni","DNI")}</div><div>${inp1("vendCaracter","Carácter")}</div></div></fieldset>
+    <fieldset><legend>Corredor público</legend><div class="dos"><div>${inp1("corrNombre","Nombre")}</div><div>${inp1("corrMat","Matrícula")}</div></div>${inp1("corrInmob","Inmobiliaria")}<div class="dos"><div>${inp1("honOf","Honorarios comprador % + IVA","number")}</div><div>${inp1("honProp","Honorarios vendedora % + IVA","number")}</div></div></fieldset>
+    <details class="fijos"><summary>Cláusulas opcionales</summary>${chk1("altBonos","Alternativa por bonos si se restringe el dólar")}${chk1("billetes","Billetes de USD 100 en buen estado, serie 1996 o posterior")}${chk1("estadoActual","Se entrega en el estado en que se encuentra")}<div class="dos"><div>${inp1("multaDiaria","Multa por día de demora","number")}</div><div>${inp1("jurisdiccion","Tribunales de")}</div></div>${txt1("adicionales","Cláusulas adicionales",3)}</details>
+    </fieldset></aside><div class="gdoc" id="g-doc-vista"></div></div>`;
+  let pintar=()=>{}; const leerComps=listaCompradores(g,(ya&&ya.compradores)||R.compradores||[{nombre:op.cliente,tipoDoc:"D.N.I."}],()=>pintar());
+  let precioTocado=false, antTocado=false; if(op.nuevo){ $("#g-precio").addEventListener("input",()=>{precioTocado=true;}); $("#g-anticipo").addEventListener("input",()=>{antTocado=true;}); filtroUnidades(g); }
+  const leer=()=>{ const ls=elegidos(), coch=op.nuevo?Math.max(0,Math.round(+($("#g-coch")||{}).value||0)):ya&&ya.cocheras||R.cocheras||0;
+    if(op.nuevo){ if(!precioTocado) $("#g-precio").value=ls.length?ls.reduce((s,l)=>s+(((op.presu&&op.presu.items||[]).find(i=>i.id===l.id)||{}).precio||precioDe(l)||0),0)+coch*cocheraCfg().precio:""; const pr=+$("#g-precio").value||0; if(!antTocado) $("#g-anticipo").value=pr?Math.round(pr*(op.pct||(+$("#g-cuotas").value?70:100))/100):""; }
+    return {...leerCampos(g),compradores:leerComps(),precio:op.nuevo?+$("#g-precio").value||0:op.precio,entregado:b0.entregado,cocheras:coch,locales:ls}; };
+  pintar=()=>{ const B=leer(), saldo=B.precio-B.anticipo, pl=cuotasBoleto(B); $("#g-primercaja").hidden=!B.cuotas; $("#g-saldo").textContent=!B.precio?"Elegí al menos una unidad.":`${num(B.anticipo/B.precio*100)}% a la firma · saldo ${usd(saldo)}${pl.length?` en ${pl.length} cuotas de ${usd(pl[0].monto)}`:saldo>0?" a la escritura":""}`; $("#g-doc-vista").innerHTML=docBoletoHTML(B); };
+  $("#g-form").addEventListener("input",pintar); $("#g-form").addEventListener("change",pintar); pintar();
+  $("#g-x").onclick=cerrarGenerador; if($("#g-res")) $("#g-res").onclick=()=>generadorReserva({ids:op.ids.map(String),reserva:op});
+  $("#g-imp").onclick=()=>{ const B=leer(); imprimirDoc(documentoLegal(`Boleto ${B.locales.map(l=>l.codigo).join("-")} ${B.compradores[0].nombre}`,docBoletoHTML(B))); };
+  const reg=$("#g-reg"); if(reg) reg.onclick=async e=>{ const B=leer();
+    const m=!B.locales.length?"Elegí al menos una unidad.":!B.precio?"Falta el precio.":!B.fecha?"Falta la fecha del boleto.":B.anticipo<=0||B.anticipo>B.precio?"Revisá lo que se paga a la firma.":B.anticipo<B.entregado?"Lo que se paga a la firma no puede ser menor que la reserva y el refuerzo ya entregados.":B.cuotas&&B.anticipo>=B.precio?"No queda saldo para cuotas.":B.cuotas&&!B.primer?"Falta el vencimiento de la primera cuota.":B.compradores.some(c=>!c.nombre||!c.doc)?"Falta el nombre o el documento de un comprador.":""; if(m){toast(m);return;}
+    const ids=B.locales.map(l=>l.id), c1=B.compradores[0]; delete B.locales;
+    const d={cliente_id:op.clienteId||null,cliente:B.compradores.map(c=>c.nombre).join(" y "),contacto:[c1.tel,c1.email].filter(Boolean).join(" · "),fecha:hoyISO(),vence:masDias(B.fecha,15)};
+    if(await (op.nuevo?guardar("boletoDirecto",[ids,d,B,op.presu?op.presu.id:null],"Boleto guardado",e.target):guardar("prepararBoleto",[op.id,B],"Boleto guardado",e.target))){ const r=S.reservas.find(x=>op.nuevo?x.localId===ids[0]&&x.estado==="activa":x.id===op.id); if(r) generadorBoleto(opDe(r)); } };
 }
 function cerrarGenerador(){ const g=$("#gen"); g.hidden=true; g.innerHTML=""; document.body.style.overflow=""; }
 
@@ -2250,7 +2392,7 @@ function renderHist(){
   $("#hist").innerHTML = S.hist.length ? S.hist.map(h=>`<li><time>${fmtF((h.ts||"").slice(0,10))} ${(h.ts||"").slice(11,16)}</time><span>${esc(h.texto)}${h.por?` <span class="muted">· ${esc(String(h.por).split("@")[0])}</span>`:""}</span></li>`).join("") : `<li class="vacio">Todavía no hay movimientos.</li>`;
 }
 
-function renderTodo(){ renderProyectos(); aplicarPermisos(); renderAdmin(); if(!S.pid) return; renderResumen(); renderTablero(); renderPresus(); renderReservas(); renderClientes(); renderCobranzas(); renderHist(); }
+function renderTodo(){ renderProyectos(); aplicarPermisos(); renderAdmin(); if(!S.pid) return; renderResumen(); renderTablero(); renderPresus(); renderReservas(); renderBoletos(); renderClientes(); renderCobranzas(); renderHist(); }
 /* al recargar, volver al proyecto y la pestaña en que estaba */
 ir("proyectos");
 ponerMarca(); renderFiltros(); iniciarSesion();
