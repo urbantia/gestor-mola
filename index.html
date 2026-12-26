@@ -263,7 +263,7 @@ a.btn{text-decoration:none;display:inline-block}
 .gbar>button{background:transparent;color:var(--on-brand);border-color:rgba(255,255,255,.3)}
 .gacc{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 .gacc button:not(.prim){background:transparent;color:var(--on-brand);border-color:rgba(255,255,255,.3)}
-.gcuerpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr)}
+.gcuerpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .gpanel{overflow:auto;background:var(--panel);border-right:1px solid var(--line);padding:14px 16px 40px}
 .gpanel fieldset{border:1px solid var(--line);border-radius:8px;padding:6px 12px 12px;margin:0 0 12px}
 .gpanel legend{font-weight:600;padding:0 4px}
@@ -277,7 +277,7 @@ a.btn{text-decoration:none;display:inline-block}
 .gpanel details.fijos summary{cursor:pointer;font-weight:600}
 .gpanel .calc{font-size:12.5px;background:var(--soft);border-radius:6px;padding:8px 10px;margin-top:10px;font-variant-numeric:tabular-nums}
 .gvista{overflow:auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px 18px;background:var(--soft)}
-@media (max-width:820px){ .gcuerpo{grid-template-columns:1fr;overflow:auto} .gpanel,.gvista{overflow:visible} .gpanel{border-right:0;border-bottom:1px solid var(--line)} .dpag{padding:18px 16px!important;font-size:10.5pt!important} }
+@media (max-width:820px){ .gcuerpo{grid-template-columns:1fr;grid-template-rows:none;overflow:auto} .gpanel,.gvista{overflow:visible} .gpanel{border-right:0;border-bottom:1px solid var(--line)} .dpag{padding:18px 16px!important;font-size:10.5pt!important} }
 #salir,#yo{background:transparent;color:var(--on-brand);border-color:rgba(255,255,255,.3);padding:5px 10px;font-size:12.5px}
 #yo{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .login{position:fixed;inset:0;z-index:40;background:var(--brand);display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
@@ -2139,7 +2139,7 @@ const DOC_CSS = `
 .dv{background:#fff6d6}
 .dh{background:#ffe1dc;color:#9a2a1f}
 .dfirmas{width:100%;margin-top:60px;border-collapse:collapse}
-.dfirmas td{width:50%;text-align:center;vertical-align:top;padding:0 14px;font-size:10.5pt}
+.dfirmas td{width:50%;text-align:center;vertical-align:top;padding:0 14px;border:0;font-size:10.5pt}
 .dfirmas tr+tr td{padding-top:55px}
 .dlin{border-top:1px solid #111;margin:0 auto 6px;width:80%}
 .dacl{font-size:9.5pt;color:#444;margin-top:2px}
@@ -2148,7 +2148,7 @@ const DOC_CSS = `
 .dacep{margin-top:70px}
 .danexo{width:100%;border-collapse:collapse;margin:10px 0}.danexo td,.danexo th{border:1px solid #bbb;padding:5px 9px;text-align:right}.danexo td:first-child,.danexo th:first-child{text-align:left}
 .dcampos{width:100%;border-collapse:collapse;margin:0 0 9px}
-.dcampos td{padding:0}
+.dcampos td{padding:0;border:0}
 `;
 const documentoReserva=R=>documentoLegal(`Reserva ${R.locales.map(l=>l.codigo).join("-")} ${R.nombre||""}`,docReservaHTML(R));
 function documentoLegal(titulo,cuerpo){
@@ -2366,7 +2366,7 @@ function generadorBoleto(op){
     <fieldset><legend>Quien firma por la vendedora</legend>${inp1("vendFirmante","Nombre y apellido")}<div class="dos"><div>${inp1("vendDni","DNI")}</div><div>${inp1("vendCaracter","Carácter")}</div></div></fieldset>
     <fieldset><legend>Corredor público</legend><div class="dos"><div>${inp1("corrNombre","Nombre")}</div><div>${inp1("corrMat","Matrícula")}</div></div>${inp1("corrInmob","Inmobiliaria")}<div class="dos"><div>${inp1("honOf","Honorarios comprador % + IVA","number")}</div><div>${inp1("honProp","Honorarios vendedora % + IVA","number")}</div></div></fieldset>
     <details class="fijos"><summary>Cláusulas opcionales</summary>${chk1("altBonos","Alternativa por bonos si se restringe el dólar")}${chk1("billetes","Billetes de USD 100 en buen estado, serie 1996 o posterior")}${chk1("estadoActual","Se entrega en el estado en que se encuentra")}<div class="dos"><div>${inp1("multaDiaria","Multa por día de demora","number")}</div><div>${inp1("jurisdiccion","Tribunales de")}</div></div>${txt1("adicionales","Cláusulas adicionales",3)}</details>
-    </fieldset></aside><div class="gdoc" id="g-doc-vista"></div></div>`;
+    </fieldset></aside><div class="gvista"><div class="gdoc" id="g-doc-vista"></div></div></div>`;
   let pintar=()=>{}; const leerComps=listaCompradores(g,(ya&&ya.compradores)||R.compradores||[{nombre:op.cliente,tipoDoc:"D.N.I."}],()=>pintar());
   let precioTocado=false, antTocado=false; if(op.nuevo){ $("#g-precio").addEventListener("input",()=>{precioTocado=true;}); $("#g-anticipo").addEventListener("input",()=>{antTocado=true;}); filtroUnidades(g); }
   const leer=()=>{ const ls=elegidos(), coch=op.nuevo?Math.max(0,Math.round(+($("#g-coch")||{}).value||0)):ya&&ya.cocheras||R.cocheras||0;
