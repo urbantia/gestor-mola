@@ -516,9 +516,9 @@ function crearBaseNube(url, clave){
   const almacen = b => { const s = nube(b); return {
     upload: (r, f, o) => s.upload(r, f, o),
     remove: rs => { rs = rs.filter(r => !propia(r)); return rs.length ? s.remove(rs) : Promise.resolve({ data: [], error: null }); },
-    download: async r => { if (!propia(r)) return s.download(r); try { const q = await fetch(r); if (!q.ok) throw new Error("No se encontró " + r); return { data: await q.blob(), error: null }; } catch (error) { return { data: null, error }; } },
+    download: async r => { if (!propia(r)) return s.download(r); try { const q = await fetch(BASE + r); if (!q.ok) throw new Error("No se encontró " + r); return { data: await q.blob(), error: null }; } catch (error) { return { data: null, error }; } },
     createSignedUrls: async (rs, t) => { const de = [...new Set(rs.filter(r => !propia(r)))], q = de.length ? await s.createSignedUrls(de, t) : { data: [], error: null };
-      return { data: rs.filter(propia).map(r => ({ path: r, signedUrl: r })).concat(q.data || []), error: q.error }; } }; };
+      return { data: rs.filter(propia).map(r => ({ path: r, signedUrl: BASE + r })).concat(q.data || []), error: q.error }; } }; };
   /* Copia de una sola empresa: cada tabla se limita por empresa o por sus proyectos */
   const TABLAS = { proyectos: "id", unidades: "id", clientes: "id", seguimientos: "id", presupuestos: "id", reservas: "id", cuotas: "id", comentarios: "id", archivos: "id", historial: "id", perfiles: "id", perfiles_acceso: "id", config: "clave" };
   return { from: t => c.from(t), rpc: (n, a) => c.rpc(n, a), auth: c.auth, functions: c.functions, storage: { from: almacen }, channel: n => c.channel(n),
