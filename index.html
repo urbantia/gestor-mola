@@ -131,14 +131,9 @@ html:not(.nube) .solo-nube,html.nube .solo-local{display:none!important}
 #r3-box{display:grid;grid-template-columns:minmax(0,1fr) 320px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;height:min(720px,calc(100vh - 200px));min-height:520px}
 #r3-vista{position:relative;min-width:0;min-height:0;overflow:hidden;background:#dfeaf2}
 #r3-vista canvas{display:block;position:absolute;inset:0;cursor:grab;touch-action:none}
-#r3-panel{overflow:auto;padding:4px 14px 16px;border-left:1px solid var(--line)}
-.r3-t{font:700 13px/1.2 var(--f-display);margin:14px 0 6px}
-.r3-torres{display:grid;gap:6px}.r3-pisos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#r3-panel{overflow:auto;padding:0 14px 16px;border-left:1px solid var(--line)}
+.r3-t{font:700 13px/1.2 var(--f-display);margin:11px 0 5px}
 #r3-panel button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-#r3-panel button.libre{border-color:var(--disp)}#r3-panel button.libre:not([aria-pressed="true"]){color:var(--disp)}
-.r3-lista{display:grid;gap:4px}.r3-lista button{display:flex;gap:10px;align-items:center;text-align:left;padding:6px 10px;font-variant-numeric:tabular-nums}
-.r3-lista b{font:700 17px/1 var(--f-display);width:18px}.r3-lista span{font-size:12.5px;line-height:1.25}.r3-lista .pr{margin-left:auto;text-align:right}.r3-lista small{display:block;font-size:11px;font-weight:400}.r3-lista [aria-pressed="true"] small{color:inherit}
-.r3-ficha{margin-top:12px;padding:12px;border-radius:8px;background:var(--soft)}.r3-ficha p{margin:6px 0 0}.r3-precio{font:700 18px/1.2 var(--f-display)}.r3-precio small{font:500 12px var(--f-body);color:var(--muted)}
 @media (max-width:820px){#r3-box{grid-template-columns:1fr;height:auto}#r3-vista{height:58vh}#r3-panel{border-left:0;border-top:1px solid var(--line)}}
 .en-render #resumen,.en-render #f-planta,.en-render #v-locales>.leyenda{display:none}
 .en-render #v-locales .barra{padding-top:4px}
@@ -157,7 +152,6 @@ html:not(.nube) .solo-nube,html.nube .solo-local{display:none!important}
 #r3-box:not([hidden]){grid-template-rows:auto minmax(0,1fr)}
 #r3-ley span{display:inline-flex;align-items:center;gap:6px}
 #r3-ley i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(20,33,45,.35)}
-.r3-nota{margin:6px 0 0;font-size:12px;color:var(--muted)}
 /* visor de planos y fotos */
 .arch a{cursor:zoom-in}
 #visor{width:min(1400px,96vw);height:94vh;height:94dvh;max-width:none;max-height:none;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--panel);color:var(--ink)}
@@ -177,6 +171,18 @@ html:not(.nube) .solo-nube,html.nube .solo-local{display:none!important}
 #vi-ant{left:10px}#vi-sig{right:10px}
 @media (max-width:600px){#visor{width:100vw;height:100vh;height:100dvh;border-radius:0}#r3-ley{font-size:12px;gap:3px 12px}}
 @media (max-width:820px){#r3-box:not([hidden]){grid-template-rows:auto}}
+
+/* panel del render: torre, piso y departamento */
+.r3-cab{position:sticky;top:0;z-index:2;background:var(--panel);margin:0 -14px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.r3-volver{font-weight:600}.r3-cab .r3-volver{width:100%}#r3-vista .r3-volver{position:absolute;left:12px;top:12px;z-index:1;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.r3-torres{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}.r3-torres button{text-align:left;font-weight:600;padding:9px 11px}.r3-torres small{display:block;font-weight:400;font-size:12px;margin-top:2px}
+.r3-pisos{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.r3-pisos button{padding:9px 0;text-align:center}
+.r3-lista{display:grid;gap:5px}.r3-dep{border:1px solid var(--line);border-radius:7px;overflow:hidden}.r3-dep.on{border-color:var(--accent);background:var(--soft)}
+.r3-dep>button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:4px 10px;border:0;border-radius:0;font-variant-numeric:tabular-nums}
+.r3-dep b{font:700 17px/1 var(--f-display);width:18px}.r3-dep span{font-size:12.5px;line-height:1.3}.r3-dep .pr{margin-left:auto;text-align:right;font-weight:600}.r3-dep small{display:block;font-size:11.5px;font-weight:400}.r3-dep [aria-pressed="true"] small{color:inherit}
+.r3-acc{display:flex;flex-wrap:wrap;gap:6px;padding:9px 10px}.r3-acc button{flex:1}
+#r3-ley{align-items:center}#r3-ley .r3-color{margin-left:auto;padding:4px 10px;font-size:12.5px}
+@media (max-width:820px){.r3-cab{display:none}}
 
 </style>
 <style>
@@ -1328,11 +1334,11 @@ function crear3D(caja){
 function leyenda3D(){
   const c = $("#r3-ley"); c.hidden = !V3; if (!V3) return;
   const ls = Object.values(S.locales).filter(l => (!R3.torre || l.planta === R3.torre) && (!R3.piso || +l.nave === R3.piso)), it = (col, t, n) => `<span><i style="background:${col}"></i>${esc(t)}${n == null ? "" : ` <b>${n}</b>`}</span>`;
-  c.innerHTML = (R3.color === "real" ? `<span>Colores reales del edificio, sin indicar el estado</span>` : Object.keys(COL3).map(e => [e, ls.filter(l => l.estado === e).length]).filter(([e, n]) => e !== "no_disponible" || n).map(([e, n]) => it("#" + COL3[e].toString(16).padStart(6, "0"), ESTADOS[e], n)).join("")) + it("#2f7fd0", "Elegido");
+  c.innerHTML = (R3.color === "real" ? `<span>Colores reales del edificio, sin indicar el estado</span>` : Object.keys(COL3).map(e => [e, ls.filter(l => l.estado === e).length]).filter(([e, n]) => e !== "no_disponible" || n).map(([e, n]) => it("#" + COL3[e].toString(16).padStart(6, "0"), ESTADOS[e], n)).join("")) + it("#2f7fd0", "Elegido") + `<button class="r3-color" data-g="c" data-k="${R3.color === "real" ? "estado" : "real"}">${R3.color === "real" ? "Ver colores por estado" : "Ver colores reales"}</button>`;
 }
 let V3 = null;
 function cerrar3D(){ if (V3) { V3.cerrar(); V3 = null; } }
-function elegir3D(id){ const l = S.locales[id]; if (!l) return; const cambia = R3.torre !== l.planta || R3.piso !== +l.nave; R3.unidad = id; R3.torre = l.planta; R3.piso = +l.nave; panel3D(); const f = $("#r3-panel .r3-ficha"), pa = $("#r3-panel"); if (f) pa.scrollTop = f.offsetTop - pa.offsetTop - pa.clientHeight + f.offsetHeight + 60; if (V3) { V3.pintar(); if (cambia) V3.encuadrar(); } }
+function elegir3D(id){ const l = S.locales[id]; if (!l) return; const cambia = R3.torre !== l.planta || R3.piso !== +l.nave; R3.unidad = id; R3.torre = l.planta; R3.piso = +l.nave; panel3D(); const f = $("#r3-panel .r3-dep.on"), pa = $("#r3-panel"); if (f) { const a = f.getBoundingClientRect(), z = pa.getBoundingClientRect(); if (a.bottom > z.bottom) pa.scrollTop += a.bottom - z.bottom + 12; } if (V3) { V3.pintar(); if (cambia) V3.encuadrar(); } }
 function render3D(){
   const box = $("#r3-box"); if (R3.pid !== S.pid) { cerrar3D(); Object.assign(R3, { pid: S.pid, torre: null, piso: null, unidad: null }); }
   if (S.fPlanta !== "todas" && R3.fp !== S.fPlanta) { R3.torre = S.fPlanta; R3.unidad = null; } R3.fp = S.fPlanta;
@@ -1341,23 +1347,22 @@ function render3D(){
   else V3.pintar();
   panel3D();
 }
+/* Un solo recorrido: torre → piso → departamento. Para volver siempre está “Ver todo el edificio”, en el render y arriba del panel */
 function panel3D(){
-  const ls = Object.values(S.locales), ts = ordenTorres(), pisos = [...new Set(ls.map(l => +l.nave))].sort((a, b) => b - a), libre = (t, p) => ls.some(l => (!t || l.planta === t) && (!p || +l.nave === p) && l.estado === "disponible");
-  const b = (g, k, txt, on, c) => `<button data-g="${g}" data-k="${esc(k)}" aria-pressed="${on}" class="${c || ""}">${esc(txt)}</button>`, u = S.locales[R3.unidad];
-  const lista = R3.torre && R3.piso ? ls.filter(l => l.planta === R3.torre && +l.nave === R3.piso).sort(ordenLoc) : [];
-  const n = e => ls.filter(l => (!R3.torre || l.planta === R3.torre) && l.estado === e).length;
-  $("#r3-panel").innerHTML = `<div class="r3-t">Edificio</div><div class="r3-torres">${b("t", "", "Los dos", !R3.torre)}${ts.map((t, i) => b("t", t, `Torre ${t} · ${i ? "atrás" : "al frente"}`, R3.torre === t, libre(t) ? "libre" : "")).join("")}</div>
-    <div class="r3-t">Piso</div><div class="r3-pisos">${b("p", "", "Todos", !R3.piso)}${pisos.map(p => b("p", p, p + "°", R3.piso === p, libre(R3.torre, p) ? "libre" : "")).join("")}</div><p class="r3-nota">Borde verde: tiene departamentos disponibles.</p>
-    ${lista.length ? `<div class="r3-t">Torre ${esc(R3.torre)}, piso ${R3.piso}</div><div class="r3-lista">${lista.map(l => `<button data-g="u" data-k="${esc(l.id)}" aria-pressed="${R3.unidad === l.id}"><b>${esc(l.codigo.slice(-1))}</b><span>${esc(datoTile(l))}<small>${esc(l.orientacion)}</small></span><span class="pr">${esc(precioTxt(l))}<small class="c-${{ disponible: "disp", reservado: "res", vendido: "ven" }[l.estado] || ""}">${esc(ESTADOS[l.estado])}</small></span></button>`).join("")}</div>`
-      : `<p class="muted">${n("disponible")} disponible${n("disponible") === 1 ? "" : "s"}, ${n("reservado")} reservado${n("reservado") === 1 ? "" : "s"} y ${n("vendido")} vendidos${R3.torre ? ` en Torre ${esc(R3.torre)}` : ""}. Elegí un piso o tocá un departamento en el render.</p>`}
-    ${u ? `<div class="r3-ficha"><b>Departamento ${esc(u.codigo)}</b> <span class="pill p-${esc(u.estado)}">${esc(ESTADOS[u.estado])}</span><p>${esc([u.ambientes ? u.ambientes + " ambientes" : "", num(u.m2, 2) + " m²", u.orientacion].filter(Boolean).join(" · "))}<br>Torre ${esc(u.planta)} (${esc(lugarTorre(u.planta))}), piso ${esc(u.nave)}</p><p class="r3-precio">${esc(precioTxt(u))}${esEstimado(u) ? ` <small>precio estimado</small>` : ""}</p><div class="pie" style="margin-top:8px"><button class="prim" data-g="f" data-k="${esc(u.id)}">Ver ficha</button>${u.estado === "disponible" && can("presupuestos_crear") ? `<button data-g="b" data-k="${esc(u.id)}">Presupuestar</button>` : ""}</div></div>` : ""}
-    <div class="r3-t">Colores</div><div class="r3-torres">${b("c", "estado", "Por estado", R3.color === "estado")}${b("c", "real", "Edificio real", R3.color === "real")}</div>`;
+  const ls = Object.values(S.locales), ts = ordenTorres(), enT = ls.filter(l => l.planta === R3.torre), pisos = [...new Set(enT.map(l => +l.nave))].sort((a, b) => a - b), disp = a => a.filter(l => l.estado === "disponible").length;
+  const lista = R3.torre && R3.piso ? enT.filter(l => +l.nave === R3.piso).sort(ordenLoc) : [], clase = { disponible: "disp", reservado: "res", vendido: "ven" }, volver = `<button class="r3-volver" data-g="t" data-k="">← Ver todo el edificio</button>`;
+  const depto = l => { const on = R3.unidad === l.id; return `<div class="r3-dep${on ? " on" : ""}"><button data-g="u" data-k="${esc(l.id)}" aria-pressed="${on}"><b>${esc(l.codigo.slice(-1))}</b><span>${esc(datoTile(l))}<small>${esc(l.orientacion)}</small></span><span class="pr">${esc(precioTxt(l))}<small class="c-${clase[l.estado] || ""}">${esc(ESTADOS[l.estado])}</small></span></button>${on ? `<div class="r3-acc"><button class="prim" data-g="f" data-k="${esc(l.id)}">Ver ficha</button>${l.estado === "disponible" && can("presupuestos_crear") ? `<button data-g="b" data-k="${esc(l.id)}">Presupuestar</button>` : ""}</div>` : ""}</div>`; };
+  $("#r3-panel").innerHTML = `${R3.torre ? `<div class="r3-cab">${volver}</div>` : ""}
+    <div class="r3-t">1. Elegí la torre</div><div class="r3-torres">${ts.map((t, k) => `<button data-g="t" data-k="${esc(t)}" aria-pressed="${R3.torre === t}">Torre ${esc(t)}<small>${k ? "Atrás" : "Al frente"} · ${disp(ls.filter(l => l.planta === t))} libres</small></button>`).join("")}</div>
+    ${R3.torre ? `<div class="r3-t">2. Elegí el piso</div><div class="r3-pisos">${pisos.map(p => { const n = disp(enT.filter(l => +l.nave === p)); return `<button data-g="p" data-k="${p}" aria-pressed="${R3.piso === p}" title="${n} disponible${n === 1 ? "" : "s"}">${p}</button>`; }).join("")}</div>` : `<p class="muted">También podés tocar un departamento directamente en el render.</p>`}
+    ${lista.length ? `<div class="r3-t">3. Elegí el departamento</div><div class="r3-lista">${lista.map(depto).join("")}</div>` : ""}`;
+  let v = $("#r3-vista .r3-volver"); if (!R3.torre) { if (v) v.remove(); } else if (!v && V3) $("#r3-vista").insertAdjacentHTML("beforeend", volver);
   leyenda3D();
 }
-$("#r3-panel").addEventListener("click", e => { const b = e.target.closest("button[data-g]"); if (!b) return; const { g, k } = b.dataset;
+$("#r3-box").addEventListener("click", e => { const b = e.target.closest("button[data-g]"); if (!b) return; const { g, k } = b.dataset;
   if (g === "f") return abrirLocal(k); if (g === "b") return presupuestar(k); if (g === "u") return elegir3D(k);
-  if (g === "c") { R3.color = k; } else { R3.unidad = null; if (g === "t") { R3.torre = k || null; if (!k) R3.piso = null; } else { R3.piso = k ? +k : null; if (k && !R3.torre) R3.torre = (Object.values(S.locales).find(l => +l.nave === +k && l.estado === "disponible") || {}).planta || ordenTorres()[0]; } }
-  panel3D(); if (V3) { V3.pintar(); if (g !== "c") V3.encuadrar(); } });
+  if (g === "c") R3.color = k; else { R3.unidad = null; if (g === "t") { if (!k) R3.piso = null; R3.torre = k || null; } else R3.piso = +k; }
+  panel3D(); $("#r3-panel").scrollTop = 0; if (V3) { V3.pintar(); if (g !== "c") V3.encuadrar(); } });
 
 $("#btn-nueva-unidad").onclick = () => abrirLocal(null);
 
@@ -1456,7 +1461,11 @@ function editorProyecto(id){
       <label for="pf-esc">Escribano (nombre, registro, domicilio)</label><input id="pf-esc" value="${esc(d.escribano || "")}">
       <label for="pf-ban">Lugar de firma del boleto</label><input id="pf-ban" value="${esc(d.banco || "")}">
       <div class="dos"><div><label for="pf-mres">Reserva USD</label><input id="pf-mres" type="number" value="${esc(d.montoReserva || "")}"></div><div><label for="pf-dias">Días para el boleto</label><input id="pf-dias" type="number" value="${esc(d.diasBoleto || "")}"></div></div>
-      <label for="pf-cres">Condiciones particulares de la reserva</label><textarea id="pf-cres" rows="3" placeholder="Imputación al precio, devolución, gastos…">${esc(d.condicionesReserva || "")}</textarea>
+      <div class="tres"><div><label for="pf-vfir">Firma por la vendedora</label><input id="pf-vfir" value="${esc(d.vendFirmante || "")}"></div><div><label for="pf-vdni">Su DNI</label><input id="pf-vdni" value="${esc(d.vendDni || "")}"></div><div><label for="pf-vcar">Carácter</label><input id="pf-vcar" value="${esc(d.vendCaracter || "")}" placeholder="Apoderado, presidente…"></div></div>
+      <div class="dos"><div><label for="pf-cnom">Corredor público</label><input id="pf-cnom" value="${esc(d.corrNombre || "")}"></div><div><label for="pf-cmat">Matrícula</label><input id="pf-cmat" value="${esc(d.corrMat || "")}"></div></div>
+      <div class="dos"><div><label for="pf-cinm">Inmobiliaria del corredor</label><input id="pf-cinm" value="${esc(d.corrInmob || "")}"></div><div><label for="pf-cofi">Oficina (dirección)</label><input id="pf-cofi" value="${esc(d.corrOfi || "")}"></div></div>
+      <label for="pf-jur">Tribunales de</label><input id="pf-jur" value="${esc(d.jurisdiccion || "")}" placeholder="San Isidro">
+      <label for="pf-cres">Observaciones fijas de la reserva</label><textarea id="pf-cres" rows="3">${esc(d.condicionesReserva || "")}</textarea>
     </details>
     <div class="pie"><button class="prim" id="pf-ok">${id ? "Guardar proyecto" : "Crear proyecto"}</button>${id ? "" : `<button id="pf-x">Cancelar</button>`}${id && esAdmin() ? `<button id="pf-archivar">${p.estado === "archivado" ? "Reactivar proyecto" : "Archivar proyecto"}</button><button class="peligro" id="pf-borrar">Eliminar proyecto</button>` : ""}</div>
     <div id="pf-borrar-caja"></div></div>`;
@@ -1490,7 +1499,7 @@ function editorProyecto(id){
     const campos = { nombre: v("#pf-nom"), tipo: v("#pf-tipo"), direccion: v("#pf-dir"), localidad: v("#pf-loc"), desarrolladora: v("#pf-des"), descripcion: v("#pf-desc"), estado: v("#pf-est"),
       niveles: { ...(p.niveles || {}), grupo: v("#pf-g") || "Sector", subgrupo: v("#pf-s") || "Grupo", unidad: v("#pf-u") || "Unidad" },
       cond: { anticipoPct: +v("#pf-ant") || 0, cuotas: +v("#pf-cuo") || 0, honorariosPct: +v("#pf-hon") || 0, certificacionArs: +v("#pf-cert") || 0, vigenciaDias: +v("#pf-vig") || 30, cocheraNombre: v("#pf-cochn"), cocheraPrecio: +v("#pf-cochp") || 0 },
-      doc: { ...(p.doc || {}), fideicomiso: v("#pf-fid"), cuit: v("#pf-cuit"), emprendimiento: v("#pf-emp"), ubicacion: v("#pf-ubi"), escribano: v("#pf-esc"), banco: v("#pf-ban"), domicilioVendedora: v("#pf-domv"), montoReserva: +v("#pf-mres") || 0, diasBoleto: +v("#pf-dias") || 0, condicionesReserva: v("#pf-cres") } };
+      doc: { ...(p.doc || {}), fideicomiso: v("#pf-fid"), cuit: v("#pf-cuit"), emprendimiento: v("#pf-emp"), ubicacion: v("#pf-ubi"), escribano: v("#pf-esc"), banco: v("#pf-ban"), domicilioVendedora: v("#pf-domv"), montoReserva: +v("#pf-mres") || 0, diasBoleto: +v("#pf-dias") || 0, condicionesReserva: v("#pf-cres"), vendFirmante: v("#pf-vfir"), vendDni: v("#pf-vdni"), vendCaracter: v("#pf-vcar"), corrNombre: v("#pf-cnom"), corrMat: v("#pf-cmat"), corrInmob: v("#pf-cinm"), corrOfi: v("#pf-cofi"), jurisdiccion: v("#pf-jur") } };
     const r = await guardar("guardarProyecto", [id, campos], id ? "Proyecto guardado" : "Proyecto creado", e.target);
     if (r && !id) { cerrarDrawer(); ir("proyecto", r.id); }
   };
@@ -1870,10 +1879,14 @@ function verPresu(p){
 }
 /* Imagen de vista previa del proyecto para mandar junto con el texto del presupuesto */
 async function subirVistaPrevia(){ return await imagenPresu(null, "image/jpeg"); }
+/* WhatsApp arma la vista previa a partir de un link: si el proyecto tiene página pública (paginas.json), va en el mensaje */
+async function linkProyecto(){ S.linkProy = ""; if (!NUBE) return; try { const r = await fetch("paginas.json"); if (r.ok) { const u = (await r.json())[S.pid]; if (u) S.linkProy = new URL(u, location.href.split(/[?#]/)[0]).href; } } catch (e) {} }
 async function prepararEnvioWA(p){
+  await linkProyecto();
   const b = $("#d-wa"); const caja = $("#d-prev"); let listo = false;
   try { const blob = await subirVistaPrevia(S.pid); listo = true;
-    if (caja) caja.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Imagen del proyecto"><div class="muted"><a href="${URL.createObjectURL(blob)}" download="${esc((P() || {}).nombre || "Proyecto")}.jpg">Descargar imagen</a> para adjuntarla al mensaje.</div>`;
+    if (caja) caja.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Imagen del proyecto"><div class="muted"><a href="${URL.createObjectURL(blob)}" download="${esc((P() || {}).nombre || "Proyecto")}.jpg">Descargar imagen</a> para adjuntarla al mensaje.${S.linkProy ? " El texto ya lleva el link del proyecto: WhatsApp muestra esta vista previa sola, a los segundos de pegarlo." : ""}</div>`;
+    if (caja && window.ClipboardItem) { const b2 = document.createElement("button"); b2.textContent = "Copiar imagen"; b2.style.marginTop = "8px"; b2.onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": imagenPresu(null, "image/png") })]); toast("Imagen copiada: pegala en el chat"); } catch (e) { toast("Este navegador no deja copiar imágenes. Usá Descargar imagen."); } }; caja.append(b2); }
   } catch (e) { if (caja) caja.innerHTML = `<div class="muted">No se pudo preparar la vista previa (${esc(errTxt(e))}). El mensaje sale igual.</div>`; }
   if (!b) return; b.disabled = false;
   const movil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
@@ -1916,7 +1929,7 @@ async function imagenPresu(p, formato){
   return await new Promise((ok, mal) => cv.toBlob(b => b ? ok(b) : mal(new Error("No se pudo generar la imagen")), formato || "image/png", .85));
 }
 function textoWhatsApp(p){ const c=p.cond, it=calcItems(p.items,c), ul=unidadLbl(), A=+c.anticipoPct>0, C=+c.cuotas>0;
-  const L=[`*${marca().nombre} · ${(P()||{}).nombre||""}*`, "",`*Presupuesto ${p.numero||""}*`];
+  const L=[`*${marca().nombre} · ${(P()||{}).nombre||""}*`, ...(S.linkProy ? [S.linkProy] : []), "",`*Presupuesto ${p.numero||""}*`];
   if (p.cliente) L.push(`Cliente: ${p.cliente}`);
   it.forEach(i=>{ L.push("", i.id==="cochera"?`*${i.codigo}*`:`*${ul} ${i.codigo}*`); if (i.ubic) L.push(i.ubic);
     L.push(`${i.m2?num(i.m2,2)+" m² · ":""}USD ${ent(i.precio)}${i.estimado?" (estimado, a confirmar)":""}`);
@@ -2019,29 +2032,62 @@ function enLetras(n){
 const uss = n => "U$S"+ent(n);
 const m2txt = n => Number(n||0).toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
 
-/* Constancia de reserva. Texto base: lo tiene que revisar el escribano o abogado de la empresa antes de usarlo. */
+/* Reserva de compra con corredor público, ad referéndum de la vendedora: adaptada del modelo de boleto + escritura (detalle en LEEME).
+   Cambios para obra propia: vende una empresa (firma su representante), puede haber varios oferentes y unidades, y el saldo puede ir en cuotas.
+   Texto modelo: lo tiene que revisar el escribano o abogado de la empresa antes de usarlo. */
+const OPC_RES = () => { const D = (P() || {}).doc || {}; return { medio: "en efectivo", refuerzo: true, refMonto: "", refHoras: 48, medioSaldo: "en efectivo", validez: 3, escrituraDias: 30, vendFirmante: D.vendFirmante || "", vendDni: D.vendDni || "", vendCaracter: D.vendCaracter || "",
+  corrInmob: D.corrInmob || "", corrNombre: D.corrNombre || "", corrMat: D.corrMat || "", corrOfi: D.corrOfi || "", honOf: +S.cond.honorariosPct || "", honProp: "", escDesigna: "OFERENTE", altBonos: true, billetes: false, docMunicipal: true, comisionPen: true, estadoActual: false, jurisdiccion: D.jurisdiccion || "" }; };
+const ORDINAL = ["PRIMERO", "SEGUNDO", "TERCERO", "CUARTO", "QUINTO", "SEXTO", "SÉPTIMO", "OCTAVO", "NOVENO", "DÉCIMO", "DÉCIMO PRIMERO", "DÉCIMO SEGUNDO", "DÉCIMO TERCERO"];
 function docReservaHTML(R){
-  const D = (P() || {}).doc || {}, ls = R.locales, varias = ls.length > 1, cs = R.compradores.length ? R.compradores : [{ genero: "m" }];
-  const v = (x, ph) => x ? `<span class="dv">${esc(x)}</span>` : `<span class="dh">${esc(ph)}</span>`, dd = (k, ph) => D[k] ? esc(D[k]) : `<span class="dh">${esc(ph)}</span>`;
-  const plata = n => n ? `DÓLARES ESTADOUNIDENSES ${enLetras(n)} (${uss(n)})` : `<span class="dh">monto en dólares</span>`;
-  const us = ls.map(l => `<b>${esc(unidadLbl())} ${esc(l.codigo)}</b> (${esc(ubicTxt(l))}${l.ambientes ? `, ${l.ambientes} ambientes` : ""}${l.orientacion ? `, ${esc(l.orientacion.toLowerCase())}` : ""}, ${m2txt(l.m2)} m² totales)`).join("; ") || `<span class="dh">unidad</span>`;
-  const coch = R.cocheras ? `, más ${R.cocheras} ${R.cocheras > 1 ? "unidades" : "unidad"} de ${esc(cocheraCfg().nombre.toLowerCase())}` : "";
-  const personas = cs.map(c => `${v(c.nombre && c.nombre.toUpperCase(), "NOMBRE Y APELLIDO")}, ${esc(c.tipoDoc || "D.N.I.")} ${v(c.doc, "número")}, estado civil ${v(c.estadoCivil, "estado civil")}, con domicilio en ${v(c.domicilio, "domicilio")}, email ${v(c.email, "email")}${c.tel ? `, teléfono ${esc(c.tel)}` : ""}`).join("; y ");
-  const saldo = Math.max(0, R.precio - R.anticipo), cuo = R.cuotas > 0 && saldo > 0;
-  const pago = !R.anticipo && !cuo ? "al contado" : [R.anticipo ? `con un anticipo de ${plata(R.anticipo)} a la firma del boleto` : "", cuo ? `${R.anticipo ? "el saldo de " : "con "}${plata(saldo)} en ${R.cuotas} cuotas mensuales de ${uss(saldo / R.cuotas)}` : saldo ? `el saldo de ${plata(saldo)} según se acuerde en el boleto` : ""].filter(Boolean).join(" y ");
-  const f = R.fecha ? new Date(R.fecha + "T12:00:00") : null, n = (() => { let i = 0; return () => ++i; })();
-  const firmas = [{ t: "Por la vendedora", n: D.fideicomiso }, ...cs.map(c => ({ t: "Interesado/a", n: c.nombre }))];
+  const D = (P() || {}).doc || {}, O = R.op, ls = R.locales, cs = R.compradores.length ? R.compradores : [{}], varios = cs.length > 1;
+  const h = ph => `<span class="dh">${esc(ph)}</span>`, v = (x, ph) => x || x === 0 ? `<span class="dv">${esc(x)}</span>` : h(ph), fijo = (x, ph) => x ? esc(x) : h(ph);
+  const plata = n => n ? `DÓLARES ESTADOUNIDENSES ${enLetras(n)} (${uss(n)}.-)` : h("monto en dólares"), dias = n => n ? `${enLetras(n).toLowerCase().replace(/veintiuno$/, "veintiún").replace(/uno$/, "un")} (${n})` : h("__");
+  const f = R.fecha ? new Date(R.fecha + "T12:00:00") : null, vto = f && O.validez ? new Date(+f + O.validez * 864e5) : null, larga = d => d.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(",", "");
+  const corredor = `${v(O.corrNombre, "NOMBRE DEL CORREDOR")}, matrícula N° ${v(O.corrMat, "matrícula")}`, edificio = `edificio ${fijo(D.emprendimiento || (P() || {}).nombre, "NOMBRE DEL EDIFICIO")}, ubicado en ${fijo(D.ubicacion, "ubicación")}`, vendedora = fijo(D.fideicomiso, "RAZÓN SOCIAL DE LA VENDEDORA");
+  const unidad = l => `${esc(unidadLbl().toLowerCase())} <b>${esc(l.codigo)}</b> (${esc(ubicTxt(l))}${l.ambientes ? `, ${l.ambientes} ambientes` : ""}${l.orientacion ? `, ${esc(l.orientacion.toLowerCase())}` : ""}, ${m2txt(l.m2)} m² totales)`;
+  const inmueble = (ls.map(unidad).join("; ") || h("unidad")) + (R.cocheras ? `, con ${R.cocheras} ${R.cocheras > 1 ? "unidades" : "unidad"} de ${esc(cocheraCfg().nombre.toLowerCase())}` : "") + `, del ${edificio}`;
+  const oferente = cs.map(c => `${v(c.nombre && c.nombre.toUpperCase(), "NOMBRE Y APELLIDO")}, ${esc(c.tipoDoc || "D.N.I.")} N° ${v(c.doc, "número")}, de estado civil ${v(c.estadoCivil, "estado civil")}, con domicilio en ${v(c.domicilio, "domicilio")}${c.email ? `, y domicilio electrónico ${v(c.email)}` : ""}`).join("; y ");
+  const ref = O.refuerzo, entregado = R.monto + (ref ? +O.refMonto || 0 : 0), sumas = ref ? "las sumas entregadas en concepto de reserva y refuerzo" : "la suma entregada en este acto", imputa = `Las sumas entregadas en concepto de reserva${ref ? " y refuerzo" : ""} se imputarán a cuenta de`;
+  const contado = !R.anticipo, saldo = Math.max(0, R.precio - (contado ? (R.cuotas > 0 ? 0 : entregado) : R.anticipo)), cuo = R.cuotas > 0 && saldo > 0, escr = "la Escritura Traslativa de Dominio y entrega de posesión (en adelante “la ESCRITURA”)";
+  const pago = `<p>El precio total, único y definitivo se fija en la suma de ${plata(R.precio)}, pagadero de la siguiente forma:</p><ul>
+<li>${contado ? `El boleto de compraventa deberá firmarse dentro de los ${dias(R.dias)} días corridos desde la aceptación de la presente. ${imputa} precio.` : `La suma de ${plata(R.anticipo)} a la firma del boleto de compraventa, a cuenta de precio y como principio de ejecución, que deberá firmarse dentro de los ${dias(R.dias)} días corridos desde la aceptación de la presente. ${imputa} este importe.`}</li>
+<li>${cuo ? `${contado ? "El precio" : "Y el saldo"}, o sea la suma de ${plata(saldo)}, ${esc(O.medioSaldo)}, en ${dias(R.cuotas)} cuotas mensuales, iguales y consecutivas de ${uss(saldo / R.cuotas)} cada una, a partir de la firma del boleto de compraventa. ${escr[0].toUpperCase() + escr.slice(1)} se realizarán dentro de los ${dias(O.escrituraDias)} días corridos de cancelada la totalidad del precio.`
+      : saldo || !R.precio ? `Y el saldo, o sea la suma de ${plata(saldo)}, ${esc(O.medioSaldo)}, al momento de la firma de ${escr}, a realizarse dentro de los ${dias(O.escrituraDias)} días corridos a partir de la firma del boleto de compraventa.`
+      : `Con ese pago queda cancelado el precio. ${escr[0].toUpperCase() + escr.slice(1)} se realizarán dentro de los ${dias(O.escrituraDias)} días corridos a partir de la firma del boleto de compraventa.`}</li></ul>
+<p>El OFERENTE asume el pago de las expensas, tasas municipales, impuesto inmobiliario y demás gastos correspondientes al inmueble a partir del día de la toma de posesión, en forma proporcional a los días que le corresponden a cada parte.</p>
+<p>Habida cuenta que constituye una condición esencial el pago del precio en dólares billete estadounidenses, la parte OFERENTE no podrá acogerse a la teoría de la imprevisión (art. 1091 del Código Civil y Comercial de la Nación), declarando poseer la cantidad de dólares billete estadounidenses necesaria para satisfacer la suma que queda adeudando hasta la escritura traslativa de dominio, y que sólo se liberará entregando la moneda pactada (arts. 765 y 766 del Código Civil y Comercial de la Nación, según DNU 70/2023).${O.altBonos ? " No obstante, para el caso de una eventual restricción jurídica a la libre adquisición o entrega de dólares billete estadounidenses en nuestro país, y si la parte OFERENTE no quisiera o pudiera entregar tales dólares billete estadounidenses que manifiesta tener en su poder, el saldo de precio adeudado a ese momento se abonará con la cantidad de pesos, moneda argentina, suficiente para adquirir en el mercado interno títulos o bonos que coticen en el exterior, a ser elegidos por el PROPIETARIO, de modo que vendidos en el mercado libre de cambio de Montevideo (República Oriental del Uruguay) o New York (Estados Unidos de América), a criterio del PROPIETARIO, permitan adquirir la misma cantidad de dólares estadounidenses debida, neto de gastos, impuestos y comisiones." : ""}</p>
+${O.billetes ? "<p>Los pagos en efectivo se realizarán en dólares billete en buen estado, sin roturas, escrituras ni marcas, de denominación USD 100 y de serie emitida a partir del año 1996.</p>" : ""}`;
+  const cl = [["PRECIO Y FORMA DE PAGO", pago],
+    ["VALIDEZ", `<p>Se deja expresa constancia de que esta RESERVA se constituye “AD REFERENDUM” de la aprobación del PROPIETARIO, quien deberá prestar su conformidad dentro de los ${dias(O.validez)} días corridos a partir de la fecha, es decir, hasta las 18:00 hs del día ${vto ? larga(vto) : h("fecha")}. Si el PROPIETARIO no conformase la RESERVA firmando la presente en el plazo establecido y/o hubiese un impedimento legal para llevar a cabo la operación, el corredor reintegrará al OFERENTE el valor recibido, sin indemnización de ninguna naturaleza.</p>`],
+    ["FECHA Y LUGAR DE FIRMA", `<p>El boleto de compraventa será firmado ${D.banco ? `en ${esc(D.banco)}` : "en la fecha y lugar que designe el OFERENTE"}, y la escritura será firmada en el lugar que designe el ${O.escDesigna}, siempre dentro de los plazos convenidos anteriormente. Se hace constar que cualquier demora que se produzca por atrasos de los organismos administrativos no implicará incumplimiento imputable a ninguna de las partes.</p>`],
+    ["ACEPTACIÓN DE LA OFERTA POR EL PROPIETARIO", "<p>El PROPIETARIO presta su expresa e incondicionada conformidad y aceptación respecto de la OFERTA de compra efectuada por el OFERENTE, asumiendo los derechos y obligaciones emergentes del presente documento y de la ley respecto de la parte VENDEDORA, y se compromete a retirar la propiedad del mercado y a no continuar publicitándola.</p>"],
+    ["INCUMPLIMIENTO DE LAS PARTES", `<p>Si el PROPIETARIO aceptara esta oferta en el plazo convenido y el OFERENTE no se presentase a firmar el boleto de compraventa en las condiciones detalladas y dentro del plazo convenido, perderá ${sumas} a favor del PROPIETARIO por los gastos incurridos y por la indisponibilidad del bien, quedando como única y total indemnización.</p>
+<p>Mientras que, si el PROPIETARIO fuese quien no se presentase a la firma del boleto de compraventa en el plazo convenido y en las condiciones pactadas en la presente, el importe recibido por el corredor será reintegrado al OFERENTE, obligándose el PROPIETARIO a indemnizarlo con igual suma, dentro del curso de los cinco (5) días corridos de producido el incumplimiento, sin necesidad de interpelación judicial o extrajudicial alguna, quedando constituida la mora por el mero vencimiento del plazo.</p>
+${O.comisionPen ? `<p>En cualquiera de los supuestos previstos en esta cláusula, la parte que perciba las sumas entregadas en concepto de reserva${ref ? " y refuerzo" : ""}, o la indemnización equivalente, como consecuencia del incumplimiento de la otra, deberá abonar al corredor inmobiliario interviniente, ${corredor}, una suma equivalente a los honorarios que dicha parte hubiera debido abonarle de haberse concretado la operación, dentro de los cinco (5) días corridos de percibidas dichas sumas.</p>` : ""}`],
+    ["ACEPTACIÓN DE LA OFERTA", `<p>La presente reserva de compra se realiza “AD REFERENDUM” de la aprobación del PROPIETARIO; por lo tanto, está condicionada a la aceptación de este, teniendo en tal caso carácter definitivo cuando el PROPIETARIO preste su total conformidad, para lo cual bastará con la simple inserción de su firma al pie del ejemplar que tenga en su poder el agente inmobiliario interviniente. El OFERENTE queda obligado a comparecer personalmente en la oficina del corredor interviniente, sita en ${v(O.corrOfi, "domicilio de la oficina")}, el día del vencimiento de la presente reserva (o el primer día hábil subsiguiente si este fuere inhábil), en el horario de 9 a 18 hs, a notificarse de la aceptación o no aceptación de la reserva por parte del PROPIETARIO. En caso de incomparecencia, se lo tendrá automáticamente por notificado. Cumplido lo anterior, ambas partes quedan comprometidas a firmar el boleto de compraventa, sujetándose a los términos y condiciones detallados en la presente reserva.</p>`],
+    ["ENTREGA", `<p>Esta venta se efectúa en base a títulos perfectos, libre de todo gravamen, embargos e inhibiciones, y con todos los impuestos, tasas, servicios y expensas pagos hasta el día de la firma de la escritura traslativa de dominio. El inmueble se entregará desocupado, libre de inquilinos, ocupantes y/o intrusos${O.estadoActual ? ", en el estado en que se encuentra, que el OFERENTE declara conocer y aceptar" : ""}.</p>`],
+    O.docMunicipal && ["DOCUMENTACIÓN MUNICIPAL", "<p>Es responsabilidad del PROPIETARIO presentar la documentación que acredite el final de obra del inmueble o, en su defecto, el detalle del trámite iniciado ante la municipalidad correspondiente, así como la totalidad de los planos aprobados.</p>"],
+    ["ESCRIBANO Y GASTOS", `<p>El escribano será designado por el ${O.escDesigna}${D.escribano ? `, proponiéndose a ${esc(D.escribano)}` : ""}. Los gastos de escrituración serán soportados por las partes de acuerdo con los usos y costumbres notariales y la ley.</p>`],
+    ["SERVICIOS INMOBILIARIOS", `<p>El OFERENTE abonará al corredor inmobiliario ${corredor}, en concepto de honorarios, diligenciamiento y gastos pactados, el ${v(O.honOf && num(O.honOf, 2), "__")}% más IVA del precio total, sólo en el caso de concretarse la operación, en el acto de la firma del boleto de compraventa; y el PROPIETARIO abonará al corredor inmobiliario ${O.honProp ? `el ${v(num(O.honProp, 2))}% más IVA del precio total` : "el porcentaje aceptado en la autorización de venta firmada oportunamente"}.</p>`],
+    ref && ["REFUERZO", `<p>En el caso de ser aceptada y conformada la presente reserva por el PROPIETARIO, el OFERENTE deberá realizar un refuerzo de ${plata(+O.refMonto || 0)}, consolidando la operación en curso, dentro de las ${v(O.refHoras, "__")} hs de conformada la misma. Dicho refuerzo se sumará al monto entregado en el día de la fecha${O.refMonto && R.monto ? `, por lo que el total entregado será de ${plata(entregado)}` : ""}. Si el OFERENTE no realizara el refuerzo dentro del plazo establecido, se lo tendrá por desistido de la presente oferta sin necesidad de notificación previa.</p>`],
+    ["JURISDICCIÓN Y DOMICILIOS", `<p>Las partes constituyen domicilio en los indicados en la presente${cs.some(c => c.email) ? ", y el OFERENTE, además, domicilio electrónico en el correo consignado en el encabezado" : ""}, donde serán válidas todas las notificaciones judiciales y extrajudiciales, y se someten a la jurisdicción de los tribunales ordinarios de ${v(O.jurisdiccion, "departamento judicial")}, con expresa renuncia a cualquier otro fuero o jurisdicción.</p>`]].filter(Boolean);
+  const firma = (t, a, b) => `<td><div class="dlin"></div>${t}${a ? `<div class="dacl">${a}</div>` : ""}${b ? `<div class="dacl">${b}</div>` : ""}</td>`, tabla = xs => { const fs = []; xs.forEach((x, i) => { if (i % 2 === 0) fs.push([]); fs[fs.length - 1].push(x); }); return `<table class="dfirmas">${fs.map(z => `<tr>${z.join("")}${z.length < 2 && xs.length > 1 ? "<td></td>" : ""}</tr>`).join("")}</table>`; };
+  const ofs = cs.map(c => firma("OFERENTE", fijo(c.nombre, "nombre"), `${esc(c.tipoDoc || "D.N.I.")} ${fijo(c.doc, "número")}`)), dadoEn = `<p>En ${h("lugar")}, a los ${h("__")} días del mes de ${h("mes")} de 20${h("__")}.</p>`;
   return `<section class="dpag"><div class="dmem">${logoPapel()}</div>
-<h2 class="dtit">CONSTANCIA DE RESERVA</h2>
-<p>En Tigre, ${f ? `a los ${f.getDate()} días del mes de ${MESES[f.getMonth()].toLowerCase()} de ${f.getFullYear()}` : "a los ___ días del mes de ________ de ____"}, <b>${dd("fideicomiso", "RAZÓN SOCIAL DE LA VENDEDORA")}</b>, CUIT ${dd("cuit", "CUIT")}, con domicilio en ${dd("domicilioVendedora", "domicilio de la vendedora")} (“la Vendedora”), recibe de ${personas} (“${cs.length > 1 ? "los Interesados" : "el Interesado"}”) la suma de ${plata(R.monto)} en concepto de reserva, en las siguientes condiciones:</p>
-<p><b>${n()}. Objeto.</b> Se ${varias ? "reservan las siguientes unidades" : "reserva la siguiente unidad"} del edificio ${dd("emprendimiento", "NOMBRE DEL EDIFICIO")}, ${dd("ubicacion", "ubicación")}: ${us}${coch}.</p>
-<p><b>${n()}. Precio.</b> El precio total es de ${plata(R.precio)}.</p>
-<p><b>${n()}. Forma de pago.</b> El precio se pagará ${pago}.</p>
-<p><b>${n()}. Plazo.</b> El boleto de compraventa se firmará dentro de los ${R.dias ? R.dias : `<span class="dh">__</span>`} días corridos desde la fecha de esta constancia${D.banco ? `, en ${esc(D.banco)}` : ""}.</p>
-${D.escribano ? `<p><b>${n()}. Escribanía.</b> Intervendrá ${esc(D.escribano)}.</p>` : ""}${R.comparte ? `<p><b>${n()}. Intermediación.</b> Interviene en la operación ${esc(R.comparte)}.</p>` : ""}
-<p><b>${n()}. Condiciones particulares.</b> ${R.condiciones ? `<span class="dv">${esc(R.condiciones).replace(/\n/g, "<br>")}</span>` : `<span class="dh">Completar: imputación de la reserva al precio, devolución si no se concreta la operación, gastos.</span>`}</p>
-<p>Se firman ${cs.length + 1} ejemplares de un mismo tenor.</p>
-<table class="dfirmas">${firmas.reduce((a, x, i) => { if (i % 2 === 0) a.push([]); a[a.length - 1].push(x); return a; }, []).map(fila => `<tr>${fila.map(x => `<td><div class="dlin"></div>${x.t}${x.n ? `<div class="dacl">${esc(x.n)}</div>` : ""}</td>`).join("")}${fila.length < 2 ? "<td></td>" : ""}</tr>`).join("")}</table>
+<h2 class="dtit">RESERVA DE COMPRA</h2>
+<p>En ${fijo((P() || {}).localidad, "localidad")}, ${f ? `${f.getDate() === 1 ? "al primer día" : `a los ${f.getDate()} días`} del mes de ${MESES[f.getMonth()].toLowerCase()} de ${f.getFullYear()}` : `a los ${h("__")} días del mes de ${h("mes")}`}, recibimos “AD REFERENDUM DE LA ACEPTACIÓN DEL PROPIETARIO” de ${oferente} (en adelante${varios ? ", en conjunto," : ""} “EL OFERENTE”), la suma de ${plata(R.monto)}, ${esc(O.medio)}, que entrega${varios ? "n" : ""} en este acto en concepto de reserva (en adelante “LA OFERTA”) de ${ls.length > 1 ? "las siguientes unidades" : "la siguiente unidad"}: ${inmueble} (en adelante “EL INMUEBLE”), de titularidad de ${vendedora}, CUIT ${fijo(D.cuit, "CUIT")} (en adelante “EL PROPIETARIO”). La presente reserva queda sujeta a las siguientes cláusulas:</p>
+${cl.map((x, i) => `<p class="dh4">${ORDINAL[i]} – ${x[0]}:</p>${x[1]}`).join("\n")}
+${R.condiciones ? `<p><b>OBSERVACIONES:</b> ${esc(R.condiciones).replace(/\n/g, "<br>")}</p>` : `<p><b>OBSERVACIONES:</b></p><div class="dren"></div><div class="dren"></div>`}
+${R.comparte ? `<p>Interviene en esta operación: ${esc(R.comparte)}.</p>` : ""}
+<div class="dblo"><p>En prueba de conformidad con las condiciones de esta reserva se firman ${dias(cs.length + 2)} ejemplares de un mismo tenor y a un mismo efecto.</p>
+${tabla([...ofs, firma(`P/ ${v(O.corrInmob && O.corrInmob.toUpperCase(), "INMOBILIARIA")}`, fijo(O.corrNombre, "corredor"), `Mat. ${fijo(O.corrMat, "matrícula")}`)])}</div>
+<div class="dblo dsep"><h3 class="dtit">ACEPTACIÓN DE LA OFERTA</h3>
+<p>Presente en este acto, ${v(O.vendFirmante, "NOMBRE DE QUIEN FIRMA")}, D.N.I. N° ${v(O.vendDni, "número")}, en su carácter de ${v(O.vendCaracter, "apoderado / presidente")} de ${vendedora}, CUIT ${fijo(D.cuit, "CUIT")}, con domicilio en ${fijo(D.domicilioVendedora, "domicilio de la vendedora")}, PRESTA SU CONFORMIDAD a la OFERTA efectuada y demás condiciones enunciadas en la misma, que acepta en todos sus términos.</p>
+<p>Declara que su representada es titular del dominio del inmueble, que cuenta con facultades suficientes para este acto, y que no existen inhibiciones, embargos ni impedimento alguno para efectivizar el boleto de compraventa.-</p>
+${dadoEn}${tabla([firma("PROPIETARIO", `P/ ${vendedora}`, fijo(O.vendFirmante, "nombre"))])}</div>
+<div class="dblo dsep"><h3 class="dtit">NOTIFICACIÓN DE LA ACEPTACIÓN DE LA OFERTA</h3>
+<p>Presente${varios ? "s" : ""} en este acto, ${cs.map(c => `${v(c.nombre && c.nombre.toUpperCase(), "NOMBRE Y APELLIDO")}, ${esc(c.tipoDoc || "D.N.I.")} N° ${v(c.doc, "número")}`).join("; y ")}, se notifica${varios ? "n" : ""} de la aceptación de la reserva conformada por el PROPIETARIO de EL INMUEBLE (${ls.map(l => esc(l.codigo)).join(", ") || h("unidad")}, ${edificio}), efectuada dentro del plazo de validez de la misma, aceptando en consecuencia que la OFERTA ha sido válidamente conformada y sujetándose a todos sus términos.</p>
+${dadoEn}${tabla(ofs)}</div>
 </section>`;
 }
 const DOC_CSS = `
@@ -2058,13 +2104,15 @@ const DOC_CSS = `
 .dfirmas tr+tr td{padding-top:55px}
 .dlin{border-top:1px solid #111;margin:0 auto 6px;width:80%}
 .dacl{font-size:9.5pt;color:#444;margin-top:2px}
+.dpag ul{margin:0 0 9px;padding-left:20px}.dpag li{margin-bottom:5px}
+.dren{border-bottom:1px solid #777;height:22px}.dblo{break-inside:avoid}.dsep{margin-top:26px;padding-top:4px;border-top:1px solid #999}h3.dtit{margin:14px 0}
 .dacep{margin-top:70px}
 .dcampos{width:100%;border-collapse:collapse;margin:0 0 9px}
 .dcampos td{padding:0}
 `;
 function documentoReserva(R){
-  const html=docReservaHTML(R).replace(/<span class="d[vh]">|<\/span>/g,"");
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reserva ${esc(R.locales.map(l=>l.codigo).join("-"))} ${esc(R.nombre||"")}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap"><style>@page{size:A4;margin:0}body{margin:0;background:#fff}${DOC_CSS}.dpag{box-shadow:none;margin:0;max-width:none;page-break-after:always;break-after:page}.dpag:last-child{page-break-after:auto;break-after:auto}</style></head><body>${html}</body></html>`;
+  const html=docReservaHTML(R).replace(/<span class="dh">__<\/span>/g,"____").replace(/<span class="dh">[^<]*<\/span>/g,"______________").replace(/<span class="d[vh]">|<\/span>/g,"");
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reserva ${esc(R.locales.map(l=>l.codigo).join("-"))} ${esc(R.nombre||"")}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap"><style>@page{size:A4;margin:15mm 20mm 16mm}body{margin:0;background:#fff}${DOC_CSS}.dh4{break-after:avoid}.dpag{box-shadow:none;margin:0;padding:0;max-width:none;page-break-after:always;break-after:page}.dpag:last-child{page-break-after:auto;break-after:auto}</style></head><body>${html}</body></html>`;
 }
 
 /* Panel de la izquierda + vista del documento */
@@ -2076,7 +2124,10 @@ function generadorReserva(base){
   const soloDoc=!!base.reserva;
   const cand=Object.values(S.locales).filter(l=>l.estado==="disponible"||sel.has(l.id)).sort((a,b)=>(sel.has(b.id)-sel.has(a.id))||PLANTAS.findIndex(p=>p.k===a.planta)-PLANTAS.findIndex(p=>p.k===b.planta)||ordenLoc(a,b));
   const g=$("#gen"); g.hidden=false; document.body.style.overflow="hidden";
-  const r=base.reserva||{};
+  const r=base.reserva||{}, op0={...OPC_RES(),...((r.documento||{}).op||{})};
+  const inp1=(k,t,tipo,ph)=>`<label for="g-${k}">${t}</label><input id="g-${k}" data-o="${k}" type="${tipo||"text"}" ${tipo==="number"?'min="0" step="any"':""} placeholder="${esc(ph||"")}" value="${esc(op0[k])}">`;
+  const chk1=(k,t)=>`<label class="chk-in" style="display:flex;margin-top:10px"><input type="checkbox" id="g-${k}" data-o="${k}" ${op0[k]?"checked":""}> ${t}</label>`;
+  const sel1=(k,ops)=>`<select id="g-${k}" data-o="${k}">${ops.map(([v,t])=>`<option value="${esc(v)}" ${op0[k]===v?"selected":""}>${t}</option>`).join("")}</select>`;
   g.innerHTML=`<div class="gbar"><button id="g-x">← Volver</button><h2>${soloDoc?"Documento de reserva":"Crear reserva"}</h2>
     <div class="gacc"><button id="g-imp">Imprimir / PDF</button>${soloDoc?"":`<button class="prim" id="g-reg">Registrar reserva</button>`}</div></div>
   <div class="gcuerpo"><aside class="gpanel" id="g-form">
@@ -2096,12 +2147,30 @@ function generadorReserva(base){
       <label for="g-precio">Precio total ofrecido</label><input id="g-precio" type="number" step="1000">
       <div class="muted" id="g-lista" style="font-size:12px;margin-top:3px"></div>
       <div class="dos"><div><label for="g-ant">Anticipo a la firma del boleto</label><input id="g-ant" type="number" step="1000"></div><div><label for="g-cuo">Cuotas mensuales</label><input id="g-cuo" type="number" value="${esc(cond.cuotas??0)}"></div></div>
+      <div class="dos"><div><label for="g-medio">La reserva se entrega</label>${sel1("medio",[["en efectivo","En efectivo"],["por transferencia bancaria","Transferencia"],["en cheque","Cheque"]])}</div><div><label for="g-medioSaldo">El saldo se paga</label>${sel1("medioSaldo",[["en efectivo","En efectivo"],["mediante transferencia bancaria","Transferencia"],["en efectivo y/o mediante transferencia bancaria","Efectivo o transferencia"]])}</div></div>
+      ${chk1("refuerzo","Pide refuerzo cuando la vendedora acepta")}
+      <div class="dos" id="g-refcaja"><div>${inp1("refMonto","Monto del refuerzo","number")}</div><div>${inp1("refHoras","Plazo del refuerzo (horas)","number")}</div></div>
       <div class="calc" id="g-saldo"></div>
     </fieldset>
-    <fieldset><legend>Plazo y condiciones</legend>
-      <label for="g-dias">Días para firmar el boleto</label><input id="g-dias" type="number" value="${esc((((P()||{}).doc||{}).diasBoleto)||"")}">
-      <label for="g-comp">Inmobiliaria que interviene (opcional)</label><input id="g-comp">
-      <label for="g-cond">Condiciones particulares</label><textarea id="g-cond" rows="4">${esc((((P()||{}).doc||{}).condicionesReserva)||"")}</textarea>
+    <fieldset><legend>Plazos (días corridos)</legend>
+      <div class="tres"><div>${inp1("validez","Para aceptar","number")}</div><div><label for="g-dias">Para el boleto</label><input id="g-dias" type="number" value="${esc((((P()||{}).doc||{}).diasBoleto)||15)}"></div><div>${inp1("escrituraDias","Para escriturar","number")}</div></div>
+    </fieldset>
+    <fieldset><legend>Corredor público</legend>
+      <div class="dos"><div>${inp1("corrNombre","Nombre")}</div><div>${inp1("corrMat","Matrícula")}</div></div>
+      ${inp1("corrInmob","Inmobiliaria")}${inp1("corrOfi","Oficina (dirección)")}
+      <div class="dos"><div>${inp1("honOf","Honorarios comprador % + IVA","number")}</div><div>${inp1("honProp","Honorarios vendedora % + IVA","number","según autorización")}</div></div>
+      <label for="g-comp">Otro colega que interviene (opcional)</label><input id="g-comp">
+    </fieldset>
+    <fieldset><legend>Quien firma por la vendedora</legend>
+      ${inp1("vendFirmante","Nombre y apellido")}<div class="dos"><div>${inp1("vendDni","DNI")}</div><div>${inp1("vendCaracter","Carácter","text","Apoderado, presidente…")}</div></div>
+      <p class="muted" style="font-size:12px">Razón social, CUIT y domicilio se cargan una vez en Proyecto → Datos legales. Ahí también podés dejar fijos el corredor y quien firma.</p>
+    </fieldset>
+    <details class="fijos"><summary>Cláusulas opcionales</summary>
+      ${chk1("altBonos","Alternativa por bonos si se restringe el dólar")}${chk1("billetes","Billetes de USD 100 en buen estado, serie 1996 o posterior")}${chk1("docMunicipal","La vendedora presenta final de obra y planos aprobados")}${chk1("comisionPen","Quien se queda con la reserva paga los honorarios del corredor")}${chk1("estadoActual","Se entrega en el estado en que se encuentra")}
+      <div class="dos"><div><label for="g-escDesigna">Escribano lo designa</label>${sel1("escDesigna",[["OFERENTE","El comprador"],["PROPIETARIO","La vendedora"]])}</div><div>${inp1("jurisdiccion","Tribunales de")}</div></div>
+    </details>
+    <fieldset><legend>Observaciones y fecha</legend>
+      <label for="g-cond">Observaciones</label><textarea id="g-cond" rows="4">${esc((((P()||{}).doc||{}).condicionesReserva)||"")}</textarea>
       <label for="g-fecha">Fecha de firma</label><input id="g-fecha" type="date" value="${esc(r.fecha||hoyISO())}">
     </fieldset>
     <p class="muted" style="font-size:12px">En el documento, lo amarillo sale de este panel y lo rojo falta completar. Al imprimir no se ven los colores.</p>
@@ -2137,8 +2206,8 @@ function generadorReserva(base){
     const anticipo=+$("#g-ant").value||0, cuotas=+$("#g-cuo").value||0, saldo=Math.max(0,precio-anticipo);
     $("#g-lista").textContent=lista?`${locales.some(esEstimado)?"Precio estimado, a confirmar":"Precio de lista"}: ${usd(lista)}${precio&&precio!==lista?` · diferencia ${usd(precio-lista)}`:""}`:"";
     $("#g-saldo").textContent=precio?`Saldo ${usd(saldo)}${cuotas&&saldo?` en ${cuotas} cuotas de ${usd(saldo/cuotas)}`:""}`:"Elegí al menos una unidad.";
-    const comps=leerComps();
-    return {ids,locales,precio,anticipo,cuotas,monto:+$("#g-monto").value||0,compradores:comps,nombre:comps.map(c=>c.nombre).filter(Boolean).join(" y "),
+    const comps=leerComps(), op={}; g.querySelectorAll("[data-o]").forEach(x=>{ op[x.dataset.o]=x.type==="checkbox"?x.checked:x.type==="number"?(+x.value||0):x.value.trim(); }); $("#g-refcaja").hidden=!op.refuerzo;
+    return {op,ids,locales,precio,anticipo,cuotas,monto:+$("#g-monto").value||0,compradores:comps,nombre:comps.map(c=>c.nombre).filter(Boolean).join(" y "),
       dias:+$("#g-dias").value||0,cocheras,condiciones:$("#g-cond").value.trim(),comparte:$("#g-comp").value.trim(),fecha:$("#g-fecha").value};
   };
   const pintar=()=>{ const R=leer(); $("#g-doc-vista").innerHTML=docReservaHTML(R); };
@@ -2152,16 +2221,16 @@ function generadorReserva(base){
     if(docG.precio) precioTocado=true; if(docG.anticipo) antTocado=true; }
   pintar();
   $("#g-x").onclick=cerrarGenerador;
-  const falta=R=>{ if(!R.locales.length) return "Elegí al menos una unidad."; if(R.compradores.some(c=>!c.nombre)) return "Falta el nombre de un comprador."; if(!R.monto) return "Falta el monto de la reserva."; if(!R.precio) return "Falta el precio."; if(!R.dias) return "Falta en cuántos días se firma el boleto."; return ""; };
+  const falta=R=>{ if(!R.locales.length) return "Elegí al menos una unidad."; if(R.compradores.some(c=>!c.nombre)) return "Falta el nombre de un comprador."; if(!R.monto) return "Falta el monto de la reserva."; if(!R.precio) return "Falta el precio."; if(R.op.refuerzo&&!R.op.refMonto) return "Falta el monto del refuerzo. Si no lleva, destildalo."; if(!R.op.validez) return "Falta en cuántos días acepta la vendedora."; if(!R.dias) return "Falta en cuántos días se firma el boleto."; return ""; };
   const nombreArchivo=R=>`Reserva ${R.locales.map(l=>l.codigo).join("-")} ${R.nombre}`.replace(/[\\/:*?"<>|]/g,"").trim();
   $("#g-imp").onclick=()=>{ const R=leer(); const w=window.open("","_blank"); if(!w){toast("El navegador bloqueó la ventana. Permití ventanas emergentes.");return;} w.document.write(documentoReserva(R)); w.document.close(); setTimeout(()=>{ try{w.print();}catch(e){} },900); };
   const reg=$("#g-reg"); if(reg) reg.onclick=async e=>{
     const R=leer(); const m=falta(R); if(m){toast(m);return;}
     const ocup=R.locales.filter(l=>l.estado!=="disponible"); if(ocup.length){ toast(`Ya no está disponible: ${ocup.map(l=>l.codigo).join(", ")}`); return; }
-    const notas=[...R.compradores.map(c=>[c.nombre, c.doc&&`${c.tipoDoc} ${c.doc}`, c.estadoCivil, c.domicilio&&("domicilio "+c.domicilio), c.email, c.tel].filter(Boolean).join(", ")), `precio ofrecido ${usd(R.precio)}`, R.anticipo>0?`anticipo ${usd(R.anticipo)}`:"", R.cuotas?`${R.cuotas} cuotas`:"", `boleto en ${R.dias} días`, R.cocheras?`${R.cocheras} cochera${R.cocheras>1?"s":""}`:"", R.condiciones].filter(x=>x&&x!=="D.N.I.").join(" · ");
+    const notas=[...R.compradores.map(c=>[c.nombre, c.doc&&`${c.tipoDoc} ${c.doc}`, c.estadoCivil, c.domicilio&&("domicilio "+c.domicilio), c.email, c.tel].filter(Boolean).join(", ")), `precio ofrecido ${usd(R.precio)}`, R.anticipo>0?`anticipo ${usd(R.anticipo)}`:"", R.cuotas?`${R.cuotas} cuotas`:"", R.op.refuerzo?`refuerzo ${usd(R.op.refMonto)}`:"", `aceptación en ${R.op.validez} días`, `boleto en ${R.dias} días`, R.cocheras?`${R.cocheras} cochera${R.cocheras>1?"s":""}`:"", R.condiciones].filter(x=>x&&x!=="D.N.I.").join(" · ");
     const c1=R.compradores[0]||{};
-    const documento={compradores:R.compradores,precio:R.precio,anticipo:R.anticipo,cuotas:R.cuotas,monto:R.monto,dias:R.dias,cocheras:R.cocheras,condiciones:R.condiciones,comparte:R.comparte,fecha:R.fecha,ids:R.ids};
-    const d={cliente_id:base.clienteId||(base.reserva&&base.reserva.clienteId)||null,cliente:R.nombre,contacto:[c1.tel,c1.email].filter(Boolean).join(" · "),fecha:R.fecha,sena:R.monto,vence:masDias(R.fecha||hoyISO(),R.dias||10),notas,documento};
+    const documento={op:R.op,compradores:R.compradores,precio:R.precio,anticipo:R.anticipo,cuotas:R.cuotas,monto:R.monto,dias:R.dias,cocheras:R.cocheras,condiciones:R.condiciones,comparte:R.comparte,fecha:R.fecha,ids:R.ids};
+    const d={cliente_id:base.clienteId||(base.reserva&&base.reserva.clienteId)||null,cliente:R.nombre,contacto:[c1.tel,c1.email].filter(Boolean).join(" · "),fecha:R.fecha,sena:R.monto,vence:masDias(R.fecha||hoyISO(),R.op.validez+R.dias),notas,documento};
     if(await guardar("reservar",[R.ids,d,presu?presu.id:null],R.ids.length>1?`${R.ids.length} unidades reservadas`:"Reserva registrada",e.target)){
       e.target.hidden=true; toast("Reserva registrada. Ahora podés imprimir o guardar el PDF.");
     }
