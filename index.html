@@ -505,7 +505,7 @@ const urlBase = () => new URL(BASE, location.origin + location.pathname).href;
 const linkIngreso = () => urlBase() + (SITIOS[S.emp] ? SITIOS[S.emp] + "/" : "");
 const EMP = () => (S.empresas || []).find(e => e.id === S.emp) || null;
 const colorOk = (c, d) => /^#[0-9a-f]{6}$/i.test(c || "") ? c : d;
-const imgOk = u => /^(data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+|img\/[\w.-]+)$/.test(u || "") ? u : "";
+const imgOk = u => /^(data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+|img\/[\w.-]+)$/.test(u || "") ? (u.startsWith("img/") ? BASE + u : u) : "";
 const sobre = c => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b > .36 ? "#14212d" : "#ffffff"; };
 function marca(){ const e = EMP() || (!S.uid && SITIO) || null, m = (e && e.marca) || {}, c = (e && e.contacto) || {}, logo = imgOk(m.logo);
   return { propia: !!e, nombre: e ? e.nombre : "Urbantia", logo: logo || (e ? "" : LOGO_GENERAL), papel: imgOk(m.papel) || logo, color: colorOk(m.color, e ? "#14293b" : "#1c2024"), acento: colorOk(m.acento, e ? "#1f4e79" : "#3a424c"), email: c.email || "", telefono: c.telefono || "" }; }
