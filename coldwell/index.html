@@ -275,6 +275,15 @@ section.vista{padding-top:16px}
 @media (max-width:820px){#ag-semana{grid-template-columns:1fr}.ag-dia{min-height:0}.ag-dia.pasado.sin{display:none}#ag-tit{font-size:14px}}
 @media (max-width:640px){header.top nav.tabs button{padding:9px 3px}#btn-nueva-vis{width:100%}}
 
+/* espacio público (Administración) */
+.esp-ay{font-size:12.5px;margin:3px 0 8px;max-width:75ch}.esp-gr{font-weight:600}
+.esp-sub{margin:4px 0 10px 24px;font-size:13.5px}
+.esp-link{flex-wrap:wrap}.esp-link code{overflow-wrap:anywhere;font-size:13px}.esp-link a.btn{text-decoration:none}
+.esp-inm{display:grid;grid-template-columns:1.2fr 1fr 1.3fr auto;gap:6px;margin-bottom:6px}
+.esp-p{border:1px solid var(--line);border-radius:7px;padding:9px 12px;margin-bottom:8px}.esp-p summary{cursor:pointer}.esp-p[open] summary{margin-bottom:8px}
+#es-aviso{margin-top:10px}#es-eq{width:auto}
+@media (max-width:620px){.esp-inm{grid-template-columns:1fr 1fr}.esp-sub{margin-left:0}}
+
 </style>
 <style>
 [hidden]{display:none!important}
@@ -530,6 +539,7 @@ a.btn{text-decoration:none;display:inline-block}
   <section class="vista" id="v-admin" hidden>
     <div class="barra"><h2>Administración</h2><span class="muted"><span class="solo-local">Módulos y copia de seguridad.</span><span class="solo-nube">Usuarios, roles, módulos y copia de seguridad.</span></span></div>
     <h3 class="sec-t">Empresa</h3><div id="adm-emp"></div>
+    <h3 class="sec-t">Espacio público</h3><div id="adm-esp"></div>
     <h3 class="sec-t">Módulos</h3><div id="adm-mod"></div>
     <h3 class="sec-t">Copia de seguridad</h3><div class="acc-card"><p class="solo-local" style="margin:0 0 10px">Los datos viven solo en este navegador. Descargá una copia seguido, y usala para pasar los datos a otra computadora.</p><p class="solo-nube" style="margin:0 0 10px">Los datos están en la base compartida. La copia baja todos los datos cargados, sin las fotos y planos subidos.</p><div class="acc-cab"><button class="prim" id="bk-bajar">Descargar copia</button><label class="btn solo-local" for="bk-file" style="margin:0;color:var(--ink);font-size:14px">Restaurar una copia</label><input id="bk-file" type="file" accept=".json" hidden></div><div id="bk-conf"></div></div>
     <div class="solo-nube"><h3 class="sec-t">Nuevo usuario</h3>
@@ -682,7 +692,7 @@ $("#f-login").addEventListener("submit", async e => {
 $("#salir").onclick = async () => {
   $("#adm-nuevo").reset(); $("#nu-listo").innerHTML = ""; limpiarAlta(); $("#en-listo").innerHTML = "";
   await sb.auth.signOut();
-  DESTINO = ""; S.cargado = false; S.perfil = null; S.uid = null; S.proyectos = []; S.locales = {}; S.presus = []; S.reservas = []; S.hist = []; S.clientes = []; S.cuotas = []; S.pid = null; S.todo = null; S.portadas = null; S.portadasRutas = null; S.equipo = []; S.accesos = []; S.empresas = []; S.emp = null; S.panel = null; S.config = {}; sessionStorage.removeItem("gestor-empresa"); $("#emp-lista").innerHTML = ""; $("#proy-lista").innerHTML = ""; $("#adm-equipo").innerHTML = ""; $("#adm-acc").innerHTML = ""; $("#adm-emp").innerHTML = "";
+  DESTINO = ""; S.cargado = false; S.perfil = null; S.uid = null; S.proyectos = []; S.locales = {}; S.presus = []; S.reservas = []; S.hist = []; S.clientes = []; S.cuotas = []; S.pid = null; S.todo = null; S.portadas = null; S.portadasRutas = null; S.equipo = []; S.accesos = []; S.empresas = []; S.emp = null; S.panel = null; S.config = {}; sessionStorage.removeItem("gestor-empresa"); $("#emp-lista").innerHTML = ""; $("#proy-lista").innerHTML = ""; $("#adm-equipo").innerHTML = ""; $("#adm-acc").innerHTML = ""; $("#adm-emp").innerHTML = ""; $("#adm-esp").innerHTML = "";
   ponerMarca(); ir("proyectos"); pintarYo(); renderTodo(); mostrarLogin("", "entrar");
 };
 
@@ -859,6 +869,10 @@ const aNull = v => v === "" || v == null || Number.isNaN(v) ? "" : v;
 const suya = () => ({ empresa_id: S.emp });
 const OPS = {
   async guardarEmpresa(id, campos){ const q = id ? sb.from("empresas").update(campos).eq("id", id).select().single() : sb.from("empresas").insert(campos).select().single(); const { data, error } = await q; if (error) throw error; return { id: data.id }; },
+  /* Espacio público: primero los emprendimientos y al final la empresa, para que no quede visible a medio guardar */
+  async guardarEspacio(emp, publico, proys){ for (const [id, c] of proys) { const { error } = await sb.from("proyectos").update(c).eq("id", id).select().single(); if (error) throw error; }
+    const { error } = await sb.from("empresas").update({ publico }).eq("id", emp).select().single(); if (error) throw error;
+    await sb.rpc("registrar", { p_texto: "Espacio público " + (publico.ver ? "visible" : "oculto") + ", contacto " + (publico.contacto === "inmobiliarias" ? "por inmobiliarias" : "directo"), p_unidad: null, p_proyecto: null, p_empresa: emp }); return {}; },
   async guardarLocal(id, c){ const { error } = await sb.rpc("guardar_unidad", { p_id: id, c }); if (error) throw error; return {}; },
   async crearPresupuesto(p){ const { data, error } = await sb.rpc("crear_presupuesto", { p: { ...p, proyecto_id: S.pid, cliente_id: p.clienteId || null } }); if (error) throw error; return { id: data.id, numero: nroTxt(data.nro) }; },
   async estadoPresupuesto(id, estado){ const { error } = await sb.rpc("estado_presupuesto", { p_id: id, p_estado: estado }); if (error) throw error; return {}; },
@@ -1880,9 +1894,72 @@ function renderEmpresaAdm(){
     if (sup) { c.nombre = $("#ea-nom").value.trim(); c.prefijo = $("#ea-pre").value.trim().toUpperCase(); if (!c.nombre) { toast("Poné el nombre de la empresa"); return; } if (!/^[A-Z0-9]{1,5}$/.test(c.prefijo)) { toast("La numeración lleva de 1 a 5 letras o números"); return; } }
     await guardar("guardarEmpresa", [e.id, c], "Empresa guardada", ev.target); };
 }
+/* ---------- espacio público: qué se muestra a los visitantes y a quién consultan ----------
+   Vive en empresas.publico y proyectos.publico. Anticipo y cuotas son los mismos de Proyecto → Condiciones de pago (proyectos.cond) */
+const linkEspacio = () => urlBase() + "desarrollos/" + ((EMP() || {}).direccion || "");
+const plazosDe = t => [...new Set(String(t || "").split(/[^\d]+/).map(Number).filter(n => n > 0 && n <= 600))].sort((a, b) => a - b);
+function filaInmob(x){ return `<div class="esp-inm"><input class="ei-nom" maxlength="80" aria-label="Nombre de la inmobiliaria" placeholder="Nombre" value="${esc(x.nombre || "")}"><input class="ei-tel" type="tel" maxlength="40" aria-label="WhatsApp" placeholder="WhatsApp" value="${esc(x.telefono || "")}"><input class="ei-mail" type="email" maxlength="120" aria-label="Email" placeholder="Email" value="${esc(x.email || "")}"><button type="button" class="ei-x">Quitar</button></div>`; }
+function renderEspacio(){
+  const e = EMP(), caja = $("#adm-esp"); if (!e) { caja.innerHTML = ""; return; }
+  const u = e.publico || {}, m = marca(), inm = u.contacto === "inmobiliarias", abiertos = S.espAb = S.espAb && S.espAb.emp === e.id ? S.espAb : { emp: e.id };
+  const proys = (S.proyectos || []).filter(p => p.estado !== "archivado"), us = pid => ((S.todo || {}).unidades || []).filter(x => x.pid === pid);
+  const equipo = (S.equipo || []).filter(x => x.activo && (x.telefono || x.email));
+  caja.innerHTML = `<div class="acc-card" id="esp">
+    <label class="chk-in esp-gr"><input type="checkbox" id="es-ver" ${u.ver ? "checked" : ""}> Mostrar el espacio público de ${esc(e.nombre)}</label>
+    <div class="muted esp-ay">Página sin contraseña con los emprendimientos que marques abajo: disponibilidad, precio y financiación. No muestra clientes, presupuestos, reservas ni notas.</div>
+    ${NUBE ? `<div class="acc-cab esp-link"><code>${esc(linkEspacio())}</code><button type="button" id="es-copiar">Copiar link</button><a class="btn" href="${esc(linkEspacio())}?previa" target="_blank" rel="noopener">Vista previa</a></div>` : `<div class="muted esp-ay">La página pública funciona solo en la versión en línea.</div>`}
+    <h4 class="sub-t">¿A quién consultan los interesados?</h4>
+    <label class="chk-in"><input type="radio" name="es-con" value="directo" ${inm ? "" : "checked"}> Directo a la empresa</label>
+    <div class="esp-sub" id="es-dir">${m.telefono || m.email ? `Se muestra: <b>${esc([m.telefono, m.email].filter(Boolean).join(" · "))}</b>. Se cambia arriba, en Empresa.` : `<span class="aviso">Falta cargar un teléfono o un email arriba, en Empresa.</span>`}</div>
+    <label class="chk-in"><input type="radio" name="es-con" value="inmobiliarias" ${inm ? "checked" : ""}> A través de inmobiliarias</label>
+    <div class="esp-sub" id="es-inm"><div id="es-lista">${(u.inmobiliarias || []).map(filaInmob).join("")}</div>
+      <div class="acc-cab"><button type="button" id="es-mas">Agregar inmobiliaria</button>${equipo.length ? `<select id="es-eq" aria-label="Traer los datos de alguien del equipo"><option value="">Traer del equipo…</option>${equipo.map(x => `<option value="${esc(x.id)}">${esc(x.nombre || x.email)}</option>`).join("")}</select>` : ""}</div></div>
+    <h4 class="sub-t">Emprendimientos</h4>
+    ${proys.length ? proys.map(p => { const w = p.publico || {}, c = p.cond || {}, l = us(p.id), est = l.filter(x => x.estado === "disponible" && esEstimado(x)).length, sinP = l.filter(x => x.estado === "disponible" && !precioDe(x)).length, propia = l.filter(x => x.estado === "disponible" && (x.extras || {}).financiado).length;
+      return `<details class="esp-p" data-id="${esc(p.id)}" ${abiertos[p.id] ? "open" : ""}><summary><b>${esc(p.nombre)}</b> <span class="pill ${w.ver ? "p-aceptado" : "p-no_disponible"}">${w.ver ? "Se muestra" : "Oculto"}</span> <span class="muted">${w.financia ? "Con financiación" : "Sin financiación"}</span></summary>
+        <label class="chk-in"><input type="checkbox" class="ep-ver" ${w.ver ? "checked" : ""}> Mostrar este emprendimiento</label>
+        <label for="ep-t-${esc(p.id)}">Descripción para el público</label><textarea id="ep-t-${esc(p.id)}" class="ep-texto" rows="3" maxlength="1500">${esc(w.texto ?? p.descripcion ?? "")}</textarea>
+        <label class="chk-in"><input type="checkbox" class="ep-fin" ${w.financia ? "checked" : ""}> Tiene financiación</label>
+        <div class="esp-sub ep-fin-c" ${w.financia ? "" : "hidden"}><div class="tres"><div><label>Anticipo %<input type="number" min="0" max="99" class="ep-ant" value="${esc(+c.anticipoPct || "")}"></label></div><div><label>Cuotas<input type="number" min="0" max="600" class="ep-cuo" value="${esc(+c.cuotas || "")}"></label></div><div><label>Otros plazos (opcional)<input class="ep-pla" inputmode="numeric" placeholder="12, 24" value="${esc((w.plazos || []).join(", "))}"></label></div></div>
+          <label>Condiciones (opcional)<input class="ep-nota" maxlength="300" placeholder="Ej.: cuotas en dólares, sin interés" value="${esc(w.nota || "")}"></label>
+          <div class="muted esp-ay">El anticipo y las cuotas son los mismos que se usan al armar un presupuesto: si los cambiás acá, cambian también ahí.${propia ? ` ${propia} unidades tienen su propio plan cargado y muestran ese.` : ""}</div></div>
+        ${est ? `<label class="chk-in"><input type="checkbox" class="ep-est" ${w.estimados ? "checked" : ""}> Mostrar los precios estimados</label><div class="muted esp-ay">${est} unidades disponibles tienen precio estimado, no de lista. Sin tildar, sale “Consultar precio”.</div>` : ""}
+        ${sinP ? `<div class="muted esp-ay">${sinP} disponibles no tienen precio: sale “Consultar precio”.</div>` : ""}
+        <div class="muted esp-ay">También se ven las fotos generales y el plano de cada unidad. Los documentos, no.</div></details>`; }).join("") : `<div class="muted">Todavía no hay proyectos activos.</div>`}
+    <div class="aviso" id="es-aviso" role="alert" hidden></div>
+    <div class="acc-cab" style="margin-top:12px"><button class="prim" id="es-ok">Guardar espacio público</button></div></div>`;
+  const lista = $("#es-lista"), verModo = () => { const i = caja.querySelector('[name="es-con"]:checked').value === "inmobiliarias"; $("#es-dir").hidden = i; $("#es-inm").hidden = !i; if (i && !lista.children.length) lista.insertAdjacentHTML("beforeend", filaInmob({})); };
+  verModo(); caja.querySelectorAll('[name="es-con"]').forEach(x => x.onchange = verModo);
+  $("#es-mas").onclick = () => { lista.insertAdjacentHTML("beforeend", filaInmob({})); lista.lastElementChild.querySelector("input").focus(); };
+  lista.onclick = ev => { if (ev.target.closest(".ei-x")) ev.target.closest(".esp-inm").remove(); };
+  if ($("#es-eq")) $("#es-eq").onchange = ev => { const x = equipo.find(q => q.id === ev.target.value); ev.target.value = ""; if (!x) return; const vacia = [...lista.children].find(f => [...f.querySelectorAll("input")].every(i => !i.value)); if (vacia) vacia.remove(); lista.insertAdjacentHTML("beforeend", filaInmob(x)); };
+  if ($("#es-copiar")) $("#es-copiar").onclick = () => copiarTexto(linkEspacio());
+  caja.querySelectorAll(".esp-p").forEach(d => { d.ontoggle = () => { abiertos[d.dataset.id] = d.open; }; d.querySelector(".ep-fin").onchange = ev => { d.querySelector(".ep-fin-c").hidden = !ev.target.checked; }; });
+  const ok = $("#es-ok"), desarmar = () => { delete ok.dataset.conf; ok.textContent = "Guardar espacio público"; $("#es-aviso").hidden = true; };
+  $("#esp").oninput = desarmar;
+  ok.onclick = async ev => {
+    const aviso = t => { $("#es-aviso").textContent = t; $("#es-aviso").hidden = false; };
+    const ver = $("#es-ver").checked, contacto = caja.querySelector('[name="es-con"]:checked').value, mailOk = x => !x || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x);
+    const inmobiliarias = [...lista.children].map(f => ({ nombre: f.querySelector(".ei-nom").value.trim(), telefono: f.querySelector(".ei-tel").value.trim(), email: f.querySelector(".ei-mail").value.trim() })).filter(x => x.nombre || x.telefono || x.email);
+    for (const x of inmobiliarias) { if (!x.nombre || !(x.telefono || x.email)) { aviso("Cada inmobiliaria necesita nombre y un WhatsApp o email."); return; } if (!mailOk(x.email)) { aviso(`El email de ${x.nombre} no es válido.`); return; } }
+    const cambios = []; let visibles = 0;
+    for (const d of caja.querySelectorAll(".esp-p")) { const p = proys.find(x => x.id === d.dataset.id), v = c => d.querySelector(c), fin = v(".ep-fin").checked, ant = +v(".ep-ant").value || 0, cuo = Math.round(+v(".ep-cuo").value) || 0, plazos = plazosDe(v(".ep-pla").value).filter(n => n !== cuo), abrir = () => { d.open = true; };
+      if (v(".ep-ver").checked) visibles++;
+      if (fin && !cuo && !plazos.length) { abrir(); aviso(`${p.nombre}: poné en cuántas cuotas se paga.`); return; }
+      if (fin && (ant < 0 || ant >= 100 || cuo < 0 || cuo > 600)) { abrir(); aviso(`${p.nombre}: revisá el anticipo (0 a 99 %) y las cuotas (hasta 600).`); return; }
+      const w = { ...(p.publico || {}), ver: v(".ep-ver").checked, texto: v(".ep-texto").value.trim(), financia: fin, plazos, nota: v(".ep-nota").value.trim() }; if (v(".ep-est")) w.estimados = v(".ep-est").checked;
+      const c = {}; if (w.ver || Object.keys(p.publico || {}).length || fin || w.texto !== String(p.descripcion || "").trim()) c.publico = w; if (fin && (ant !== (+(p.cond || {}).anticipoPct || 0) || cuo !== (+(p.cond || {}).cuotas || 0))) c.cond = { ...(p.cond || {}), anticipoPct: ant, cuotas: cuo };
+      if ((c.publico && JSON.stringify(c.publico) !== JSON.stringify(p.publico)) || c.cond) cambios.push([p.id, c]); }
+    if (ver && !visibles) { aviso("Marcá al menos un emprendimiento para mostrar."); return; }
+    if (ver && contacto === "inmobiliarias" && !inmobiliarias.length) { aviso("Agregá al menos una inmobiliaria."); return; }
+    if (ver && contacto === "directo" && !m.telefono && !m.email) { aviso("Cargá un teléfono o un email de la empresa para que puedan consultar."); return; }
+    if (ver && !u.ver && ok.dataset.conf !== "1") { ok.dataset.conf = "1"; ok.textContent = "Sí, publicar"; aviso("Cualquiera con el link va a ver la disponibilidad y los precios. Revisá que estén al día."); return; }
+    await guardar("guardarEspacio", [e.id, { ...u, ver, contacto, inmobiliarias }, cambios], ver ? "Espacio público visible" : "Guardado. El espacio público está oculto", ev.target);
+  };
+}
 function renderAdmin(){
   const eq=$("#adm-equipo"); if(!eq || !esAdmin()) return;
-  renderEmpresaAdm();
+  renderEmpresaAdm(); renderEspacio();
   const mod=$("#adm-mod");
   if(mod){
     mod.innerHTML=`<label class="chk-in"><input type="checkbox" id="adm-cob" ${cobranzasOn()?"checked":""}> Mostrar el control de cobranzas</label><div class="muted" style="font-size:12px;margin:4px 0 8px">Pestaña Cobranzas, planes de pago de las reservas y avisos de cuotas vencidas. Si lo destildás, se oculta para todo el equipo; los datos no se borran.</div>`;
