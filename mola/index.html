@@ -283,6 +283,13 @@ section.vista{padding-top:16px}
 .esp-p{border:1px solid var(--line);border-radius:7px;padding:9px 12px;margin-bottom:8px}.esp-p summary{cursor:pointer}.esp-p[open] summary{margin-bottom:8px}
 #es-aviso{margin-top:10px}#es-eq{width:auto}
 @media (max-width:620px){.esp-inm{grid-template-columns:1fr 1fr}.esp-sub{margin-left:0}}
+/* ver u ocultar la contraseña */
+.clave{position:relative;min-width:0}
+.login .clave input,.clave input{width:100%;padding-right:46px}
+.login .clave .ver-clave,.clave .ver-clave{position:absolute;top:0;right:0;bottom:0;width:44px;margin:0;padding:0;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.clave .ver-clave:hover{color:var(--ink)}
+.clave .ver-clave:not(.on) .raya{display:none}
+.clave input::-ms-reveal{display:none}
 
 </style>
 <style>
@@ -567,7 +574,7 @@ a.btn{text-decoration:none;display:inline-block}
     <div data-modo="crear"><label for="l-nombre">Nombre y apellido</label><input id="l-nombre" autocomplete="name"></div>
     <div data-modo="crear"><label for="l-tel">Teléfono / WhatsApp</label><input id="l-tel" type="tel" autocomplete="tel"></div>
     <div data-modo="entrar crear olvide"><label for="l-mail">Email</label><input id="l-mail" type="email" name="email" autocomplete="username" inputmode="email"></div>
-    <div data-modo="entrar crear nueva"><label for="l-pass">Contraseña</label><input id="l-pass" type="password" name="password" autocomplete="current-password" minlength="6"></div>
+    <div data-modo="entrar crear nueva"><label for="l-pass">Contraseña</label><div class="clave"><input id="l-pass" type="password" name="password" autocomplete="current-password" minlength="6"><button type="button" class="ver-clave" aria-label="Mostrar contraseña" title="Mostrar contraseña"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 4l16 16"/></svg></button></div></div>
     <button class="prim" id="l-ok" type="submit">Entrar</button>
     <div class="error" id="l-err" role="alert"></div>
     <div class="l-links" data-modo="entrar"><a href="#" data-ir="olvide">Olvidé mi contraseña</a></div>
@@ -661,8 +668,11 @@ const errTxt = e => { const m = String((e && (e.message || e.error_description))
   return m; };
 
 /* Pantalla de entrada */
+// Ver u ocultar la contraseña escrita: vale para cualquier campo dentro de .clave
+function verClave(caja, ver){ const i = caja.querySelector("input"), b = caja.querySelector(".ver-clave"), t = ver ? "Ocultar contraseña" : "Mostrar contraseña"; i.type = ver ? "text" : "password"; b.classList.toggle("on", ver); b.setAttribute("aria-label", t); b.title = t; }
+document.addEventListener("click", e => { const b = e.target.closest(".ver-clave"); if (b) { const c = b.closest(".clave"); verClave(c, c.querySelector("input").type === "password"); } });
 function modoLogin(m, msg){
-  S.modoLogin = m;
+  S.modoLogin = m; verClave($("#l-pass").closest(".clave"), false);
   document.querySelectorAll("#f-login [data-modo]").forEach(el => el.hidden = !el.dataset.modo.split(" ").includes(m));
   $("#l-pass").autocomplete = m==="entrar" ? "current-password" : "new-password";
   $("#l-ok").textContent = {entrar:"Entrar", crear:"Crear mi cuenta", olvide:"Enviarme el link", nueva:"Guardar contraseña"}[m];
@@ -674,7 +684,7 @@ $("#f-login").addEventListener("click", e => { const b = e.target.closest("[data
 $("#f-login").addEventListener("submit", async e => {
   e.preventDefault(); const b = $("#l-ok"), m = S.modoLogin || "entrar";
   const email = $("#l-mail").value.trim(), pass = $("#l-pass").value;
-  b.disabled = true; $("#l-err").textContent = "";
+  b.disabled = true; $("#l-err").textContent = ""; verClave($("#l-pass").closest(".clave"), false);
   try {
     if (m === "entrar") { const { error } = await sb.auth.signInWithPassword({ email, password: pass }); if (error) throw error; }
     else if (m === "crear") {
@@ -1080,7 +1090,7 @@ function misDatos(msg){
    <label for="m-mail">Email</label><input id="m-mail" type="email" autocomplete="email" inputmode="email" value="${esc(p.email)}">
    <div class="pie"><button class="prim" id="m-ok">Guardar mis datos</button></div>
    <details class="solo-nube"><summary style="cursor:pointer">Cambiar mi contraseña</summary>
-     <label for="m-pass">Contraseña nueva (mínimo 6)</label><div class="dos"><input id="m-pass" type="password" autocomplete="new-password"><button id="m-pass-ok">Cambiar</button></div></details>
+     <label for="m-pass">Contraseña nueva (mínimo 6)</label><div class="dos"><div class="clave"><input id="m-pass" type="password" autocomplete="new-password"><button type="button" class="ver-clave" aria-label="Mostrar contraseña" title="Mostrar contraseña"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 4l16 16"/></svg></button></div><button id="m-pass-ok">Cambiar</button></div></details>
    <div class="solo-nube"><h4 style="margin:22px 0 6px">Equipo ${adm && pend.length ? `<span class="pill p-reservado">${pend.length} pendiente${pend.length > 1 ? "s" : ""}</span>` : ""}</h4>
    ${adm ? `<div class="muted" style="font-size:12px;margin-bottom:6px">Las cuentas nuevas se crean desde Administración.</div>` : ""}
    ${eq.filter(x => adm || x.activo).map(x => `<div class="eq">
