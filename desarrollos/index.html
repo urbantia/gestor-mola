@@ -37,7 +37,7 @@ main h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
 .emp .tx{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1;gap:3px}.emp h2{font-size:24px}.emp .lug,.emp .fin{color:var(--gris)}
 .emp .pie{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:auto;padding-top:14px}.emp .pie b{font:700 20px/1.2 var(--titulo)}.emp .pie span{color:var(--disp);font-weight:600}
 .volver{display:inline-block;margin-bottom:14px;padding:6px 0;font-weight:600;text-underline-offset:4px}
-.fotos{display:flex;gap:8px;overflow-x:auto;margin-top:22px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.fotos{min-height:210px;display:flex;gap:8px;overflow-x:auto;margin-top:22px;scroll-snap-type:x proximity;scrollbar-width:thin}
 .fotos button{flex:none;height:210px;padding:0;border:0;background:var(--linea);border-radius:5px;overflow:hidden;cursor:zoom-in;scroll-snap-align:start}.fotos img{height:100%;width:auto;display:block}
 .finan{margin-top:20px;padding:14px 18px;background:var(--papel);border-radius:6px;max-width:78ch}.finan b{font-family:var(--titulo);font-size:18px}
 .filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:30px 0 14px}
@@ -54,6 +54,9 @@ main h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
 .l{stroke:#fff;stroke-width:1.4;vector-effect:non-scaling-stroke;cursor:pointer;fill-opacity:.55;transition:fill-opacity .15s}
 .l.disponible{fill:var(--disp)}.l.reservado{fill:var(--res)}.l.vendido{fill:#565b60}.l.no_disponible{fill:#8d9297;fill-opacity:.35}
 .l:hover{fill-opacity:.8}.lot image{filter:grayscale(1)}.lot .l{fill-opacity:.7}.l.no,.lot .l.no{fill:#fff;fill-opacity:.5}/* el plano impreso trae colores de estado viejos: se lava para que mande el estado real */.l.sel{stroke:var(--tinta);stroke-width:3.5}
+.render svg{background:#b9cfe4;touch-action:pan-y;cursor:grab}.render .l{stroke-width:1;stroke-opacity:.55;fill-opacity:.42}.render .l:hover{fill-opacity:.7;stroke-opacity:1}.render .l.aparte{fill-opacity:.07;stroke-opacity:.15}.render .l.no:not(.sel){display:none}.render g:has(.sel) .l:not(.sel){fill-opacity:.18;stroke-opacity:.3}.render g:has(.sel) .l:not(.sel):hover{fill-opacity:.6}.render .l.sel{fill:var(--acento);fill-opacity:.82;stroke:#fff;stroke-width:3.5;stroke-opacity:1}
+.girar{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:8px;padding:4px;border-radius:26px;background:rgb(28 32 36/.86);color:#fff;font-size:14.5px;font-weight:500}.girar span{padding-right:10px}.girar button{width:44px;height:44px;border:0;border-radius:50%;background:rgb(255 255 255/.16);font-size:21px;line-height:1;cursor:pointer}.girar button:hover{background:rgb(255 255 255/.3)}.girar span+button{margin-left:-10px}
+.leyenda{padding:10px 14px;color:var(--gris);font-size:14.5px}
 .rot{pointer-events:none;text-anchor:middle;font-family:var(--titulo);font-weight:800;fill:#fff;paint-order:stroke;stroke:#1c2024;stroke-width:5;stroke-linejoin:round}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}.zoom button{width:44px;height:44px;border:0;border-radius:5px;background:rgb(28 32 36/.9);color:#fff;font-size:22px;line-height:1;cursor:pointer}.zoom button:disabled{opacity:.4;cursor:default}
 .lista{background:var(--papel);border-radius:6px;overflow:hidden}
@@ -74,7 +77,7 @@ main h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
 #contacto{margin-top:44px;padding:26px;background:var(--papel);border-radius:6px}#contacto h2{font-size:26px}#contacto .con{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:16px}#contacto .con .inm{padding-top:0;border-top:0}
 dialog{border:0;padding:0;background:none;max-width:96vw;max-height:94vh}dialog::backdrop{background:rgb(12 14 16/.86)}dialog img{display:block;max-width:96vw;max-height:84vh;background:#fff}dialog form{display:flex;justify-content:center;gap:8px;margin-top:10px}
 @media(max-width:960px){.cuerpo{grid-template-columns:minmax(0,1fr)}.ficha{display:none}.ficha.abierta{display:block;position:fixed;inset:auto 0 0;z-index:5;max-height:82vh;border-radius:12px 12px 0 0;box-shadow:0 -10px 40px rgb(0 0 0/.28);padding-bottom:max(24px,env(safe-area-inset-bottom))}.cerrar{display:block}}
-@media(max-width:620px){header .caja{min-height:70px}header img{height:44px;max-width:150px}header .nom{font-size:17px}header .boton{padding-inline:14px}.fotos button{height:168px}.filtros .der{margin-left:0}.fila{grid-template-columns:1fr auto;gap:2px 12px;padding:11px 16px}.fila .md{grid-row:2}.fila .pr{text-align:right}.fila .est{text-align:right}.plano{margin-inline:-20px;border-radius:0}}
+@media(max-width:620px){header .caja{min-height:70px}header img{height:44px;max-width:150px}header .nom{font-size:17px}header .boton{padding-inline:14px}.fotos{min-height:168px}.fotos button{height:168px}.filtros .der{margin-left:0}.fila{grid-template-columns:1fr auto;gap:2px 12px;padding:11px 16px}.fila .md{grid-row:2}.fila .pr{text-align:right}.fila .est{text-align:right}.plano{margin-inline:-20px;border-radius:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -85,6 +88,8 @@ dialog{border:0;padding:0;background:none;max-width:96vw;max-height:94vh}dialog:
 <dialog id="visor" aria-label="Imagen ampliada"><img alt=""><form method="dialog"><button type="button" class="boton sec" id="v-ant" style="background:#fff">Anterior</button><button type="button" class="boton sec" id="v-sig" style="background:#fff">Siguiente</button><button class="boton">Cerrar</button></form></dialog>
 <script>
 const API = "https://fixzzezpmbzqxdebrmtg.supabase.co", CLAVE = "sb_publishable_eHo7SR5dptm4wR-5HdzDGA_nh6eL63m";
+/* Renders por id de proyecto: carpeta con las imágenes alrededor del edificio (o una sola) y zonas.js, que marca cada unidad. Los arma realista/zonas_giro.py; un proyecto que no está acá muestra solo plano y lista */
+const RENDERS = {"60200000-0000-4000-8000-000000000602":{"dir":"giro/cazon602","n":36},"93000000-0000-4000-8000-000000000930":{"dir":"giro/saenzpena930","n":36}}, GIRO_DATOS = {};
 /* La dirección es …/desarrollos/<empresa>; donde no hay redirección (github.io, pruebas) sirve …/desarrollos/?<empresa> */
 const corte = location.pathname.indexOf("/desarrollos"), RAIZ = location.origin + location.pathname.slice(0, corte < 0 ? 0 : corte) + "/";
 const q = new URLSearchParams(location.search), EMPRESA = decodeURIComponent((location.pathname.slice(corte).split("/")[2] || "").replace(/^index\.html$/, "")) || [...q.keys()].find(k => k !== "previa") || "", PREVIA = q.has("previa");
@@ -139,7 +144,7 @@ const pieContacto = () => `<section id="contacto"><h2>${E.contacto.modo === "inm
 function ruta(){
   if (location.hash === "#contacto") { if ($("#contacto")) return; }
   const k = decodeURIComponent(location.hash.slice(1)), ps = E.proyectos; if (!ps.length) return aviso("Todavía no hay emprendimientos publicados", "Volvé a visitarnos pronto.");
-  P = ps.find(p => p.k === k) || (ps.length === 1 ? ps[0] : null); SEL = null;
+  P = ps.find(p => p.k === k) || (ps.length === 1 ? ps[0] : null); SEL = null; GIRO = null;
   document.title = (P ? P.nombre + " · " : "Emprendimientos · ") + E.nombre; if (P) proyecto(); else inicio(); window.scrollTo(0, 0);
 }
 async function inicio(){
@@ -152,37 +157,85 @@ const medida = u => [u.ambientes ? u.ambientes + " amb." : u.dormitorios ? u.dor
 const precio = u => u.precio ? (u.estimado ? "≈ " : "") + usd(u.precio) : u.estado === "disponible" ? "Consultar precio" : "";
 async function proyecto(){
   const p = P, grupos = [...new Set(p.unidades.map(u => u.grupo).filter(Boolean))].sort(nat), pl = p.plano && (p.plano.plantas || (p.plano.img && p.plano.datos)), cu = e => p.unidades.filter(u => u.estado === e).length;
-  F = { est: p.disp.length ? "disponible" : "", grupo: "", orden: "", modo: pl ? "plano" : "lista", piso: null };
+  const re = RENDERS[p.id], modos = [re && ["render", "Render"], pl && ["plano", "Plano"], ["lista", "Lista"]].filter(Boolean);
+  F = { est: p.disp.length ? "disponible" : "", grupo: "", orden: "", modo: modos[0][0], piso: null, nivel: null };
   $("#hoja").innerHTML = `${E.proyectos.length > 1 ? `<a class="volver" href="#">← Todos los emprendimientos</a>` : ""}<h1>${esc(p.nombre)}</h1>${lugar(p) ? `<p class="baja">${esc(lugar(p))}</p>` : ""}${p.texto ? `<p class="baja" style="color:inherit;white-space:pre-line">${esc(p.texto)}</p>` : ""}
-    <div class="fotos" id="fotos" hidden></div>
+    <div class="fotos" id="fotos" ${p.fotos.length ? "" : "hidden"}></div>
     ${p.fin && p.fin.plazos.length ? `<div class="finan"><b>Con financiación</b><br>${esc(finTxt(p.fin))}.${p.fin.nota ? " " + esc(p.fin.nota) : ""}</div>` : ""}
     <div class="filtros"><div class="gr" id="f-est" role="group" aria-label="Mostrar por estado">${["disponible", "reservado", "vendido"].filter(cu).map(e => `<button data-e="${e}"><i class="i-${e}"></i>${cu(e)} ${cu(e) === 1 ? EST[e].toLowerCase() : EST[e].toLowerCase() + "s"}</button>`).join("")}<button data-e="">Ver todo</button></div>
       ${grupos.length > 1 ? `<select id="f-gr" aria-label="${esc(p.niv.grupo)}"><option value="">${esc(p.niv.grupo)}: todo</option>${grupos.map(g => `<option value="${esc(g)}">${esc(nomG(g))}</option>`).join("")}</select>` : ""}
       <select id="f-ord" aria-label="Ordenar"><option value="">En orden</option><option value="p">Menor precio</option><option value="m">Más metros</option></select>
-      ${pl ? `<div class="gr der" id="f-modo" role="group" aria-label="Cómo verlo"><button data-m="plano">Plano</button><button data-m="lista">Lista</button></div>` : ""}</div>
+      ${modos.length > 1 ? `<div class="gr der" id="f-modo" role="group" aria-label="Cómo verlo">${modos.map(([k, t]) => `<button data-m="${k}">${t}</button>`).join("")}</div>` : ""}</div>
     <div class="cuerpo"><div id="vista"></div><aside class="ficha" id="ficha" aria-label="Detalle"></aside></div>${pieContacto()}`;
   $("#f-est").onclick = e => { const b = e.target.closest("button"); if (b) { F.est = b.dataset.e; pintar(); } };
-  if ($("#f-gr")) $("#f-gr").onchange = e => { F.grupo = e.target.value; F.piso = null; pintar(); }; $("#f-ord").onchange = e => { F.orden = e.target.value; pintar(); };
+  if ($("#f-gr")) $("#f-gr").onchange = e => { F.grupo = e.target.value; F.piso = null; pintar(true); }; $("#f-ord").onchange = e => { F.orden = e.target.value; pintar(); };
   if ($("#f-modo")) $("#f-modo").onclick = e => { const b = e.target.closest("button"); if (b) { F.modo = b.dataset.m; pintar(); } };
   pintar(); ficha();
-  const us = (await urls(p.fotos)).filter(Boolean); if (P !== p || !us.length) return; const f = $("#fotos"); f.hidden = false;
+  const us = (await urls(p.fotos)).filter(Boolean); if (P !== p) return; const f = $("#fotos"); f.hidden = !us.length; if (!us.length) return;
   f.innerHTML = us.map((u, i) => `<button data-i="${i}" aria-label="Ampliar foto ${i + 1} de ${us.length}"><img src="${esc(u)}" alt="${esc(p.nombre)}, foto ${i + 1}" loading="lazy"></button>`).join(""); f.onclick = e => { const b = e.target.closest("button"); if (b) ver(us, +b.dataset.i); };
 }
 const pasa = u => (!F.est || u.estado === F.est) && (!F.grupo || u.grupo === F.grupo);
-function pintar(){
+function pintar(enfocar){
   document.querySelectorAll("#f-est button").forEach(b => b.setAttribute("aria-pressed", b.dataset.e === F.est)); document.querySelectorAll("#f-modo button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === F.modo)); $("#f-ord").hidden = F.modo !== "lista";
+  if (F.modo === "render") return render(enfocar); GIRO = null;
   if (F.modo === "plano") return P.plano.plantas ? planta() : loteo();
   let l = P.unidades.filter(pasa); if (F.orden === "p") l = l.toSorted ? l.toSorted((a, b) => (a.precio || 1e15) - (b.precio || 1e15)) : [...l].sort((a, b) => (a.precio || 1e15) - (b.precio || 1e15)); if (F.orden === "m") l = [...l].sort((a, b) => (b.m2 || 0) - (a.m2 || 0));
   $("#vista").innerHTML = l.length ? `<div class="lista">${l.map(u => `<button class="fila" data-c="${esc(u.codigo)}" ${SEL === u ? 'aria-current="true"' : ""}><b>${esc(P.niv.unidad.length < 6 ? P.niv.unidad + " " + u.codigo : u.codigo)}</b><span class="md">${esc(medida(u))}<small>${esc(ubic(u))}</small></span><span class="pr">${esc(precio(u))}</span><span class="est ${u.estado}">${EST[u.estado]}</span></button>`).join("")}</div>` : `<div class="lista vacio">No hay ${esc(uni(P, 2))} con ese filtro.</div>`;
 }
 $("#hoja").addEventListener("click", e => { const f = e.target.closest(".fila"); if (f) elegir(f.dataset.c); });
 
+/* Si el render o el plano no cargan, se saca ese botón y se pasa a la vista que sigue */
+function sinVista(m){ const b = $(`#f-modo [data-m="${m}"]`), o = $("#f-modo button:not([data-m=" + m + "])"); if (b) b.remove(); F.modo = o ? o.dataset.m : "lista"; pintar(); }
+
+/* ---------- render: el edificio (o el barrio) en imágenes, para elegir la unidad por su ubicación ---------- */
+let GIRO = null;
+const nivelDe = u => u.subgrupo === "PB" ? "0" : String(u.subgrupo ?? ""), zonaDe = (z, u) => z[`${u.grupo}|${nivelDe(u)}|${u.codigo.slice(-1)}`] || z[u.codigo];
+async function render(enfocar){
+  if (GIRO && GIRO.p === P) { GIRO.pintar(); if (enfocar) GIRO.enfocar(); return; }
+  const p = P, R = RENDERS[p.id], N = R.n, dir = RAIZ + R.dir, mod = x => ((x % N) + N) % N, sigue = () => P === p && F.modo === "render";
+  $("#vista").innerHTML = `<div class="lista vacio">Cargando render…</div>`;
+  const traer = i => new Promise(si => { const m = new Image(); if (!i) m.fetchPriority = "high"; m.onload = () => Promise.race([m.decode ? m.decode().catch(() => {}) : 0, new Promise(q => setTimeout(q, 800))]).then(() => { listas[i] = m; si(true); }); m.onerror = () => si(false); m.src = `${dir}/${String(i).padStart(2, "0")}.webp`; }), listas = p.listas || (p.listas = {});
+  try { if (!GIRO_DATOS[p.id]) await new Promise((si, no) => { const s = document.createElement("script"); s.src = dir + "/zonas.js"; s.onload = si; s.onerror = no; document.head.appendChild(s); }); if (!listas[0] && !await traer(0)) throw 0; } catch (e) { if (sigue()) sinVista("render"); return; }
+  if (!sigue() || (GIRO && GIRO.p === p)) return;
+  const Z = GIRO_DATOS[p.id], niveles = [...new Map(p.unidades.filter(u => Z.some(z => zonaDe(z, u))).map(u => [nivelDe(u), u.subgrupo])).values()].filter(Boolean).sort(nat);
+  /* se recorta cielo y vecinos según el ancho disponible; el edificio entra siempre completo */
+  const caja = $("#vista"), w = caja.clientWidth, h = Math.min(w * .75, innerHeight * .76), alto = 1260, ancho = Math.min(2000, alto * w / h), vb = [1000 - ancho / 2, 200, ancho, alto];
+  caja.innerHTML = marco(vb, `<image width="2000" height="1500" preserveAspectRatio="none"/><g></g><g class="et"></g>`, niveles.length > 1 ? `<div class="pisos"><div class="gr" role="group" aria-label="${esc(p.niv.subgrupo)}"><button data-n="">${esc(p.niv.subgrupo)}: todo</button>${niveles.map(s => `<button data-n="${esc(s)}">${esc(s === "PB" ? "PB" : s)}</button>`).join("")}</div></div>` : "", "", "render", "Render")
+    + `<p class="leyenda">Tocá ${fem(p) ? "una" : "un"} ${esc(uni(p, 1))} en la imagen para ver el precio y sus medidas. Imagen ilustrativa.</p>`;
+  const cont = caja.querySelector(".plano"), svg = cont.querySelector("svg"), im = svg.querySelector("image"), g = svg.querySelector("g"), et = svg.querySelector(".et");
+  if (N > 1) cont.insertAdjacentHTML("beforeend", `<div class="girar"><button data-v="-1" aria-label="Girar a la izquierda">↺</button><span>Girar</span><button data-v="1" aria-label="Girar a la derecha">↻</button></div>`);
+  let k = 0, anim = null, visto = -1, resto = null;
+  /* al abrir se baja uno de cada tres cuadros; el resto, cuando la persona empieza a usarlo */
+  const bajar = async l => { const c = l.filter(i => !listas[i]), uno = async () => { while (c.length && P === p) await traer(c.shift()); }; await Promise.all([uno(), uno(), uno(), uno()]); if (GIRO === yo) yo.pintar(); };
+  const usar = () => { if (!resto) resto = bajar([...Array(N).keys()]); };
+  const cerca = () => { for (let d = 0; d <= N / 2; d++) for (const q of [mod(k + d), mod(k - d)]) if (listas[q]) return q; return 0; };
+  const enNivel = u => F.nivel == null || u.subgrupo === F.nivel;
+  const peso = i => (SEL ? [SEL] : p.unidades.filter(u => pasa(u) && enNivel(u))).reduce((s, u) => s + ((zonaDe(Z[i], u) || [0, 0])[1]), 0);
+  const irA = d => { clearInterval(anim); if (d === k) return; if (matchMedia("(prefers-reduced-motion:reduce)").matches) { k = d; yo.pintar(); return; } anim = setInterval(() => { const f = mod(d - k); if (!f || GIRO !== yo) return clearInterval(anim); k = mod(k + (f <= N / 2 ? 1 : -1)); yo.pintar(); }, 50); };
+  const yo = GIRO = { p,
+    pintar(){ const c = cerca(), z = Z[c]; if (c !== visto) { visto = c; im.setAttribute("href", listas[c].src); }
+      const us = p.unidades.map(u => [u, zonaDe(z, u)]).filter(x => x[1]).sort((a, b) => (a[0] === SEL) - (b[0] === SEL));
+      g.innerHTML = us.map(([u, d]) => `<path class="l ${u.estado}${pasa(u) ? "" : " no"}${enNivel(u) ? "" : " aparte"}${u === SEL ? " sel" : ""}" data-c="${esc(u.codigo)}" d="${esc(d[0])}"><title>${esc(`${p.niv.unidad} ${u.codigo} · ${ubic(u)} · ${EST[u.estado]}${precio(u) ? " · " + precio(u) : ""}`)}</title></path>`).join("");
+      const s = g.querySelector(".sel"); et.innerHTML = ""; if (s) { const b = s.getBBox(), t = ancho * 13 / Math.max(300, svg.clientWidth) * 1.35; et.innerHTML = `<text class="rot" x="${b.x + b.width / 2}" y="${b.y + b.height / 2 + t / 3}" font-size="${t}">${esc(SEL.codigo)}</text>`; }
+      cont.querySelectorAll("[data-n]").forEach(b => b.setAttribute("aria-pressed", b.dataset.n === (F.nivel ?? ""))); },
+    enfocar(){ if (N < 2) return; usar(); let m = 0, r = null; for (let i = 0; i < N; i++) { const q = peso(i); if (q > m) { m = q; r = i; } } if (r != null && peso(k) < m * .55) irA(r); } };
+  mover(svg);
+  if (N > 1) {
+    cont.querySelector(".girar").onclick = e => { const b = e.target.closest("button"); if (!b) return; usar(); clearInterval(anim); k = mod(k + +b.dataset.v); if (!listas[k]) traer(k).then(() => GIRO === yo && yo.pintar()); yo.pintar(); };
+    let a = null; svg.addEventListener("pointerdown", e => { if (e.button) return; clearInterval(anim); a = a ? null : { x: e.clientX, k, id: e.pointerId }; usar(); });
+    svg.addEventListener("pointermove", e => { if (!a || a.id !== e.pointerId || svg.classList.contains("cerca")) return; const dx = e.clientX - a.x; if (Math.abs(dx) < 7) return; if (!svg.hasPointerCapture(e.pointerId)) svg.setPointerCapture(e.pointerId); const q = mod(a.k - Math.round(dx / Math.max(12, svg.clientWidth / 22))); if (q !== k) { k = q; yo.pintar(); } });
+    const fin = () => a = null; svg.addEventListener("pointerup", fin); svg.addEventListener("pointercancel", fin);
+  }
+  const ps = cont.querySelector(".pisos"); if (ps) ps.onclick = e => { const b = e.target.closest("button"); if (!b) return; F.nivel = b.dataset.n || null; if (SEL && !enNivel(SEL)) { SEL = null; ficha(); } yo.pintar(); yo.enfocar(); };
+  yo.pintar(); if (SEL || F.grupo) yo.enfocar(); if (N > 1) bajar([...Array(N).keys()].filter(i => i % 3 === 0));
+}
+
 /* ---------- planos ---------- */
 const centro = pts => { const x = pts.map(p => p[0]), y = pts.map(p => p[1]); return [(Math.min(...x) + Math.max(...x)) / 2, (Math.min(...y) + Math.max(...y)) / 2]; };
 const forma = (pts, u, k) => `<polygon class="l ${u ? u.estado : "no_disponible"}${u && pasa(u) ? "" : " no"}${u && u === SEL ? " sel" : ""}" ${u ? `data-c="${esc(u.codigo)}"` : ""} points="${pts.map(p => p.map(Number).join(",")).join(" ")}"><title>${esc(u ? `${P.niv.unidad} ${u.codigo} · ${EST[u.estado]}${precio(u) ? " · " + precio(u) : ""}` : k)}</title></polygon>`;
 const rutaPlano = r => /^(img|planos)\/[\w.-]+$/.test(r || "") ? RAIZ + r : "";
 async function loteo(){
-  const p = P; if (!p.dat) { $("#vista").innerHTML = `<div class="lista vacio">Cargando plano…</div>`; try { const r = await fetch(rutaPlano(p.plano.datos)); if (!r.ok) throw 0; p.dat = await r.json(); } catch (e) { if (P === p) { F.modo = "lista"; pintar(); $("#f-modo").hidden = true; } return; } if (P !== p || F.modo !== "plano") return; }
+  const p = P; if (!p.dat) { $("#vista").innerHTML = `<div class="lista vacio">Cargando plano…</div>`; try { const r = await fetch(rutaPlano(p.plano.datos)); if (!r.ok) throw 0; p.dat = await r.json(); } catch (e) { if (P === p) { sinVista("plano"); } return; } if (P !== p || F.modo !== "plano") return; }
   const d = p.dat, por = Object.fromEntries(p.unidades.map(u => [u.codigo, u])), ya = $("#vista svg.lot");
   const formas = Object.entries(d.lotes).map(([c, pts]) => forma(pts, por[c], c)).join("");
   if (ya) { ya.querySelector("g").innerHTML = formas; return; }
@@ -198,7 +251,7 @@ function planta(){
   $("#vista").innerHTML = marco([0, 0, d.w, d.h], `<image href="${esc(rutaPlano(d.img))}" width="${+d.w}" height="${+d.h}"/>${cuerpo}`, `<div class="pisos">${ts.length > 1 ? `<div class="gr" data-g="t">${ts.map(x => `<button data-k="${esc(x)}" aria-pressed="${x === t}" class="${libre(x) ? "libre" : ""}">${esc(nomG(x))}</button>`).join("")}</div>` : ""}<div class="gr" data-g="s">${ss.map(x => `<button data-k="${esc(x)}" aria-pressed="${x === s}" class="${libre(t, x) ? "libre" : ""}">${esc(nomS(x))}</button>`).join("")}</div></div>`);
   $(".pisos").onclick = e => { const b = e.target.closest("button"); if (!b) return; F.piso[b.parentElement.dataset.g] = b.dataset.k; planta(); }; mover($("#vista svg"));
 }
-const marco = (vb, dentro, arriba, cls = "") => `<div class="plano">${arriba}<svg class="${cls}" viewBox="${vb.map(Number).join(" ")}" role="img" aria-label="Plano de ${esc(P.nombre)}. La misma información está en la lista.">${dentro}</svg><div class="zoom"><button data-z="1.6" aria-label="Acercar">+</button><button data-z=".625" aria-label="Alejar">−</button></div></div>`;
+const marco = (vb, dentro, arriba, cls = "", caja = "", que = "Plano") => `<div class="plano ${caja}">${arriba}<svg class="${cls}" viewBox="${vb.map(Number).join(" ")}" role="img" aria-label="${que} de ${esc(P.nombre)}. La misma información está en la lista.">${dentro}</svg><div class="zoom"><button data-z="1.6" aria-label="Acercar">+</button><button data-z=".625" aria-label="Alejar">−</button></div></div>`;
 /* Acercar con los botones, la rueda con Ctrl o dos dedos; arrastrar cuando está cerca */
 function mover(svg){
   const base = svg.getAttribute("viewBox").split(" ").map(Number); let v = [...base], movio = 0; const punteros = new Map(), z = svg.parentElement.querySelectorAll(".zoom button");
@@ -220,7 +273,7 @@ function mover(svg){
 
 /* ---------- ficha ---------- */
 function elegir(c){ SEL = P.unidades.find(u => u.codigo === c) || null; PLAZO = null; document.querySelectorAll(".l.sel").forEach(x => x.classList.remove("sel")); document.querySelectorAll(".fila[aria-current]").forEach(x => x.removeAttribute("aria-current"));
-  const el = document.querySelector(`[data-c="${CSS.escape(c)}"]`); if (el) { if (el.matches(".l")) el.classList.add("sel"); else el.setAttribute("aria-current", "true"); } ficha(); const h = $("#ficha h2"); if (h) h.focus({ preventScroll: true }); $("#ficha").scrollTop = 0; }
+  const el = document.querySelector(`[data-c="${CSS.escape(c)}"]`); if (el) { if (el.matches(".l")) el.classList.add("sel"); else el.setAttribute("aria-current", "true"); } ficha(); if (GIRO && F.modo === "render") { GIRO.pintar(); GIRO.enfocar(); } const h = $("#ficha h2"); if (h) h.focus({ preventScroll: true }); $("#ficha").scrollTop = 0; }
 function cerrar(){ const c = SEL && SEL.codigo; $("#ficha").classList.remove("abierta"); const el = c && document.querySelector(`.fila[data-c="${CSS.escape(c)}"]`); if (el) el.focus({ preventScroll: true }); }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#ficha.abierta") && !$("#visor").open) cerrar(); });
 const filas = l => { const f = l.filter(x => x[1]); return f.length ? `<dl>${f.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>` : ""; };
