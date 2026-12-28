@@ -135,7 +135,7 @@ html:not(.nube) .solo-nube,html.nube .solo-local{display:none!important}
 .r3-t{font:700 13px/1.2 var(--f-display);margin:11px 0 5px}
 #r3-panel button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 @media (max-width:820px){#r3-box{grid-template-columns:1fr;height:auto}#r3-vista{height:58vh}#r3-panel{border-left:0;border-top:1px solid var(--line)}}
-.en-render #resumen,.en-render #f-planta,.en-render #v-locales>.leyenda{display:none}
+.en-render #f-planta{display:none}
 .en-render #v-locales .barra{padding-top:4px}
 .lista-locs b,.lista-locs .pr{white-space:nowrap}.lista-locs .muted{font-size:12px}
 
@@ -205,6 +205,57 @@ html:not(.nube) .solo-nube,html.nube .solo-local{display:none!important}
 #en-listo .en-ok{margin-top:14px}
 #en-listo h3{margin:0 0 6px;font:700 16px/1.3 var(--f-display)}
 @media (max-width:560px){#emp-nueva .dos{grid-template-columns:1fr;gap:0}}
+
+
+/* encabezado en una línea: volver, proyecto, secciones y cuenta */
+.oculto{position:absolute!important;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.estado-conn:empty{display:none}
+header.top .wrap{flex-wrap:nowrap}
+header.top img,#volver,.yo-caja{flex:none}
+.tit-caja{flex:0 1 auto;min-width:0}
+.tit-caja h1,.tit-caja .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top h1{line-height:1.25}
+#volver{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 11px}
+nav.tabs{flex:none;flex-wrap:nowrap}
+header.top nav.tabs button{white-space:nowrap;padding:9px 13px;opacity:.78}
+header.top nav.tabs button[aria-current]{font-weight:600}
+.yo-caja{position:relative}nav.tabs[hidden]+.yo-caja{margin-left:auto}
+#yo{display:flex;align-items:center;gap:7px;background:transparent;color:var(--on-brand);border-color:transparent;padding:5px 8px}
+#yo:hover,#yo[aria-expanded="true"]{background:rgba(255,255,255,.14)}
+.yo-ini{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);font-weight:600;font-size:13px}
+.yo-nom{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yo-pend{background:#f5b400;color:#15171a;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 7px}
+#yo-menu{position:absolute;z-index:2;right:0;top:calc(100% + 6px);min-width:230px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#yo-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px}
+#yo-menu button:hover{background:var(--soft)}
+#yo-menu small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+#yo-menu #salir{border-top:1px solid var(--line);border-radius:0 0 7px 7px;margin-top:4px}
+section.vista{padding-top:16px}
+/* contadores que filtran */
+.cuentas{display:flex;gap:6px;flex-wrap:wrap;margin-right:auto}
+.cuentas button{display:flex;align-items:baseline;gap:6px;padding:7px 12px;background:var(--panel)}
+.cuentas b{font:700 17px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.cuentas .disponible b{color:var(--disp)}.cuentas .reservado b{color:var(--res)}.cuentas .vendido b{color:var(--ven)}.cuentas .no_disponible b{color:var(--nd)}
+.cuentas button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
+#f-planta{width:auto;max-width:220px}
+.acciones{display:flex;gap:8px;flex-wrap:wrap}.corto{display:none}
+.sub-nav{margin-right:auto}.sub-nav button{padding:8px 14px;white-space:nowrap}
+.sub-nav .cta{display:inline-block;min-width:20px;text-align:center;font-size:11.5px;font-weight:700;border-radius:999px;padding:0 6px;margin-left:3px;background:var(--res-bg);color:var(--res)}
+@media (max-width:1150px){#volver span{display:none}}
+@media (max-width:900px){
+  header.top .wrap{flex-wrap:wrap;row-gap:6px}
+  .tit-caja{flex:1 1 0}
+  nav.tabs{order:3;width:100%;margin-left:0;overflow-x:auto}
+  header.top nav.tabs button{flex:1 0 auto}
+}
+@media (max-width:640px){
+  .yo-nom{display:none}
+  .largo{display:none}.corto{display:inline}
+  nav.tabs{gap:0}header.top nav.tabs button{padding:9px 4px;font-size:13px}
+  .cuentas{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .sub-nav{width:100%}.sub-nav button{flex:1 1 auto;padding:9px 6px;font-size:13px}
+  .acciones{width:100%}.acciones>button,#f-planta{flex:1 1 auto;max-width:none}
+}
 
 </style>
 <style>
@@ -299,8 +350,6 @@ a.btn{text-decoration:none;display:inline-block}
 .gpanel .calc{font-size:12.5px;background:var(--soft);border-radius:6px;padding:8px 10px;margin-top:10px;font-variant-numeric:tabular-nums}
 .gvista{overflow:auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px 18px;background:var(--soft)}
 @media (max-width:820px){ .gcuerpo{grid-template-columns:1fr;grid-template-rows:none;overflow:auto} .gpanel,.gvista{overflow:visible} .gpanel{border-right:0;border-bottom:1px solid var(--line)} .dpag{padding:18px 16px!important;font-size:10.5pt!important} }
-#salir,#yo{background:transparent;color:var(--on-brand);border-color:rgba(255,255,255,.3);padding:5px 10px;font-size:12.5px}
-#yo{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .login{position:fixed;inset:0;z-index:40;background:var(--brand);display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
 .login form{background:var(--panel);color:var(--ink);border-radius:12px;padding:24px 22px;width:min(360px,100%);box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .login .marca{margin-bottom:16px}
@@ -315,9 +364,6 @@ a.btn{text-decoration:none;display:inline-block}
   header.top img{width:36px;height:36px}
   header.top h1{font-size:16px}
   header.top .sub{display:none}
-  nav.tabs{order:3;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;justify-content:space-between}
-  nav.tabs button{padding:7px 8px;font-size:13.5px;flex:1}
-  #yo{margin-left:auto;max-width:120px}
   .kpi .n{font-size:22px}
   .kpi .s{font-size:11.5px}
   .barra h2{width:100%}
@@ -355,18 +401,25 @@ a.btn{text-decoration:none;display:inline-block}
 <body>
 <header class="top"><div class="wrap">
   <img id="logo" src="" alt="">
-  <button id="volver" hidden title="Volver a los proyectos">← Proyectos</button>
+  <button id="volver" hidden></button>
   <div class="tit-caja"><h1 id="tit">Gestor de desarrollos</h1><div class="sub" id="sub"></div></div>
-  <button id="yo" title="Mis datos de contacto">Mis datos</button>
-  <button id="salir" class="solo-nube" title="Cerrar sesión en este dispositivo">Salir</button>
   <nav class="tabs" aria-label="Secciones">
-    <button data-v="locales">Unidades</button><button data-v="presupuestos">Presupuestos</button><button data-v="reservas">Reservas</button><button data-v="boletos">Boletos</button><button data-v="clientes">Clientes</button><button data-v="cobranzas">Cobranzas</button><button data-v="historial">Historial</button><button data-v="admin" hidden>Administración</button><button data-v="proyecto">Proyecto</button>
+    <button data-v="locales">Unidades</button><button data-g="ventas">Ventas</button><button data-v="clientes">Clientes</button><button data-v="cobranzas">Cobranzas</button><button data-g="proyecto">Proyecto</button>
   </nav>
+  <div class="yo-caja">
+    <button id="yo" aria-expanded="false" aria-controls="yo-menu">Mi cuenta</button>
+    <div id="yo-menu" hidden>
+      <button id="yo-datos">Mis datos</button>
+      <button id="btn-admin" hidden>Administración</button>
+      <button id="btn-act">Actualizar datos<small id="act-txt"></small></button>
+      <button id="salir" class="solo-nube" title="Cerrar sesión en este dispositivo">Salir</button>
+    </div>
+  </div>
 </div></header>
 
 <div class="wrap">
   <div class="estado-conn" id="conn">Cargando…</div>
-  <div class="resumen" id="resumen"></div>
+  <div class="seg sub-nav" id="sub-nav" role="group" hidden></div>
 
   <section class="vista" id="v-empresas" hidden>
     <div class="barra"><h2>Desarrolladores</h2><span class="muted">Cada uno ve solo sus proyectos, clientes y usuarios.</span></div>
@@ -389,22 +442,24 @@ a.btn{text-decoration:none;display:inline-block}
   </section>
 
   <section class="vista" id="v-proyectos" hidden>
-    <div class="barra"><h2>Proyectos</h2><input id="proy-buscar" type="search" placeholder="Buscar proyecto, localidad, desarrolladora…" aria-label="Buscar proyectos" style="max-width:300px" autocomplete="off"><label class="chk-in"><input type="checkbox" id="ver-archivados"> Ver archivados</label><button id="btn-admin" hidden>Administración</button><button class="prim" id="btn-nuevo-proy" hidden>Nuevo proyecto</button></div>
+    <div class="barra"><h2>Proyectos</h2><input id="proy-buscar" type="search" placeholder="Buscar proyecto, localidad, desarrolladora…" aria-label="Buscar proyectos" style="max-width:300px" autocomplete="off"><label class="chk-in"><input type="checkbox" id="ver-archivados"> Ver archivados</label><button class="prim" id="btn-nuevo-proy" hidden>Nuevo proyecto</button></div>
     <div class="pgrid" id="proy-lista"><div class="vacio">Cargando proyectos…</div></div>
   </section>
 
   <section class="vista" id="v-locales" hidden>
     <div class="barra">
-      <h2 id="t-unidades">Disponibilidad</h2>
-      <div class="seg" id="f-planta"></div>
-      <div class="seg" id="f-estado"></div>
-      <div class="seg" id="f-modo" hidden><button data-m="render">Render</button><button data-m="plano">Plano</button><button data-m="lista">Lista</button></div>
-      <div class="seg" id="f-color" hidden><button data-c="estado">Por estado</button><button data-c="precio">Por tipo de precio</button></div>
-      <button id="btn-lista">Lista de precios (PDF)</button>
-      <button id="btn-act">Actualizar</button>
-      <button class="prim" id="btn-nueva-unidad" hidden>Nueva unidad</button>
+      <h2 id="t-unidades" class="oculto">Disponibilidad</h2>
+      <div class="cuentas" id="f-estado" role="group" aria-label="Filtrar por estado"></div>
+      <div class="acciones">
+        <button id="btn-lista" title="Armar la lista de precios para imprimir o guardar en PDF">Lista de precios</button>
+        <button class="prim" id="btn-nueva-unidad" hidden>Nueva unidad</button>
+      </div>
+      <div class="acciones">
+        <div class="seg" id="f-modo" hidden><button data-m="render">Render</button><button data-m="plano">Plano</button><button data-m="lista">Lista</button></div>
+        <select id="f-planta" hidden></select>
+        <div class="seg" id="f-color" hidden><button data-c="estado">Por estado</button><button data-c="precio">Por tipo de precio</button></div>
+      </div>
     </div>
-    <div class="leyenda"><span class="pill p-disponible">Disponible</span><span class="pill p-reservado">Reservado</span><span class="pill p-vendido">Vendido</span><span class="pill p-no_disponible">No disponible</span><span>Tocá una unidad para ver su ficha, planos, fotos y comentarios.</span></div>
     <div id="tablero"><div class="vacio">Cargando…</div></div>
     <div class="leyenda" id="leg-precio" hidden><span class="pill" style="background:#2e6fd1;color:#fff">En reventa</span><span class="pill" style="background:#2e9e5b;color:#fff">Financiado</span><span class="pill">Sin precio cargado</span><span>Reventa y financiado: precios de lista del barrio. Tocá un lote para ver las condiciones.</span></div>
     <div id="plano-box" hidden></div>
@@ -412,18 +467,18 @@ a.btn{text-decoration:none;display:inline-block}
   </section>
 
   <section class="vista" id="v-presupuestos" hidden>
-    <div class="barra"><h2>Presupuestos</h2><button class="prim" id="btn-nuevo-presu">Nuevo presupuesto</button></div>
+    <div class="barra"><h2 class="oculto">Presupuestos</h2><button class="prim" id="btn-nuevo-presu">Nuevo presupuesto</button></div>
     <div id="presu-editor" hidden></div>
     <div class="tabla" id="presu-lista"></div>
   </section>
 
   <section class="vista" id="v-reservas" hidden>
-    <div class="barra"><h2>Reservas</h2><button class="prim" id="btn-nueva-res">Crear reserva</button></div>
+    <div class="barra"><h2 class="oculto">Reservas</h2><button class="prim" id="btn-nueva-res">Crear reserva</button></div>
     <div class="tabla" id="res-lista"></div>
   </section>
 
   <section class="vista" id="v-boletos" hidden>
-    <div class="barra"><h2>Boletos</h2><button class="prim" id="btn-nuevo-bol">Crear boleto</button></div>
+    <div class="barra"><h2 class="oculto">Boletos</h2><button class="prim" id="btn-nuevo-bol">Crear boleto</button></div>
     <div class="tabla" id="bol-lista"></div>
   </section>
 
@@ -441,6 +496,7 @@ a.btn{text-decoration:none;display:inline-block}
   </section>
 
   <section class="vista" id="v-proyecto" hidden>
+    <div class="barra"><h2 class="oculto">Datos del proyecto</h2></div>
     <div class="proy-cols"><div id="proy-form"></div>
     <div><div class="form"><h3>Planos, brochure y fotos del proyecto</h3><div id="proy-arch"></div></div>
     <div class="form" id="imp-caja" style="margin-top:14px"><h3>Importar unidades desde Excel</h3><p class="muted" style="font-size:13px">Subí la lista de precios (.xlsx, .xls o .csv). Vas a poder elegir qué columna es cada dato antes de importar. Si una unidad ya existe con el mismo código, se actualiza.</p>
@@ -466,7 +522,7 @@ a.btn{text-decoration:none;display:inline-block}
   </section>
 
   <section class="vista" id="v-historial" hidden>
-    <div class="barra"><h2>Historial</h2><span class="muted">Últimos 300 movimientos</span></div>
+    <div class="barra"><h2 class="oculto">Historial</h2><span class="muted">Últimos 300 movimientos</span></div>
     <ul class="hist" id="hist"></ul>
   </section>
 </div>
@@ -660,7 +716,7 @@ async function leerPanel(){
 }
 const suspendida = () => { const e = EMP(); return !!e && e.estado === "suspendida" && !esSuper(); };
 function avisoSuspendida(){ S.todo = null; S.proyectos = []; S.pid = null; S.cargado = false; filtrarProyecto(); cerrarDrawer(); ir("proyectos");
-  $("#proy-lista").innerHTML = `<div class="vacio"><b>El acceso de ${esc(marca().nombre)} está suspendido.</b><br>Los datos siguen guardados. Para reactivarlo escribí a ${SOPORTE}.</div>`; $("#conn").textContent = "Acceso suspendido"; }
+  $("#proy-lista").innerHTML = `<div class="vacio"><b>El acceso de ${esc(marca().nombre)} está suspendido.</b><br>Los datos siguen guardados. Para reactivarlo escribí a ${SOPORTE}.</div>`; conn("Acceso suspendido"); }
 /* Urbantia: entrar a una empresa o volver al panel */
 async function usarEmpresa(id){ S.emp = id; S.pid = null; S.todo = null; S.proyectos = []; S.equipo = []; S.accesos = []; S.portadas = null; S.portadasRutas = null; S.cargado = false; filtrarProyecto(); if (id) sessionStorage.setItem("gestor-empresa", id); else sessionStorage.removeItem("gestor-empresa");
   $("#adm-nuevo").reset(); $("#nu-listo").innerHTML = ""; $("#en-listo").innerHTML = ""; ponerMarca(); ir(id ? "proyectos" : "empresas"); renderProyectos(); await cargar(); }
@@ -730,7 +786,7 @@ function aplicar(d, deCopia){
   S.cargado = true;
   if (S.pid && !S.proyectos.find(p => p.id === S.pid)) S.pid = null;
   filtrarProyecto(); pintarYo();
-  $("#conn").textContent = deCopia ? "Mostrando los últimos datos de este dispositivo · actualizando…" : "Datos al día · " + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) + (NUBE ? "" : " · guardados en este navegador");
+  conn(deCopia ? "Mostrando los últimos datos de este dispositivo · actualizando…" : "Datos al día · " + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) + (NUBE ? "" : " · guardados en este navegador"));
   renderTodo(); if (!deCopia) cargarPortadas();
 }
 /* Cuotas a mostrar de un proyecto: si la reserva se cayó, sus cuotas sin pagar dejan de contar como deuda */
@@ -753,13 +809,15 @@ async function cargar(){
   const uid = S.uid; let emp;
   try {
     await leerEmpresas(); if (S.uid !== uid) return; emp = S.emp; ponerMarca(); if (suspendida()) { avisoSuspendida(); return; }
-    if (esSuper() && !S.emp) { await leerPanel(); if (S.emp || S.uid !== uid) return; renderEmpresas(); pintarYo(); $("#conn").textContent = "Datos al día · " + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }); return; }
+    if (esSuper() && !S.emp) { await leerPanel(); if (S.emp || S.uid !== uid) return; renderEmpresas(); pintarYo(); conn("Datos al día · " + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })); return; }
     const d = await leerTodo(); if (S.emp !== emp || S.uid !== uid) return; /* cambió de empresa mientras leía */
     aplicar(d);
   }
-  catch (e) { $("#conn").textContent = "No se pudieron leer los datos: " + errTxt(e); }
+  catch (e) { conn("No se pudieron leer los datos: " + errTxt(e)); }
 }
 let recargaPend = null;
+/* "Datos al día" va en el menú de la cuenta; la línea de arriba aparece solo si hay algo que avisar */
+function conn(t){ const ok = /^Datos al día/.test(t); $("#conn").textContent = ok ? "" : t; $("#conn").hidden = ok; $("#act-txt").textContent = ok ? t : ""; }
 function recargarPronto(){ if (S.vista === "admin") { S.pendRef = true; return; } clearTimeout(recargaPend); recargaPend = setTimeout(() => { if ($("#presu-editor").hidden && $("#gen").hidden && S.vista !== "admin") cargar(); else recargarPronto(); }, 700); }
 function suscribir(){
   if (S.canal) return;
@@ -816,7 +874,7 @@ async function guardar(fn, args, msg, boton){
   catch (e) { toast(errTxt(e)); if (boton) boton.disabled = false; return null; }
   finally { document.body.classList.remove("cargando"); }
 }
-$("#btn-act").onclick = () => { $("#conn").textContent = "Actualizando…"; cargar(); };
+$("#btn-act").onclick = () => { conn("Actualizando…"); cargar(); };
 setInterval(() => { if (S.uid && !document.hidden && $("#drawer").hidden && $("#presu-editor").hidden && $("#gen").hidden && S.vista !== "admin") cargar(); }, 120000);
 
 /* Sesión */
@@ -826,7 +884,7 @@ const rutaPedida = () => location.hash.match(RUTA) || DESTINO.match(RUTA);
 function iniciarSesion(){ return ingresando = ingresando || abrirSesion().finally(() => { ingresando = null; }); }
 async function abrirSesion(){
   const { data } = await sb.auth.getSession(); const s = data && data.session;
-  if (!s) { S.uid = null; mostrarLogin(); $("#conn").textContent = "Entrá con tu email y contraseña."; return; }
+  if (!s) { S.uid = null; mostrarLogin(); conn("Entrá con tu email y contraseña."); return; }
   S.uid = s.user.id;
   const { data: yo } = await sb.from("perfiles").select("*").eq("id", S.uid).maybeSingle();
   S.perfil = yo || { nombre: "", email: s.user.email, telefono: "", activo: false, rol: "agente" };
@@ -836,8 +894,8 @@ async function abrirSesion(){
     if (m) { const r = await sb.from("proyectos").select("empresa_id").eq("id", m[1]).maybeSingle(); if (r.data) S.emp = r.data.empresa_id; } }
   else if (!S.perfil.activo || !S.perfil.acceso_id) {
     $("#login").hidden = true; ir("proyectos");
-    $("#proy-lista").innerHTML = `<div class="vacio"><b>${S.perfil.activo ? "Tu cuenta todavía no tiene un rol asignado." : "Tu cuenta está pendiente de habilitación."}</b><br>Avisale a un administrador del equipo para que le asigne acceso desde la pestaña Administración. Después recargá esta página.</div>`;
-    $("#conn").textContent = "Cuenta pendiente de habilitación · " + (S.perfil.email || ""); return;
+    $("#proy-lista").innerHTML = `<div class="vacio"><b>${S.perfil.activo ? "Tu cuenta todavía no tiene un rol asignado." : "Tu cuenta está pendiente de habilitación."}</b><br>Avisale a un administrador del equipo para que le asigne acceso desde Administración. Después recargá esta página.</div>`;
+    conn("Cuenta pendiente de habilitación · " + (S.perfil.email || "")); return;
   }
   $("#login").hidden = true;
   await cargar(); suscribir();
@@ -1017,8 +1075,17 @@ function misDatos(msg){
     if (await guardar("cambiarPerfil", [b.dataset.id, campos], "Equipo actualizado", b)) misDatos();
   });
 }
-function pintarYo(){ const n = (S.perfil && (S.perfil.nombre || S.perfil.email)) || ""; const pend = esAdmin() ? (S.equipo || []).filter(x => !x.activo).length : 0; $("#yo").textContent = (n ? n.split(" ")[0] + " · " : "") + "Mis datos" + (pend ? ` (${pend})` : ""); }
-$("#yo").onclick = () => misDatos();
+function pintarYo(){
+  const n = (S.perfil && (S.perfil.nombre || S.perfil.email)) || "", pend = esAdmin() ? (S.equipo || []).filter(x => !x.activo).length : 0;
+  $("#yo").innerHTML = `<span class="yo-ini" aria-hidden="true">${esc((n[0] || "·").toUpperCase())}</span><span class="yo-nom">${esc(n ? n.split(" ")[0] : "Mi cuenta")}</span>${pend ? `<span class="yo-pend" title="Cuentas por habilitar">${pend}</span>` : ""}<span aria-hidden="true">▾</span>`;
+  $("#yo-datos").textContent = "Mis datos" + (pend ? ` · ${pend} por habilitar` : "");
+}
+function menuYo(ver){ $("#yo-menu").hidden = !ver; $("#yo").setAttribute("aria-expanded", ver); }
+$("#yo").onclick = () => menuYo($("#yo-menu").hidden);
+$("#yo-menu").addEventListener("click", e => { if (e.target.closest("button")) menuYo(false); });
+document.addEventListener("click", e => { if (!e.target.closest(".yo-caja")) menuYo(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#yo-menu").hidden) { menuYo(false); $("#yo").focus(); } });
+$("#yo-datos").onclick = () => misDatos();
 
 /* ---------- permisos del usuario ---------- */
 const can = p => !!(S.perfil && S.perfil.activo && (S.perfil.permisos || []).includes(p));
@@ -1026,13 +1093,12 @@ const can = p => !!(S.perfil && S.perfil.activo && (S.perfil.permisos || []).inc
 const cobranzasOn = () => !(S.config && S.config.cobranzas && S.config.cobranzas.visible === false);
 function aplicarPermisos(){
   const v=(sel,ok)=>{ const el=document.querySelector(sel); if(el) el.hidden=!ok; };
-  v('nav.tabs button[data-v="admin"]', esAdmin());
   v('nav.tabs button[data-v="cobranzas"]', can("cobranzas_ver") && cobranzasOn());
   if (S.vista === "cobranzas" && !cobranzasOn()) setTimeout(() => ir("locales"));
   v('#btn-nuevo-presu', can("presupuestos_crear"));
   v('#btn-nueva-res', can("reservar")); v('#btn-nuevo-bol', can("reservar"));
   v('#btn-nuevo-cli', can("clientes_cargar"));
-  v('#btn-admin', esAdmin());
+  v('#btn-admin', esAdmin() && !!S.emp);
 }
 
 /* ---------- proyectos y tipos ---------- */
@@ -1062,28 +1128,45 @@ function calcularPlantas(){
 
 /* ---------- vistas ---------- */
 const VISTAS = ["empresas", "proyectos", "locales", "presupuestos", "reservas", "boletos", "clientes", "cobranzas", "historial", "proyecto", "admin"];
+/* El menú agrupa pantallas: Ventas y Proyecto abren la última que se usó y muestran sus solapas */
+const GRUPOS = { ventas: [["presupuestos", "Presupuestos"], ["reservas", "Reservas"], ["boletos", "Boletos"]], proyecto: [["proyecto", "Datos del proyecto"], ["historial", "Historial"]] };
+const grupoDe = v => Object.keys(GRUPOS).find(g => GRUPOS[g].some(x => x[0] === v)) || "";
+S.ultima = {};
+function renderSub(){
+  const caja = $("#sub-nav"), g = grupoDe(S.vista), foco = caja.contains(document.activeElement); caja.hidden = !g || !S.pid; if (caja.hidden) return;
+  const n = { presupuestos: S.presus.filter(p => estadoPresu(p) === "abierto").length, reservas: S.reservas.filter(r => r.estado === "activa").length };
+  const tit = { presupuestos: "vigentes", reservas: "activas" };
+  caja.setAttribute("aria-label", g === "ventas" ? "Ventas" : "Proyecto");
+  caja.innerHTML = GRUPOS[g].map(([k, t]) => `<button data-v="${k}" aria-pressed="${k === S.vista}">${t}${n[k] ? ` <span class="cta" title="${n[k]} ${tit[k]}">${n[k]}</span>` : ""}</button>`).join("");
+  $("#v-" + S.vista + " .barra").prepend(caja); if (foco) caja.querySelector('[aria-pressed="true"]').focus();
+}
+$("#sub-nav").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) ir(b.dataset.v); });
 function ir(v, pid){
   if (pid !== undefined && pid !== S.pid) { S.pid = pid; S.fPlanta = "todas"; S.fEstado = "todos"; filtrarProyecto(); renderTodo(); }
   if (esSuper() && !S.emp) v = "empresas"; else if (v !== "proyectos" && v !== "admin" && !S.pid) v = "proyectos";
-  const salia = S.vista === "admin" && v !== "admin"; S.vista = v; if (salia && S.pendRef) { S.pendRef = false; cargar(); }
-  VISTAS.forEach(x => { $("#v-" + x).hidden = x !== v; const b = document.querySelector(`nav.tabs button[data-v="${x}"]`); if (b) { if (x === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); } });
+  if (v === "admin" && S.vista !== "admin") S.antes = S.vista;
+  const salia = S.vista === "admin" && v !== "admin"; S.vista = v; const gr = grupoDe(v); if (gr) S.ultima[gr] = v; if (salia && S.pendRef) { S.pendRef = false; cargar(); }
+  VISTAS.forEach(x => { $("#v-" + x).hidden = x !== v; });
+  document.querySelectorAll("nav.tabs button").forEach(b => { if (b.dataset.g ? b.dataset.g === gr : b.dataset.v === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   aplicarPermisos();
-  const enProy = !!S.pid && v !== "proyectos" && v !== "empresas", aEmp = v === "proyectos" && esSuper();
-  $("nav.tabs").hidden = !enProy; $("#volver").hidden = v === "empresas" || (v === "proyectos" && !aEmp); $("#volver").textContent = aEmp ? "← Desarrolladores" : "← Proyectos"; $("#volver").title = aEmp ? "Volver a los desarrolladores" : "Volver a los proyectos"; $("#resumen").hidden = !enProy || !["locales", "presupuestos", "reservas", "boletos"].includes(v);
+  const enProy = !!S.pid && !["proyectos", "empresas", "admin"].includes(v), alProy = v === "admin" && !!S.pid, aEmp = v === "proyectos" && esSuper();
+  $("nav.tabs").hidden = !enProy; $("#volver").hidden = v === "empresas" || (v === "proyectos" && !aEmp); const aDonde = aEmp ? "Desarrolladores" : alProy ? P().nombre : "Proyectos";
+  $("#volver").innerHTML = `← <span>${esc(aDonde)}</span>`; $("#volver").title = "Volver a " + aDonde; $("#volver").setAttribute("aria-label", "Volver a " + aDonde);
   const p = P();
   $("#tit").textContent = enProy && p ? p.nombre : (v === "admin" ? "Administración" : "Gestor de desarrollos");
   $("#sub").textContent = enProy && p ? [TIPOS_PROY[p.tipo], p.localidad].filter(Boolean).join(" · ") : marca().nombre;
-  document.querySelector('nav.tabs button[data-v="locales"]').textContent = plural(unidadLbl());
+  document.querySelector('nav.tabs button[data-v="locales"]').innerHTML = `<span class="largo">${esc(plural(unidadLbl()))}</span><span class="corto">${unidadLbl().length > 7 ? "Unidades" : esc(plural(unidadLbl()))}</span>`;
+  renderSub();
   if (v === "proyecto") renderProyectoTab();
   if (v === "locales" && S.pid) renderTablero(); else { cerrar3D(); document.body.classList.remove("en-render"); }
   if (v === "proyectos") renderProyectos();
-  try { history.replaceState(null, "", enProy ? `#${S.pid}/${v}` : "#"); } catch (e) {}
+  try { history.replaceState(null, "", enProy || alProy ? `#${S.pid}/${v}` : "#"); } catch (e) {}
   window.scrollTo(0, 0);
 }
 const plural = w => /[aeiouáéó]$/i.test(w) ? w + "s" : w + "es";
 function irDesdeHash(){ const m = rutaPedida(); if (m && (S.proyectos || []).some(p => p.id === m[1])) { DESTINO = ""; ir(m[2], m[1]); } else ir(S.pid ? S.vista || "locales" : "proyectos"); }
-document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (b) ir(b.dataset.v); });
-$("#volver").onclick = () => { DESTINO = ""; if (S.vista === "proyectos" && esSuper()) { usarEmpresa(null); return; } S.pid = null; filtrarProyecto(); ir("proyectos"); renderProyectos(); };
+document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ir(b.dataset.v || S.ultima[b.dataset.g] || GRUPOS[b.dataset.g][0][0]); });
+$("#volver").onclick = () => { DESTINO = ""; if (S.vista === "admin" && S.pid) { ir(S.antes && S.antes !== "proyectos" ? S.antes : "locales"); return; } if (S.vista === "proyectos" && esSuper()) { usarEmpresa(null); return; } S.pid = null; filtrarProyecto(); ir("proyectos"); renderProyectos(); };
 
 /* ---------- pantalla de proyectos ---------- */
 function statsProyecto(pid){
@@ -1151,28 +1234,19 @@ $("#ver-archivados").onchange = e => { S.verArchivados = e.target.checked; rende
 $("#proy-buscar").addEventListener("input", renderProyectos);
 $("#proy-buscar").addEventListener("keydown", e => { if (e.key === "Enter") { const b = document.querySelector("#proy-lista .pcard"); if (b && document.querySelectorAll("#proy-lista .pcard").length === 1) b.click(); } });
 
-/* ---------- resumen del proyecto ---------- */
-function renderResumen(){
-  const ls = Object.values(S.locales); const g = { disponible: [], reservado: [], vendido: [], no_disponible: [] };
-  ls.forEach(l => (g[l.estado] || g.no_disponible).push(l));
-  const tot = a => a.reduce((s, l) => s + (precioDe(l) || 0), 0), m2 = a => a.reduce((s, l) => s + (l.m2 || 0), 0);
-  const presVig = S.presus.filter(p => estadoPresu(p) === "abierto").length; const U = plural(unidadLbl());
-  $("#resumen").innerHTML = ls.length ? `
-   <div class="kpi disp"><div class="l">Disponibles</div><div class="n">${g.disponible.length}</div></div>
-   <div class="kpi res"><div class="l">Reservad${/a$/i.test(unidadLbl()) ? "a" : "o"}s</div><div class="n">${g.reservado.length}</div></div>
-   <div class="kpi ven"><div class="l">Vendid${/a$/i.test(unidadLbl()) ? "a" : "o"}s</div><div class="n">${g.vendido.length}</div><div class="s">${ls.length ? Math.round(g.vendido.length / ls.length * 100) : 0}% de ${esc(U.toLowerCase())}</div></div>
-   <div class="kpi"><div class="l">Presupuestos vigentes</div><div class="n">${presVig}</div><div class="s">${S.reservas.filter(r => r.estado === "activa").length} reservas activas</div></div>` : "";
-}
-
 /* ---------- tablero ---------- */
 function renderFiltros(){
-  $("#f-planta").innerHTML = PLANTAS.length > 1 ? [["todas", "Todas"], ...PLANTAS.map(p => [p.k, p.n])].map(([k, n]) => `<button data-k="${esc(k)}" aria-pressed="${S.fPlanta === k}">${esc(n)}</button>`).join("") : "";
-  $("#f-estado").innerHTML = [["todos", "Todos"], ["disponible", "Disponibles"], ["reservado", "Reservados"], ["vendido", "Vendidos"]].map(([k, n]) => `<button data-k="${k}" aria-pressed="${S.fEstado === k}">${n}</button>`).join("");
+  const pl = (P() || {}).plano, ls = Object.values(S.locales), fin = /a$/i.test(unidadLbl()) ? "as" : "os";
+  $("#f-planta").hidden = PLANTAS.length < 2 || (modoActual() === "plano" && !!pl.plantas); $("#f-planta").setAttribute("aria-label", "Filtrar por " + NIV().grupo.toLowerCase());
+  $("#f-planta").innerHTML = `<option value="todas">${esc(NIV().grupo)}: ver todo</option>` + PLANTAS.map(p => `<option value="${esc(p.k)}">${esc(p.n)}</option>`).join(""); $("#f-planta").value = S.fPlanta;
+  const cuenta = k => ls.filter(l => k === "todos" || l.estado === k).length;
+  $("#f-estado").innerHTML = [["todos", "Tod" + fin], ["disponible", "Disponibles"], ["reservado", "Reservad" + fin], ["vendido", "Vendid" + fin], ["no_disponible", "No disponibles"]].filter(([k]) => k !== "no_disponible" || cuenta(k) || S.fEstado === k)
+    .map(([k, n]) => `<button class="${k}" data-k="${k}" aria-pressed="${S.fEstado === k}"><b>${cuenta(k)}</b> ${n}</button>`).join("");
   $("#btn-nueva-unidad").hidden = !can("unidades_crear"); $("#btn-nueva-unidad").textContent = "Nuevo " + unidadLbl().toLowerCase();
   $("#t-unidades").textContent = "Disponibilidad";
 }
-$("#f-planta").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.fPlanta = b.dataset.k; renderFiltros(); renderTablero(); });
-$("#f-estado").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.fEstado = b.dataset.k; renderFiltros(); renderTablero(); });
+$("#f-planta").onchange = e => { S.fPlanta = e.target.value; renderTablero(); };
+$("#f-estado").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.fEstado = b.dataset.k; renderTablero(); $(`#f-estado [data-k="${S.fEstado}"]`).focus(); });
 function datoTile(l){
   const t = (P() || {}).tipo;
   if (t === "edificio") return [l.ambientes ? l.ambientes + " amb" : "", num(l.m2, 2) + " m²"].filter(Boolean).join(" · ");
@@ -2524,7 +2598,7 @@ function renderHist(){
   $("#hist").innerHTML = S.hist.length ? S.hist.map(h=>`<li><time>${fmtF((h.ts||"").slice(0,10))} ${(h.ts||"").slice(11,16)}</time><span>${esc(h.texto)}${h.por?` <span class="muted">· ${esc(String(h.por).split("@")[0])}</span>`:""}</span></li>`).join("") : `<li class="vacio">Todavía no hay movimientos.</li>`;
 }
 
-function renderTodo(){ renderProyectos(); aplicarPermisos(); renderAdmin(); if(!S.pid) return; renderResumen(); renderTablero(); renderPresus(); renderReservas(); renderBoletos(); renderClientes(); renderCobranzas(); renderHist(); }
+function renderTodo(){ renderProyectos(); aplicarPermisos(); renderAdmin(); if(!S.pid) return; renderSub(); renderTablero(); renderPresus(); renderReservas(); renderBoletos(); renderClientes(); renderCobranzas(); renderHist(); }
 /* al recargar, volver al proyecto y la pestaña en que estaba */
 ir("proyectos");
 ponerMarca(); renderFiltros(); iniciarSesion();
