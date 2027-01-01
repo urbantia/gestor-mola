@@ -291,6 +291,14 @@ section.vista{padding-top:16px}
 .clave .ver-clave:not(.on) .raya{display:none}
 .clave input::-ms-reveal{display:none}
 
+/* Aceptación de términos en el ingreso */
+.l-term p{margin:0 0 14px;overflow-wrap:anywhere}
+.login .l-term label{display:flex;align-items:flex-start;gap:10px;margin:0 0 16px;font-size:15px;line-height:1.45;font-weight:400;color:inherit;cursor:pointer}
+.login .l-term input{flex:none;width:20px;height:20px;margin:1px 0 0;padding:0}
+/* Marca de la empresa en su ingreso (sin carpeta propia) */
+.login .marca img.de-empresa{width:auto;max-width:100%;height:96px;object-fit:contain;margin-left:auto;margin-right:auto}
+.login .marca .sin-logo{display:block;margin:0 0 14px;font:700 26px/1.15 var(--f-display);overflow-wrap:anywhere}
+
 </style>
 <style>
 [hidden]{display:none!important}
@@ -575,9 +583,12 @@ a.btn{text-decoration:none;display:inline-block}
     <div data-modo="crear"><label for="l-tel">Teléfono / WhatsApp</label><input id="l-tel" type="tel" autocomplete="tel"></div>
     <div data-modo="entrar crear olvide"><label for="l-mail">Email</label><input id="l-mail" type="email" name="email" autocomplete="username" inputmode="email"></div>
     <div data-modo="entrar crear nueva"><label for="l-pass">Contraseña</label><div class="clave"><input id="l-pass" type="password" name="password" autocomplete="current-password" minlength="6"><button type="button" class="ver-clave" aria-label="Mostrar contraseña" title="Mostrar contraseña"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 4l16 16"/></svg></button></div></div>
+    <div data-modo="terminos" class="l-term"><p id="l-term-t"></p>
+      <label for="l-acepto"><input type="checkbox" id="l-acepto"><span>Leí y acepto los <a href="https://urbantia.com.ar/terminos.html" target="_blank" rel="noopener">Términos y condiciones</a> y la <a href="https://urbantia.com.ar/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> de Urbantia.</span></label></div>
     <button class="prim" id="l-ok" type="submit">Entrar</button>
     <div class="error" id="l-err" role="alert"></div>
     <div class="l-links" data-modo="entrar"><a href="#" data-ir="olvide">Olvidé mi contraseña</a></div>
+    <div class="l-links" data-modo="terminos"><a href="#" id="l-salir">Salir sin aceptar</a></div>
     <div class="l-links" data-modo="crear olvide"><a href="#" data-ir="entrar">Ya tengo cuenta: entrar</a></div>
   </form>
 </div>
@@ -597,9 +608,17 @@ a.btn{text-decoration:none;display:inline-block}
 /* Empresa en uso: cada una con su logo, colores, contacto y numeración. Sin empresa (ingreso o panel de Urbantia) se usa la marca general */
 const LOGO_GENERAL = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ijk5IDk1IDYzMSA1MTYiIHdpZHRoPSI2MzEiIGhlaWdodD0iNTE2IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlVyYmFudGlhIj48ZyB0cmFuc2Zvcm09IiI+PHBhdGggZmlsbD0iI2ZmZmZmZiIgZD0iTTEzOSAzODlMMjkzIDMwOS41VjM0Mi41TDE3NiA0MDIuNVY1NDFIMzE1VjU3MUgxMzlaTTM3MyAyODdMNDE4IDI2MlY1NzFIMzczWk01NTAgMjU5TDY5MCAzMzUuNVY1NzFINjU2VjM1MUw1ODUgMzExLjVWNTcxSDU1MFoiLz48cGF0aCBmaWxsPSIjZjA4MjI4IiBkPSJNMzE1IDI1MEw1MzIgMTM1VjU3MUg0ODhWMTk1LjVMMzU0LjUgMjY3VjU3MUgzMTVaIi8+PC9nPjwvc3ZnPg==", ICONO_GENERAL = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlVyYmFudGlhIj48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzFjMjAyNCIvPjxwYXRoIGZpbGw9IiNmMDgyMjgiIGQ9Ik05IDI1TDM1IDExVjUzSDI4VjIyLjVMMTYgMjlWNTNIOVoiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMzkgMjQuNUw1NyAzNFY1M0g1MVYzNy44TDQ1IDM0LjZWNTNIMzlaIi8+PC9zdmc+", SOPORTE = "hola@urbantia.com.ar";
 /* Ingreso propio de una empresa (por ejemplo /mola): muestra su marca antes de entrar y abre su panel. SITIOS: empresa → carpeta */
-const SITIO = {"id": "60200000-0000-4000-b000-000000000001", "nombre": "Mola Construcciones", "marca": {"logo": "img/icono.png", "papel": "img/logo-papel.png", "color": "#14293b", "acento": "#1f4e79"}, "contacto": {}}, SITIOS = {"60200000-0000-4000-b000-000000000001": "mola", "cb000000-0000-4000-b000-000000000001": "coldwell"}, BASE = SITIO ? "../" : "./";
+let SITIO = {"id": "60200000-0000-4000-b000-000000000001", "nombre": "Mola Construcciones", "marca": {"logo": "img/icono.png", "papel": "img/logo-papel.png", "color": "#14293b", "acento": "#1f4e79"}, "contacto": {}}; const SITIOS = {"60200000-0000-4000-b000-000000000001": "mola", "cb000000-0000-4000-b000-000000000001": "coldwell"}, BASE = SITIO ? "../" : "./";
+/* Las demás empresas entran por /<direccion> sin carpeta propia: Cloudflare sirve esta misma página y la marca sale de la base (supabase/ingresos.sql) */
+const PEDIDA = SITIO ? "" : window.INGRESO || ""; let sitioListo = null;
+const prepararSitio = () => sitioListo = sitioListo || (async () => {
+  if (!PEDIDA) return; const r = await Promise.race([sb.rpc("ingreso_empresa", { p_direccion: PEDIDA }), new Promise(ok => setTimeout(ok, 6000, {}))]).catch(() => ({})); if (!r.data) return;
+  SITIO = r.data; ponerMarca(); const m = SITIO.marca || {}, u = imgOk(m.papel) || imgOk(m.logo), caja = $("#login .marca"), t = document.createElement(u ? "img" : "b"); caja.querySelector("img").remove();
+  if (u) { t.src = u; t.alt = SITIO.nombre; t.className = "de-empresa"; } else { t.textContent = SITIO.nombre; t.className = "sin-logo"; } caja.prepend(t);
+})();
 const urlBase = () => new URL(BASE, location.origin + location.pathname).href;
-const linkIngreso = () => urlBase() + (SITIOS[S.emp] ? SITIOS[S.emp] + "/" : "");
+/* En github.io no hay direcciones por empresa, salvo las que tienen carpeta */
+const linkIngreso = (e = EMP()) => urlBase() + (e && SITIOS[e.id] ? SITIOS[e.id] + "/" : e && e.direccion && !/\.github\.io$/.test(location.hostname) ? e.direccion : "");
 const EMP = () => (S.empresas || []).find(e => e.id === S.emp) || null;
 const colorOk = (c, d) => /^#[0-9a-f]{6}$/i.test(c || "") ? c : d;
 const imgOk = u => /^(data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+|img\/[\w.-]+)$/.test(u || "") ? (u.startsWith("img/") ? BASE + u : u) : "";
@@ -675,10 +694,13 @@ function modoLogin(m, msg){
   S.modoLogin = m; verClave($("#l-pass").closest(".clave"), false);
   document.querySelectorAll("#f-login [data-modo]").forEach(el => el.hidden = !el.dataset.modo.split(" ").includes(m));
   $("#l-pass").autocomplete = m==="entrar" ? "current-password" : "new-password";
-  $("#l-ok").textContent = {entrar:"Entrar", crear:"Crear mi cuenta", olvide:"Enviarme el link", nueva:"Guardar contraseña"}[m];
+  $("#l-ok").textContent = {entrar:"Entrar", crear:"Crear mi cuenta", olvide:"Enviarme el link", nueva:"Guardar contraseña", terminos:"Aceptar y continuar"}[m];
   $("#l-err").textContent = msg || ""; $("#l-err").className = "error";
 }
 function mostrarLogin(msg, modo){ $("#login").hidden = false; modoLogin(modo || S.modoLogin || "entrar", msg); setTimeout(()=>($("#l-mail").value ? $("#l-pass") : $("#l-mail")).focus(), 50); }
+/* Términos: se piden en el primer ingreso y cada vez que hay una versión nueva. Queda registrado en la base (supabase/terminos.sql) */
+function pedirTerminos(version){ $("#login").hidden = false; modoLogin("terminos"); S.terminos = version; $("#l-acepto").checked = false; $("#l-term-t").textContent = `Entraste como ${S.perfil.email}. Antes de seguir, leé y aceptá las condiciones de uso.`; setTimeout(() => $("#l-acepto").focus(), 50); }
+$("#l-salir").onclick = e => { e.preventDefault(); $("#salir").click(); };
 function avisoLogin(t){ $("#l-err").textContent = t; $("#l-err").className = "ok-msg"; }
 $("#f-login").addEventListener("click", e => { const b = e.target.closest("[data-ir]"); if (b){ e.preventDefault(); modoLogin(b.dataset.ir); } });
 $("#f-login").addEventListener("submit", async e => {
@@ -696,6 +718,11 @@ $("#f-login").addEventListener("submit", async e => {
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) throw error;
       modoLogin("entrar"); avisoLogin("Si el email está registrado, te llega un link para elegir una contraseña nueva. Si no llega, pedile a un administrador una contraseña temporal.");
     } else if (m === "nueva") { const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error; $("#login").hidden = true; toast("Contraseña cambiada"); iniciarSesion(); }
+    else if (m === "terminos") {
+      if (!$("#l-acepto").checked) throw new Error("Para seguir, marcá la casilla.");
+      const { error } = await sb.rpc("aceptar_terminos", { p_version: S.terminos }); if (error) throw error;
+      modoLogin("entrar"); await iniciarSesion();
+    }
   } catch (err) { $("#l-err").className = "error"; $("#l-err").textContent = errTxt(err); }
   b.disabled = false;
 });
@@ -804,7 +831,7 @@ $("#emp-nueva").addEventListener("submit", async ev => { ev.preventDefault(); co
   try {
     const ya = await sb.from("perfiles").select("id").eq("email", u.email); if (ya.error) throw ya.error;
     if (ya.data.length) throw Object.assign(new Error("Ya existe una cuenta con ese email. Usá otro."), { campo: "#en-umail" });
-    if (!ALTA) { const r = await OPS.guardarEmpresa(null, { nombre, prefijo, contacto: { email, telefono: v("#en-tel") } }); ALTA = { id: r.id, nombre }; $("#en-emp").disabled = true; }
+    if (!ALTA) { const r = await OPS.guardarEmpresa(null, { nombre, prefijo, contacto: { email, telefono: v("#en-tel") } }); ALTA = { id: r.id, nombre, direccion: r.direccion }; $("#en-emp").disabled = true; }
     const rol = await sb.from("perfiles_acceso").select("id").eq("empresa_id", ALTA.id).eq("nombre", "Administrador"); if (rol.error) throw rol.error;
     if (!rol.data.length) throw new Error("No se encontró el rol Administrador");
     const { error } = await sb.functions.invoke("crear-usuario", { body: { ...u, acceso_id: rol.data[0].id, empresa_id: ALTA.id } });
@@ -815,7 +842,7 @@ $("#emp-nueva").addEventListener("submit", async ev => { ev.preventDefault(); co
     avisoAlta((ALTA ? `${ALTA.nombre} ya quedó creada, pero falta su administrador. ` : "") + errTxt(e), e.campo); if (ALTA) cargar(); return;
   }
   if (S.uid !== uid) return;
-  const { id, nombre: emp } = ALTA, txt = `Hola ${u.nombre.split(" ")[0]}, ya está listo el gestor de ${emp}.\n${urlBase()}\nEmail: ${u.email}\nContraseña temporal: ${u.clave}\nCuando entres, cambiala desde “Mis datos”. Los usuarios de tu equipo los creás en “Administración”.`;
+  const { id, nombre: emp } = ALTA, ingreso = linkIngreso(ALTA), txt = `Hola ${u.nombre.split(" ")[0]}, ya está listo el gestor de ${emp}.\n${ingreso}\nEmail: ${u.email}\nContraseña temporal: ${u.clave}\nCuando entres, cambiala desde “Mis datos”. Los usuarios de tu equipo los creás en “Administración”.`;
   limpiarAlta(); toast("Desarrollador creado");
   $("#en-listo").innerHTML = `<div class="acc-card en-ok"><h3>${esc(emp)} ya puede entrar</h3><p>Mandale estos datos a <b>${esc(u.nombre)}</b>. Copialos ahora: la contraseña no se vuelve a mostrar.</p><textarea rows="6" readonly aria-label="Datos de acceso">${esc(txt)}</textarea><div class="acc-cab" style="margin-top:8px"><button type="button" class="prim" data-a="copiar">Copiar datos de acceso</button><button type="button" data-a="marca">Cargar su logo y colores</button></div></div>`;
   $("#en-listo [data-a=copiar]").onclick = async () => { try { await navigator.clipboard.writeText(txt); toast("Datos copiados"); } catch (_) { $("#en-listo textarea").select(); toast("Copiá el texto seleccionado"); } };
@@ -878,7 +905,7 @@ function suscribir(){
 const aNull = v => v === "" || v == null || Number.isNaN(v) ? "" : v;
 const suya = () => ({ empresa_id: S.emp });
 const OPS = {
-  async guardarEmpresa(id, campos){ const q = id ? sb.from("empresas").update(campos).eq("id", id).select().single() : sb.from("empresas").insert(campos).select().single(); const { data, error } = await q; if (error) throw error; return { id: data.id }; },
+  async guardarEmpresa(id, campos){ const q = id ? sb.from("empresas").update(campos).eq("id", id).select().single() : sb.from("empresas").insert(campos).select().single(); const { data, error } = await q; if (error) throw error; return { id: data.id, direccion: data.direccion }; },
   /* Espacio público: primero los emprendimientos y al final la empresa, para que no quede visible a medio guardar */
   async guardarEspacio(emp, publico, proys){ for (const [id, c] of proys) { const { error } = await sb.from("proyectos").update(c).eq("id", id).select().single(); if (error) throw error; }
     const { error } = await sb.from("empresas").update({ publico }).eq("id", emp).select().single(); if (error) throw error;
@@ -927,7 +954,7 @@ async function guardar(fn, args, msg, boton){
   finally { document.body.classList.remove("cargando"); }
 }
 $("#btn-act").onclick = () => { conn("Actualizando…"); cargar(); };
-setInterval(() => { if (S.uid && !document.hidden && $("#drawer").hidden && $("#presu-editor").hidden && $("#gen").hidden && S.vista !== "admin") cargar(); }, 120000);
+setInterval(() => { if (S.uid && !document.hidden && $("#login").hidden && $("#drawer").hidden && $("#presu-editor").hidden && $("#gen").hidden && S.vista !== "admin") cargar(); }, 120000);
 
 /* Sesión */
 /* Una sola a la vez: el arranque y el aviso de Supabase pueden llegar juntos. DESTINO guarda la pantalla pedida hasta poder abrirla */
@@ -935,6 +962,7 @@ const RUTA = /^#([0-9a-f-]{36})\/(\w+)$/; let DESTINO = location.hash, ingresand
 const rutaPedida = () => location.hash.match(RUTA) || DESTINO.match(RUTA);
 function iniciarSesion(){ return ingresando = ingresando || abrirSesion().finally(() => { ingresando = null; }); }
 async function abrirSesion(){
+  await prepararSitio();
   const { data } = await sb.auth.getSession(); const s = data && data.session;
   if (!s) { S.uid = null; mostrarLogin(); conn("Entrá con tu email y contraseña."); return; }
   S.uid = s.user.id;
@@ -942,6 +970,9 @@ async function abrirSesion(){
   S.perfil = yo || { nombre: "", email: s.user.email, telefono: "", activo: false, rol: "agente" };
   if (yo && s.user.email && yo.email !== s.user.email) { S.perfil.email = s.user.email; sb.from("perfiles").update({ email: s.user.email }).eq("id", S.uid).then(() => {}); }
   pintarYo();
+  /* PGRST202: la base todavía no tiene la función, no se pide nada */
+  const te = await sb.rpc("terminos_pendientes"); if (te.error && te.error.code !== "PGRST202") { S.uid = null; mostrarLogin(errTxt(te.error), "entrar"); return; }
+  if (te.data) { pedirTerminos(te.data); conn("Falta aceptar los términos."); return; }
   if (esSuper()) { S.perfil.permisos = PERMISOS.map(p => p[0]); S.emp = sessionStorage.getItem("gestor-empresa") || (SITIO && SITIO.id) || null; const m = rutaPedida();
     if (m) { const r = await sb.from("proyectos").select("empresa_id").eq("id", m[1]).maybeSingle(); if (r.data) S.emp = r.data.empresa_id; } }
   else if (!S.perfil.activo || !S.perfil.acceso_id) {
@@ -1733,8 +1764,9 @@ function editorProyecto(id){
       <label for="pf-ban">Lugar de firma del boleto</label><input id="pf-ban" value="${esc(d.banco || "")}">
       <div class="dos"><div><label for="pf-mres">Reserva USD</label><input id="pf-mres" type="number" value="${esc(d.montoReserva || "")}"></div><div><label for="pf-dias">Días para el boleto</label><input id="pf-dias" type="number" value="${esc(d.diasBoleto || "")}"></div></div>
       <div class="tres"><div><label for="pf-vfir">Firma por la vendedora</label><input id="pf-vfir" value="${esc(d.vendFirmante || "")}"></div><div><label for="pf-vdni">Su DNI</label><input id="pf-vdni" value="${esc(d.vendDni || "")}"></div><div><label for="pf-vcar">Carácter</label><input id="pf-vcar" value="${esc(d.vendCaracter || "")}" placeholder="Apoderado, presidente…"></div></div>
-      <div class="dos"><div><label for="pf-cnom">Corredor público</label><input id="pf-cnom" value="${esc(d.corrNombre || "")}"></div><div><label for="pf-cmat">Matrícula</label><input id="pf-cmat" value="${esc(d.corrMat || "")}"></div></div>
-      <div class="dos"><div><label for="pf-cinm">Inmobiliaria del corredor</label><input id="pf-cinm" value="${esc(d.corrInmob || "")}"></div><div><label for="pf-cofi">Oficina (dirección)</label><input id="pf-cofi" value="${esc(d.corrOfi || "")}"></div></div>
+      <label class="chk-in" style="display:flex;margin-top:10px"><input type="checkbox" id="pf-corr" ${d.sinCorredor ? "" : "checked"}> Las ventas llevan corredor público (se puede cambiar en cada reserva o boleto)</label>
+      <div id="pf-corrcaja" ${d.sinCorredor ? "hidden" : ""}><div class="dos"><div><label for="pf-cnom">Corredor público</label><input id="pf-cnom" value="${esc(d.corrNombre || "")}"></div><div><label for="pf-cmat">Matrícula</label><input id="pf-cmat" value="${esc(d.corrMat || "")}"></div></div>
+      <div class="dos"><div><label for="pf-cinm">Inmobiliaria del corredor</label><input id="pf-cinm" value="${esc(d.corrInmob || "")}"></div><div><label for="pf-cofi">Oficina (dirección)</label><input id="pf-cofi" value="${esc(d.corrOfi || "")}"></div></div></div>
       <label for="pf-cat">Nomenclatura catastral y partida</label><textarea id="pf-cat" rows="2">${esc(d.catastro || "")}</textarea>
       <label for="pf-titu">Título de la vendedora (escritura, fecha y escribano)</label><textarea id="pf-titu" rows="2">${esc(d.titulo || "")}</textarea>
       <label for="pf-jur">Tribunales de</label><input id="pf-jur" value="${esc(d.jurisdiccion || "")}" placeholder="San Isidro">
@@ -1744,6 +1776,7 @@ function editorProyecto(id){
     <div id="pf-borrar-caja"></div></div>`;
   if (cont) cont.innerHTML = html; else abrirDrawer(html, "min(720px,100%)");
   const sel = $("#pf-tipo"); sel.onchange = () => { const n = NIVELES_DEF[sel.value]; $("#pf-g").value = n.grupo; $("#pf-s").value = n.subgrupo; $("#pf-u").value = n.unidad; };
+  $("#pf-corr").onchange = e => { $("#pf-corrcaja").hidden = !e.target.checked; };
   const x = $("#pf-x"); if (x) x.onclick = cerrarDrawer;
   const ba = $("#pf-archivar");
   if (ba) ba.onclick = async e => {
@@ -1772,7 +1805,7 @@ function editorProyecto(id){
     const campos = { nombre: v("#pf-nom"), tipo: v("#pf-tipo"), direccion: v("#pf-dir"), localidad: v("#pf-loc"), desarrolladora: v("#pf-des"), descripcion: v("#pf-desc"), estado: v("#pf-est"),
       niveles: { ...(p.niveles || {}), grupo: v("#pf-g") || "Sector", subgrupo: v("#pf-s") || "Grupo", unidad: v("#pf-u") || "Unidad" },
       cond: { anticipoPct: +v("#pf-ant") || 0, cuotas: +v("#pf-cuo") || 0, honorariosPct: +v("#pf-hon") || 0, certificacionArs: +v("#pf-cert") || 0, vigenciaDias: +v("#pf-vig") || 30, cocheraNombre: v("#pf-cochn"), cocheraPrecio: +v("#pf-cochp") || 0 },
-      doc: { ...(p.doc || {}), fideicomiso: v("#pf-fid"), cuit: v("#pf-cuit"), emprendimiento: v("#pf-emp"), ubicacion: v("#pf-ubi"), escribano: v("#pf-esc"), banco: v("#pf-ban"), domicilioVendedora: v("#pf-domv"), montoReserva: +v("#pf-mres") || 0, diasBoleto: +v("#pf-dias") || 0, condicionesReserva: v("#pf-cres"), vendFirmante: v("#pf-vfir"), vendDni: v("#pf-vdni"), vendCaracter: v("#pf-vcar"), corrNombre: v("#pf-cnom"), corrMat: v("#pf-cmat"), corrInmob: v("#pf-cinm"), corrOfi: v("#pf-cofi"), jurisdiccion: v("#pf-jur"), catastro: v("#pf-cat"), titulo: v("#pf-titu") } };
+      doc: { ...(p.doc || {}), fideicomiso: v("#pf-fid"), cuit: v("#pf-cuit"), emprendimiento: v("#pf-emp"), ubicacion: v("#pf-ubi"), escribano: v("#pf-esc"), banco: v("#pf-ban"), domicilioVendedora: v("#pf-domv"), montoReserva: +v("#pf-mres") || 0, diasBoleto: +v("#pf-dias") || 0, condicionesReserva: v("#pf-cres"), vendFirmante: v("#pf-vfir"), vendDni: v("#pf-vdni"), vendCaracter: v("#pf-vcar"), sinCorredor: !$("#pf-corr").checked, corrNombre: v("#pf-cnom"), corrMat: v("#pf-cmat"), corrInmob: v("#pf-cinm"), corrOfi: v("#pf-cofi"), jurisdiccion: v("#pf-jur"), catastro: v("#pf-cat"), titulo: v("#pf-titu") } };
     const r = await guardar("guardarProyecto", [id, campos], id ? "Proyecto guardado" : "Proyecto creado", e.target);
     if (r && !id) { cerrarDrawer(); ir("proyecto", r.id); }
   };
@@ -1894,6 +1927,7 @@ function renderEmpresaAdm(){
   const lg = (k, t, u, fondo) => `<div><label for="ea-${k}">${t}</label><div class="acc-cab"><span class="emp-logo" id="ea-${k}-v" style="background:${fondo}">${u ? `<img src="${esc(u)}" alt="">` : "Sin logo"}</span><label class="btn" for="ea-${k}">Elegir imagen</label><input id="ea-${k}" type="file" accept="image/png,image/jpeg,image/webp" hidden></div></div>`;
   caja.innerHTML = `<div class="acc-card">
     ${sup ? `<div class="dos"><div><label for="ea-nom">Nombre</label><input id="ea-nom" maxlength="80" value="${esc(e.nombre)}"></div><div><label for="ea-pre">Letras para numerar presupuestos</label><input id="ea-pre" maxlength="5" value="${esc(e.prefijo)}"></div></div>` : `<b>${esc(e.nombre)}</b>`}
+    ${NUBE ? `<p class="muted" style="margin:8px 0">Ingreso de tu equipo: <a href="${esc(linkIngreso(e))}" target="_blank" rel="noopener">${esc(linkIngreso(e).replace(/^https?:\/\//, ""))}</a></p>` : ""}
     <div class="dos"><div><label for="ea-mail">Email de contacto (sale en presupuestos y WhatsApp)</label><input id="ea-mail" type="email" value="${esc(m.email)}"></div><div><label for="ea-tel">Teléfono de la empresa</label><input id="ea-tel" type="tel" value="${esc(m.telefono)}"></div></div>
     <div class="dos">${lg("logo", "Logo para la pantalla", imgOk((e.marca || {}).logo), m.color)}${lg("papel", "Logo para documentos (fondo blanco)", m.papel, "#ffffff")}</div>
     <div class="dos"><div><label for="ea-col">Color de la barra</label><input id="ea-col" type="color" value="${m.color}"></div><div><label for="ea-ace">Color de los botones</label><input id="ea-ace" type="color" value="${m.acento}"></div></div>
@@ -2493,7 +2527,9 @@ const m2txt = n => Number(n||0).toLocaleString("es-AR",{minimumFractionDigits:2,
 /* Reserva de compra con corredor público, ad referéndum de la vendedora: adaptada del modelo de boleto + escritura (detalle en LEEME).
    Cambios para obra propia: vende una empresa (firma su representante), puede haber varios oferentes y unidades, y el saldo puede ir en cuotas.
    Texto modelo: lo tiene que revisar el escribano o abogado de la empresa antes de usarlo. */
-const OPC_RES = () => { const D = (P() || {}).doc || {}; return { medio: "en efectivo", refuerzo: true, refMonto: "", refHoras: 48, medioSaldo: "en efectivo", validez: 3, escrituraDias: 30, vendFirmante: D.vendFirmante || "", vendDni: D.vendDni || "", vendCaracter: D.vendCaracter || "",
+/* conCorredor: si vende el equipo propio de la desarrolladora no hay corredor ni honorarios. Las operaciones guardadas antes de este tilde llevaban corredor */
+const conCorr = (doc, nuevo) => doc && doc.conCorredor != null ? !!doc.conCorredor : nuevo ? !((P() || {}).doc || {}).sinCorredor : true;
+const OPC_RES = () => { const D = (P() || {}).doc || {}; return { conCorredor: !D.sinCorredor, medio: "en efectivo", refuerzo: true, refMonto: "", refHoras: 48, medioSaldo: "en efectivo", validez: 3, escrituraDias: 30, vendFirmante: D.vendFirmante || "", vendDni: D.vendDni || "", vendCaracter: D.vendCaracter || "",
   corrInmob: D.corrInmob || "", corrNombre: D.corrNombre || "", corrMat: D.corrMat || "", corrOfi: D.corrOfi || "", honOf: +S.cond.honorariosPct || "", honProp: "", escDesigna: "OFERENTE", altBonos: true, billetes: false, docMunicipal: true, comisionPen: true, estadoActual: false, jurisdiccion: D.jurisdiccion || "" }; };
 const ORDINAL = ["PRIMERO", "SEGUNDO", "TERCERO", "CUARTO", "QUINTO", "SEXTO", "SÉPTIMO", "OCTAVO", "NOVENO", "DÉCIMO", "DÉCIMO PRIMERO", "DÉCIMO SEGUNDO", "DÉCIMO TERCERO"];
 const DOCU = (() => {
@@ -2510,7 +2546,7 @@ function docReservaHTML(R){
   const unidad = l => `${esc(unidadLbl().toLowerCase())} <b>${esc(l.codigo)}</b> (${esc(ubicTxt(l))}${l.ambientes ? `, ${l.ambientes} ambiente${l.ambientes > 1 ? "s" : ""}` : ""}${l.orientacion ? `, ${esc(l.orientacion.toLowerCase())}` : ""}, ${m2txt(l.m2)} m² totales)`;
   const inmueble = (ls.map(unidad).join("; ") || h("unidad")) + (R.cocheras ? `, con ${R.cocheras} ${R.cocheras > 1 ? "unidades" : "unidad"} de ${esc(cocheraCfg().nombre.toLowerCase())}` : "") + `, del ${edificio}`;
   const oferente = cs.map(c => `${v(c.nombre && c.nombre.toUpperCase(), "NOMBRE Y APELLIDO")}, ${esc(c.tipoDoc || "D.N.I.")} N° ${v(c.doc, "número")}, de estado civil ${v(c.estadoCivil, "estado civil")}, con domicilio en ${v(c.domicilio, "domicilio")}${c.email ? `, y domicilio electrónico ${v(c.email)}` : ""}`).join("; y ");
-  const ref = O.refuerzo, entregado = R.monto + (ref ? +O.refMonto || 0 : 0), sumas = ref ? "las sumas entregadas en concepto de reserva y refuerzo" : "la suma entregada en este acto", imputa = `Las sumas entregadas en concepto de reserva${ref ? " y refuerzo" : ""} se imputarán a cuenta de`;
+  const cc = O.conCorredor, ref = O.refuerzo, entregado = R.monto + (ref ? +O.refMonto || 0 : 0), sumas = ref ? "las sumas entregadas en concepto de reserva y refuerzo" : "la suma entregada en este acto", imputa = `Las sumas entregadas en concepto de reserva${ref ? " y refuerzo" : ""} se imputarán a cuenta de`;
   const contado = !R.anticipo, saldo = Math.max(0, R.precio - (contado ? (R.cuotas > 0 ? 0 : entregado) : R.anticipo)), cuo = R.cuotas > 0 && saldo > 0, escr = "la Escritura Traslativa de Dominio y entrega de posesión (en adelante “la ESCRITURA”)";
   const pago = `<p>El precio total, único y definitivo se fija en la suma de ${plata(R.precio)}, pagadero de la siguiente forma:</p><ul>
 <li>${contado ? `El boleto de compraventa deberá firmarse dentro de los ${dias(R.dias)} días corridos desde la aceptación de la presente. ${imputa} precio.` : `La suma de ${plata(R.anticipo)} a la firma del boleto de compraventa, a cuenta de precio y como principio de ejecución, que deberá firmarse dentro de los ${dias(R.dias)} días corridos desde la aceptación de la presente. ${imputa} este importe.`}</li>
@@ -2521,17 +2557,17 @@ function docReservaHTML(R){
 <p>Habida cuenta que constituye una condición esencial el pago del precio en dólares billete estadounidenses, la parte OFERENTE no podrá acogerse a la teoría de la imprevisión (art. 1091 del Código Civil y Comercial de la Nación), declarando poseer la cantidad de dólares billete estadounidenses necesaria para satisfacer la suma que queda adeudando hasta la escritura traslativa de dominio, y que sólo se liberará entregando la moneda pactada (arts. 765 y 766 del Código Civil y Comercial de la Nación, según DNU 70/2023).${O.altBonos ? " No obstante, para el caso de una eventual restricción jurídica a la libre adquisición o entrega de dólares billete estadounidenses en nuestro país, y si la parte OFERENTE no quisiera o pudiera entregar tales dólares billete estadounidenses que manifiesta tener en su poder, el saldo de precio adeudado a ese momento se abonará con la cantidad de pesos, moneda argentina, suficiente para adquirir en el mercado interno títulos o bonos que coticen en el exterior, a ser elegidos por el PROPIETARIO, de modo que vendidos en el mercado libre de cambio de Montevideo (República Oriental del Uruguay) o New York (Estados Unidos de América), a criterio del PROPIETARIO, permitan adquirir la misma cantidad de dólares estadounidenses debida, neto de gastos, impuestos y comisiones." : ""}</p>
 ${O.billetes ? "<p>Los pagos en efectivo se realizarán en dólares billete en buen estado, sin roturas, escrituras ni marcas, de denominación USD 100 y de serie emitida a partir del año 1996.</p>" : ""}`;
   const cl = [["PRECIO Y FORMA DE PAGO", pago],
-    ["VALIDEZ", `<p>Se deja expresa constancia de que esta RESERVA se constituye “AD REFERENDUM” de la aprobación del PROPIETARIO, quien deberá prestar su conformidad dentro de los ${dias(O.validez)} días corridos a partir de la fecha, es decir, hasta las 18:00 hs del día ${vto ? larga(vto) : h("fecha")}. Si el PROPIETARIO no conformase la RESERVA firmando la presente en el plazo establecido y/o hubiese un impedimento legal para llevar a cabo la operación, el corredor reintegrará al OFERENTE el valor recibido, sin indemnización de ninguna naturaleza.</p>`],
+    ["VALIDEZ", `<p>Se deja expresa constancia de que esta RESERVA se constituye “AD REFERENDUM” de la aprobación del PROPIETARIO, quien deberá prestar su conformidad dentro de los ${dias(O.validez)} días corridos a partir de la fecha, es decir, hasta las 18:00 hs del día ${vto ? larga(vto) : h("fecha")}. Si el PROPIETARIO no conformase la RESERVA firmando la presente en el plazo establecido y/o hubiese un impedimento legal para llevar a cabo la operación, ${cc ? "el corredor" : "el PROPIETARIO"} reintegrará al OFERENTE el valor recibido, sin indemnización de ninguna naturaleza.</p>`],
     ["FECHA Y LUGAR DE FIRMA", `<p>El boleto de compraventa será firmado ${D.banco ? `en ${esc(D.banco)}` : "en la fecha y lugar que designe el OFERENTE"}, y la escritura será firmada en el lugar que designe el ${O.escDesigna}, siempre dentro de los plazos convenidos anteriormente. Se hace constar que cualquier demora que se produzca por atrasos de los organismos administrativos no implicará incumplimiento imputable a ninguna de las partes.</p>`],
     ["ACEPTACIÓN DE LA OFERTA POR EL PROPIETARIO", "<p>El PROPIETARIO presta su expresa e incondicionada conformidad y aceptación respecto de la OFERTA de compra efectuada por el OFERENTE, asumiendo los derechos y obligaciones emergentes del presente documento y de la ley respecto de la parte VENDEDORA, y se compromete a retirar la propiedad del mercado y a no continuar publicitándola.</p>"],
     ["INCUMPLIMIENTO DE LAS PARTES", `<p>Si el PROPIETARIO aceptara esta oferta en el plazo convenido y el OFERENTE no se presentase a firmar el boleto de compraventa en las condiciones detalladas y dentro del plazo convenido, perderá ${sumas} a favor del PROPIETARIO por los gastos incurridos y por la indisponibilidad del bien, quedando como única y total indemnización.</p>
-<p>Mientras que, si el PROPIETARIO fuese quien no se presentase a la firma del boleto de compraventa en el plazo convenido y en las condiciones pactadas en la presente, el importe recibido por el corredor será reintegrado al OFERENTE, obligándose el PROPIETARIO a indemnizarlo con igual suma, dentro del curso de los cinco (5) días corridos de producido el incumplimiento, sin necesidad de interpelación judicial o extrajudicial alguna, quedando constituida la mora por el mero vencimiento del plazo.</p>
-${O.comisionPen ? `<p>En cualquiera de los supuestos previstos en esta cláusula, la parte que perciba las sumas entregadas en concepto de reserva${ref ? " y refuerzo" : ""}, o la indemnización equivalente, como consecuencia del incumplimiento de la otra, deberá abonar al corredor inmobiliario interviniente, ${corredor}, una suma equivalente a los honorarios que dicha parte hubiera debido abonarle de haberse concretado la operación, dentro de los cinco (5) días corridos de percibidas dichas sumas.</p>` : ""}`],
-    ["ACEPTACIÓN DE LA OFERTA", `<p>La presente reserva de compra se realiza “AD REFERENDUM” de la aprobación del PROPIETARIO; por lo tanto, está condicionada a la aceptación de este, teniendo en tal caso carácter definitivo cuando el PROPIETARIO preste su total conformidad, para lo cual bastará con la simple inserción de su firma al pie del ejemplar que tenga en su poder el agente inmobiliario interviniente. El OFERENTE queda obligado a comparecer personalmente en la oficina del corredor interviniente, sita en ${v(O.corrOfi, "domicilio de la oficina")}, el día del vencimiento de la presente reserva (o el primer día hábil subsiguiente si este fuere inhábil), en el horario de 9 a 18 hs, a notificarse de la aceptación o no aceptación de la reserva por parte del PROPIETARIO. En caso de incomparecencia, se lo tendrá automáticamente por notificado. Cumplido lo anterior, ambas partes quedan comprometidas a firmar el boleto de compraventa, sujetándose a los términos y condiciones detallados en la presente reserva.</p>`],
+<p>Mientras que, si el PROPIETARIO fuese quien no se presentase a la firma del boleto de compraventa en el plazo convenido y en las condiciones pactadas en la presente, el importe recibido${cc ? " por el corredor" : ""} será reintegrado al OFERENTE, obligándose el PROPIETARIO a indemnizarlo con igual suma, dentro del curso de los cinco (5) días corridos de producido el incumplimiento, sin necesidad de interpelación judicial o extrajudicial alguna, quedando constituida la mora por el mero vencimiento del plazo.</p>
+${cc && O.comisionPen ? `<p>En cualquiera de los supuestos previstos en esta cláusula, la parte que perciba las sumas entregadas en concepto de reserva${ref ? " y refuerzo" : ""}, o la indemnización equivalente, como consecuencia del incumplimiento de la otra, deberá abonar al corredor inmobiliario interviniente, ${corredor}, una suma equivalente a los honorarios que dicha parte hubiera debido abonarle de haberse concretado la operación, dentro de los cinco (5) días corridos de percibidas dichas sumas.</p>` : ""}`],
+    ["ACEPTACIÓN DE LA OFERTA", `<p>La presente reserva de compra se realiza “AD REFERENDUM” de la aprobación del PROPIETARIO; por lo tanto, está condicionada a la aceptación de este, teniendo en tal caso carácter definitivo cuando el PROPIETARIO preste su total conformidad, para lo cual bastará con la simple inserción de su firma al pie del ejemplar ${cc ? "que tenga en su poder el agente inmobiliario interviniente" : "que quede en su poder"}. El OFERENTE queda obligado a comparecer personalmente en ${cc ? `la oficina del corredor interviniente, sita en ${v(O.corrOfi, "domicilio de la oficina")}` : `el domicilio del PROPIETARIO, sito en ${fijo(D.domicilioVendedora, "domicilio de la vendedora")}`}, el día del vencimiento de la presente reserva (o el primer día hábil subsiguiente si este fuere inhábil), en el horario de 9 a 18 hs, a notificarse de la aceptación o no aceptación de la reserva por parte del PROPIETARIO. En caso de incomparecencia, se lo tendrá automáticamente por notificado. Cumplido lo anterior, ambas partes quedan comprometidas a firmar el boleto de compraventa, sujetándose a los términos y condiciones detallados en la presente reserva.</p>`],
     ["ENTREGA", `<p>Esta venta se efectúa en base a títulos perfectos, libre de todo gravamen, embargos e inhibiciones, y con todos los impuestos, tasas, servicios y expensas pagos hasta el día de la firma de la escritura traslativa de dominio. El inmueble se entregará desocupado, libre de inquilinos, ocupantes y/o intrusos${O.estadoActual ? ", en el estado en que se encuentra, que el OFERENTE declara conocer y aceptar" : ""}.</p>`],
     O.docMunicipal && ["DOCUMENTACIÓN MUNICIPAL", "<p>Es responsabilidad del PROPIETARIO presentar la documentación que acredite el final de obra del inmueble o, en su defecto, el detalle del trámite iniciado ante la municipalidad correspondiente, así como la totalidad de los planos aprobados.</p>"],
     ["ESCRIBANO Y GASTOS", `<p>El escribano será designado por el ${O.escDesigna}${D.escribano ? `, proponiéndose a ${esc(D.escribano)}` : ""}. Los gastos de escrituración serán soportados por las partes de acuerdo con los usos y costumbres notariales y la ley.</p>`],
-    ["SERVICIOS INMOBILIARIOS", `<p>El OFERENTE abonará al corredor inmobiliario ${corredor}, en concepto de honorarios, diligenciamiento y gastos pactados, el ${v(O.honOf && num(O.honOf, 2), "__")}% más IVA del precio total, sólo en el caso de concretarse la operación, en el acto de la firma del boleto de compraventa; y el PROPIETARIO abonará al corredor inmobiliario ${O.honProp ? `el ${v(num(O.honProp, 2))}% más IVA del precio total` : "el porcentaje aceptado en la autorización de venta firmada oportunamente"}.</p>`],
+    cc && ["SERVICIOS INMOBILIARIOS", `<p>El OFERENTE abonará al corredor inmobiliario ${corredor}, en concepto de honorarios, diligenciamiento y gastos pactados, el ${v(O.honOf && num(O.honOf, 2), "__")}% más IVA del precio total, sólo en el caso de concretarse la operación, en el acto de la firma del boleto de compraventa; y el PROPIETARIO abonará al corredor inmobiliario ${O.honProp ? `el ${v(num(O.honProp, 2))}% más IVA del precio total` : "el porcentaje aceptado en la autorización de venta firmada oportunamente"}.</p>`],
     ref && ["REFUERZO", `<p>En el caso de ser aceptada y conformada la presente reserva por el PROPIETARIO, el OFERENTE deberá realizar un refuerzo de ${plata(+O.refMonto || 0)}, consolidando la operación en curso, dentro de las ${v(O.refHoras, "__")} hs de conformada la misma. Dicho refuerzo se sumará al monto entregado en el día de la fecha${O.refMonto && R.monto ? `, por lo que el total entregado será de ${plata(entregado)}` : ""}. Si el OFERENTE no realizara el refuerzo dentro del plazo establecido, se lo tendrá por desistido de la presente oferta sin necesidad de notificación previa.</p>`],
     ["JURISDICCIÓN Y DOMICILIOS", `<p>Las partes constituyen domicilio en los indicados en la presente${cs.some(c => c.email) ? ", y el OFERENTE, además, domicilio electrónico en el correo consignado en el encabezado" : ""}, donde serán válidas todas las notificaciones judiciales y extrajudiciales, y se someten a la jurisdicción de los tribunales ordinarios de ${v(O.jurisdiccion, "departamento judicial")}, con expresa renuncia a cualquier otro fuero o jurisdicción.</p>`]].filter(Boolean);
   const ofs = cs.map(c => firma("OFERENTE", fijo(c.nombre, "nombre"), `${esc(c.tipoDoc || "D.N.I.")} ${fijo(c.doc, "número")}`)), dadoEn = `<p>En ${h("lugar")}, a los ${h("__")} días del mes de ${h("mes")} de 20${h("__")}.</p>`;
@@ -2540,9 +2576,9 @@ ${O.comisionPen ? `<p>En cualquiera de los supuestos previstos en esta cláusula
 <p>En ${fijo((P() || {}).localidad, "localidad")}, ${f ? `${f.getDate() === 1 ? "al primer día" : `a los ${f.getDate()} días`} del mes de ${MESES[f.getMonth()].toLowerCase()} de ${f.getFullYear()}` : `a los ${h("__")} días del mes de ${h("mes")}`}, recibimos “AD REFERENDUM DE LA ACEPTACIÓN DEL PROPIETARIO” de ${oferente} (en adelante${varios ? ", en conjunto," : ""} “EL OFERENTE”), la suma de ${plata(R.monto)}, ${esc(O.medio)}, que entrega${varios ? "n" : ""} en este acto en concepto de reserva (en adelante “LA OFERTA”) de ${ls.length > 1 ? "las siguientes unidades" : "la siguiente unidad"}: ${inmueble} (en adelante “EL INMUEBLE”), de titularidad de ${vendedora}, CUIT ${fijo(D.cuit, "CUIT")} (en adelante “EL PROPIETARIO”). La presente reserva queda sujeta a las siguientes cláusulas:</p>
 ${cl.map((x, i) => `<p class="dh4">${ORDINAL[i]} – ${x[0]}:</p>${x[1]}`).join("\n")}
 ${R.condiciones ? `<p><b>OBSERVACIONES:</b> ${esc(R.condiciones).replace(/\n/g, "<br>")}</p>` : `<p><b>OBSERVACIONES:</b></p><div class="dren"></div><div class="dren"></div>`}
-${R.comparte ? `<p>Interviene en esta operación: ${esc(R.comparte)}.</p>` : ""}
-<div class="dblo"><p>En prueba de conformidad con las condiciones de esta reserva se firman ${dias(cs.length + 2)} ejemplares de un mismo tenor y a un mismo efecto.</p>
-${tabla([...ofs, firma(`P/ ${v(O.corrInmob && O.corrInmob.toUpperCase(), "INMOBILIARIA")}`, fijo(O.corrNombre, "corredor"), `Mat. ${fijo(O.corrMat, "matrícula")}`)])}</div>
+${cc && R.comparte ? `<p>Interviene en esta operación: ${esc(R.comparte)}.</p>` : ""}
+<div class="dblo"><p>En prueba de conformidad con las condiciones de esta reserva se firman ${dias(cs.length + (cc ? 2 : 1))} ejemplares de un mismo tenor y a un mismo efecto.</p>
+${tabla([...ofs, !cc ? firma(`P/ ${vendedora}`, "Recibió la reserva", "Aclaración y D.N.I.") : firma(`P/ ${v(O.corrInmob && O.corrInmob.toUpperCase(), "INMOBILIARIA")}`, fijo(O.corrNombre, "corredor"), `Mat. ${fijo(O.corrMat, "matrícula")}`)])}</div>
 <div class="dblo dsep"><h3 class="dtit">ACEPTACIÓN DE LA OFERTA</h3>
 <p>Presente en este acto, ${v(O.vendFirmante, "NOMBRE DE QUIEN FIRMA")}, D.N.I. N° ${v(O.vendDni, "número")}, en su carácter de ${v(O.vendCaracter, "apoderado / presidente")} de ${vendedora}, CUIT ${fijo(D.cuit, "CUIT")}, con domicilio en ${fijo(D.domicilioVendedora, "domicilio de la vendedora")}, PRESTA SU CONFORMIDAD a la OFERTA efectuada y demás condiciones enunciadas en la misma, que acepta en todos sus términos.</p>
 <p>Declara que su representada es titular del dominio del inmueble, que cuenta con facultades suficientes para este acto, y que no existen inhibiciones, embargos ni impedimento alguno para efectivizar el boleto de compraventa.-</p>
@@ -2625,7 +2661,7 @@ function generadorReserva(base){
   const cond=presu?presu.cond:S.cond;
   const soloDoc=!!base.reserva;
   const g=$("#gen"); g.hidden=false; document.body.style.overflow="hidden";
-  const r=base.reserva||{}, op0={...OPC_RES(),...((r.documento||{}).op||{})};
+  const r=base.reserva||{}, op0={...OPC_RES(),...((r.documento||{}).op||{})}; op0.conCorredor=conCorr((r.documento||{}).op,!soloDoc);
   const {inp1,chk1,sel1}=camposDoc(op0);
   g.innerHTML=`<div class="gbar"><button id="g-x">← Volver</button><h2>${soloDoc?"Documento de reserva":"Crear reserva"}</h2>
     <div class="gacc"><button id="g-imp">Imprimir / PDF</button>${soloDoc?(base.reserva.boleto?`<button id="g-bol">Ver boleto</button>`:base.reserva.estado==="activa"?`<button class="prim" id="g-bol">Hacer boleto</button>`:""):`<button class="prim" id="g-reg">Registrar reserva</button>`}</div></div>
@@ -2648,17 +2684,19 @@ function generadorReserva(base){
       <div class="tres"><div>${inp1("validez","Para aceptar","number")}</div><div><label for="g-dias">Para el boleto</label><input id="g-dias" type="number" value="${esc((((P()||{}).doc||{}).diasBoleto)||15)}"></div><div>${inp1("escrituraDias","Para escriturar","number")}</div></div>
     </fieldset>
     <fieldset><legend>Corredor público</legend>
-      <div class="dos"><div>${inp1("corrNombre","Nombre")}</div><div>${inp1("corrMat","Matrícula")}</div></div>
+      ${chk1("conCorredor","Interviene un corredor público")}
+      <p class="muted" id="g-sincorr" style="font-size:12px">Venta directa: el documento sale sin corredor ni honorarios.</p>
+      <div id="g-corrcaja"><div class="dos"><div>${inp1("corrNombre","Nombre")}</div><div>${inp1("corrMat","Matrícula")}</div></div>
       ${inp1("corrInmob","Inmobiliaria")}${inp1("corrOfi","Oficina (dirección)")}
       <div class="dos"><div>${inp1("honOf","Honorarios comprador % + IVA","number")}</div><div>${inp1("honProp","Honorarios vendedora % + IVA","number","según autorización")}</div></div>
-      <label for="g-comp">Otro colega que interviene (opcional)</label><input id="g-comp">
+      <label for="g-comp">Otro colega que interviene (opcional)</label><input id="g-comp"></div>
     </fieldset>
     <fieldset><legend>Quien firma por la vendedora</legend>
       ${inp1("vendFirmante","Nombre y apellido")}<div class="dos"><div>${inp1("vendDni","DNI")}</div><div>${inp1("vendCaracter","Carácter","text","Apoderado, presidente…")}</div></div>
       <p class="muted" style="font-size:12px">Razón social, CUIT y domicilio se cargan una vez en Proyecto → Datos legales. Ahí también podés dejar fijos el corredor y quien firma.</p>
     </fieldset>
     <details class="fijos"><summary>Cláusulas opcionales</summary>
-      ${chk1("altBonos","Alternativa por bonos si se restringe el dólar")}${chk1("billetes","Billetes de USD 100 en buen estado, serie 1996 o posterior")}${chk1("docMunicipal","La vendedora presenta final de obra y planos aprobados")}${chk1("comisionPen","Quien se queda con la reserva paga los honorarios del corredor")}${chk1("estadoActual","Se entrega en el estado en que se encuentra")}
+      ${chk1("altBonos","Alternativa por bonos si se restringe el dólar")}${chk1("billetes","Billetes de USD 100 en buen estado, serie 1996 o posterior")}${chk1("docMunicipal","La vendedora presenta final de obra y planos aprobados")}<div id="g-penacaja">${chk1("comisionPen","Quien se queda con la reserva paga los honorarios del corredor")}</div>${chk1("estadoActual","Se entrega en el estado en que se encuentra")}
       <div class="dos"><div><label for="g-escDesigna">Escribano lo designa</label>${sel1("escDesigna",[["OFERENTE","El comprador"],["PROPIETARIO","La vendedora"]])}</div><div>${inp1("jurisdiccion","Tribunales de")}</div></div>
     </details>
     <fieldset><legend>Observaciones y fecha</legend>
@@ -2684,7 +2722,7 @@ function generadorReserva(base){
     const anticipo=+$("#g-ant").value||0, cuotas=+$("#g-cuo").value||0, saldo=Math.max(0,precio-anticipo);
     $("#g-lista").textContent=lista?`${locales.some(esEstimado)?"Precio estimado, a confirmar":"Precio de lista"}: ${usd(lista)}${precio&&precio!==lista?` · diferencia ${usd(precio-lista)}`:""}`:"";
     $("#g-saldo").textContent=precio?`Saldo ${usd(saldo)}${cuotas&&saldo?` en ${cuotas} cuotas de ${usd(saldo/cuotas)}`:""}`:"Elegí al menos una unidad.";
-    const comps=leerComps(), op=leerCampos(g); $("#g-refcaja").hidden=!op.refuerzo;
+    const comps=leerComps(), op=leerCampos(g); $("#g-refcaja").hidden=!op.refuerzo; $("#g-corrcaja").hidden=$("#g-penacaja").hidden=!op.conCorredor; $("#g-sincorr").hidden=op.conCorredor;
     return {op,ids,locales,precio,anticipo,cuotas,monto:+$("#g-monto").value||0,compradores:comps,nombre:comps.map(c=>c.nombre).filter(Boolean).join(" y "),
       dias:+$("#g-dias").value||0,cocheras,condiciones:$("#g-cond").value.trim(),comparte:$("#g-comp").value.trim(),fecha:$("#g-fecha").value};
   };
@@ -2746,16 +2784,16 @@ ${!saldo ? "" : n ? `<li>El saldo, o sea la suma de ${plata(saldo)}, ${esc(B.med
 <p>Si la mora fuera de EL COMPRADOR y EL VENDEDOR optara por resolver la compraventa, EL COMPRADOR perderá las sumas entregadas, en concepto de indemnización y como cláusula penal libremente pactada, quedando EL VENDEDOR facultado para disponer del inmueble. Si la mora fuera de EL VENDEDOR y EL COMPRADOR optara por resolver la compraventa, EL VENDEDOR deberá restituir, dentro de los cinco (5) días de notificado, las sumas percibidas con más otra cantidad igual, en concepto de indemnización y como cláusula penal.</p>
 ${B.multaDiaria ? `<p>Si se optara por exigir el cumplimiento, la parte morosa abonará a la otra la suma de ${plata(B.multaDiaria)} por cada día de demora en cumplir la prestación a su cargo.</p>` : ""}`],
     ["FALLECIMIENTO", "<p>Si falleciera EL COMPRADOR antes de la escritura, sus herederos deberán unificar personería dentro de los sesenta (60) días de abierta la sucesión, y quedarán obligados al cumplimiento de todas las cláusulas del presente.</p>"],
-    ["INTERVENCIÓN DEL CORREDOR", `<p>Intervino en la presente operación el corredor inmobiliario ${v(B.corrNombre, "NOMBRE DEL CORREDOR")}, matrícula N° ${v(B.corrMat, "matrícula")}${B.corrInmob ? `, de ${v(B.corrInmob.toUpperCase())}` : ""}. En concepto de honorarios, EL COMPRADOR le abona en este acto el ${v(B.honOf && num(B.honOf, 2), "__")}% más IVA del precio total, y EL VENDEDOR ${B.honProp ? `el ${v(num(B.honProp, 2))}% más IVA del precio total` : "el porcentaje pactado en la autorización de venta"}.</p>`],
+    B.conCorredor && ["INTERVENCIÓN DEL CORREDOR", `<p>Intervino en la presente operación el corredor inmobiliario ${v(B.corrNombre, "NOMBRE DEL CORREDOR")}, matrícula N° ${v(B.corrMat, "matrícula")}${B.corrInmob ? `, de ${v(B.corrInmob.toUpperCase())}` : ""}. En concepto de honorarios, EL COMPRADOR le abona en este acto el ${v(B.honOf && num(B.honOf, 2), "__")}% más IVA del precio total, y EL VENDEDOR ${B.honProp ? `el ${v(num(B.honProp, 2))}% más IVA del precio total` : "el porcentaje pactado en la autorización de venta"}.</p>`],
     B.adicionales && ["CLÁUSULAS ADICIONALES", `<p>${esc(B.adicionales).replace(/\n/g, "<br>")}</p>`],
     ["JURISDICCIÓN Y DOMICILIOS", `<p>Para todos los efectos del presente, LAS PARTES constituyen domicilios especiales en los indicados al comienzo, donde serán válidas todas las notificaciones judiciales y extrajudiciales, y se someten a la jurisdicción de los tribunales ordinarios de ${v(B.jurisdiccion, "departamento judicial")}, con renuncia a cualquier otro fuero o jurisdicción.</p>`]].filter(Boolean);
   const comp = cs.map(c => `${v(c.nombre && c.nombre.toUpperCase(), "NOMBRE Y APELLIDO")}, ${esc(c.tipoDoc || "D.N.I.")} N° ${v(c.doc, "número")}, de estado civil ${v(c.estadoCivil, "estado civil")}, con domicilio en ${v(c.domicilio, "domicilio")}${c.email ? `, y domicilio electrónico ${v(c.email)}` : ""}`).join("; y ");
-  const firmas = () => tabla([firma("VENDEDOR", `P/ ${vendedora}`, fijo(B.vendFirmante, "nombre")), ...cs.map(c => firma("COMPRADOR", fijo(c.nombre, "nombre"), `${esc(c.tipoDoc || "D.N.I.")} ${fijo(c.doc, "número")}`)), firma("CORREDOR", fijo(B.corrNombre, "corredor"), `Mat. ${fijo(B.corrMat, "matrícula")}`)]);
+  const firmas = () => tabla([firma("VENDEDOR", `P/ ${vendedora}`, fijo(B.vendFirmante, "nombre")), ...cs.map(c => firma("COMPRADOR", fijo(c.nombre, "nombre"), `${esc(c.tipoDoc || "D.N.I.")} ${fijo(c.doc, "número")}`)), ...(B.conCorredor ? [firma("CORREDOR", fijo(B.corrNombre, "corredor"), `Mat. ${fijo(B.corrMat, "matrícula")}`)] : [])]);
   return `<section class="dpag"><div class="dmem">${logoPapel()}</div>
 <h2 class="dtit">BOLETO DE COMPRAVENTA</h2>
 <p>Entre ${vendedora}, CUIT ${fijo(D.cuit, "CUIT")}, con domicilio en ${fijo(D.domicilioVendedora, "domicilio de la vendedora")}, representada en este acto por ${v(B.vendFirmante, "NOMBRE DE QUIEN FIRMA")}, D.N.I. N° ${v(B.vendDni, "número")}, en su carácter de ${v(B.vendCaracter, "apoderado / presidente")}, en adelante <b>“EL VENDEDOR”</b>, por una parte; y por la otra ${comp}, en adelante${varios ? ", en conjunto," : ""} <b>“EL COMPRADOR”</b>; convienen en celebrar el presente boleto de compraventa, sujeto a las siguientes cláusulas y condiciones:</p>
 ${cl.map((x, i) => `<p class="dh4">${ORDF[i]} – ${x[0]}:</p>${x[1]}`).join("\n")}
-<div class="dblo"><p>En prueba de conformidad, LAS PARTES firman ${dias(cs.length + 2)} ejemplares de un mismo tenor y a un solo efecto, en ${v(B.lugar, "lugar")}, ${f ? `a los ${f.getDate()} días del mes de ${MESES[f.getMonth()].toLowerCase()} de ${f.getFullYear()}` : h("fecha")}.</p>
+<div class="dblo"><p>En prueba de conformidad, LAS PARTES firman ${dias(cs.length + (B.conCorredor ? 2 : 1))} ejemplares de un mismo tenor y a un solo efecto, en ${v(B.lugar, "lugar")}, ${f ? `a los ${f.getDate()} días del mes de ${MESES[f.getMonth()].toLowerCase()} de ${f.getFullYear()}` : h("fecha")}.</p>
 ${firmas()}</div></section>
 ${plan.length ? `<section class="dpag"><h2 class="dtit">ANEXO I – PLAN DE PAGOS</h2><p>${B.locales.map(l => esc(l.codigo)).join(", ")}, edificio ${fijo(D.emprendimiento || (P() || {}).nombre, "EDIFICIO")}. Comprador: ${esc(cs.map(c => c.nombre).filter(Boolean).join(" y "))}.</p>
 <table class="danexo"><thead><tr><th>Pago</th><th>Vencimiento</th><th>Monto</th><th>Saldo pendiente</th></tr></thead><tbody><tr><td>A la firma del boleto</td><td>${B.fecha ? fmtF(B.fecha) : "—"}</td><td>${ussD(B.anticipo)}</td><td>${ussD(saldo)}</td></tr>${(() => { let q = saldo; return plan.map(c => { q = Math.round((q - c.monto) * 100) / 100; return `<tr><td>Cuota ${c.n} de ${n}</td><td>${fmtF(c.vence)}</td><td>${ussD(c.monto)}</td><td>${ussD(q)}</td></tr>`; }).join(""); })()}<tr><th>Total</th><th></th><th>${ussD(B.precio)}</th><th></th></tr></tbody></table>${firmas()}</section>` : ""}`;
@@ -2765,10 +2803,10 @@ function boletoNuevo(base){ const presu=base.presu||null, c=presu?presu.cond:S.c
   generadorBoleto({nuevo:true,presu,clienteId:base.clienteId||null,ids:base.ids||[],cocheras:((presu&&presu.items||[]).find(i=>i.id==="cochera")||{}).cant||0,pct:+c.anticipoPct||0,codigo:"nuevo",presupuesto:presu?presu.numero:"",cliente:base.cliente||"",precio:0,sena:0,estado:"activa",rs:[],documento:{compradores:primerComprador(base,base.contacto),cuotas:+c.cuotas||0,op:{refuerzo:false,honOf:+c.honorariosPct||S.cond.honorariosPct||""}}}); }
 /* op: operación con su reserva. Mientras la reserva esté activa se puede corregir; firmado, solo se ve e imprime */
 function generadorBoleto(op){
-  const D=(P()||{}).doc||{}, R=op.documento||{}, ro={...OPC_RES(),...(R.op||{})}, ya=op.boleto, editable=op.estado==="activa"&&(can("reservar")||can("firmar_reservas"));
+  const D=(P()||{}).doc||{}, R=op.documento||{}, ro={...OPC_RES(),...(R.op||{}),conCorredor:conCorr(R.op,op.nuevo)}, ya=op.boleto, editable=op.estado==="activa"&&(can("reservar")||can("firmar_reservas"));
   const entregado=op.sena+(ro.refuerzo?+ro.refMonto||0:0), g=$("#gen"); g.hidden=false; document.body.style.overflow="hidden"; g.scrollTop=0;
   const b0={fecha:hoyISO(),lugar:(P()||{}).localidad||"",anticipo:R.anticipo||(R.cuotas?0:entregado),cuotas:R.cuotas||0,primer:masMeses(hoyISO(),1),entregado,medioSaldo:ro.medioSaldo,escrituraDias:ro.escrituraDias||30,posesion:"escritura",multaDiaria:"",escribano:D.escribano||"",escDesigna:ro.escDesigna==="PROPIETARIO"?"VENDEDOR":"COMPRADOR",catastro:D.catastro||"",titulo:D.titulo||"",adicionales:"",
-    ...Object.fromEntries(["estadoActual","altBonos","billetes","vendFirmante","vendDni","vendCaracter","corrInmob","corrNombre","corrMat","honOf","honProp","jurisdiccion"].map(k=>[k,ro[k]])),...(ya||{})};
+    ...Object.fromEntries(["conCorredor","estadoActual","altBonos","billetes","vendFirmante","vendDni","vendCaracter","corrInmob","corrNombre","corrMat","honOf","honProp","jurisdiccion"].map(k=>[k,ro[k]])),...(ya||{})};
   const {inp1,chk1,sel1,txt1}=camposDoc(b0), elegidos=()=>(op.nuevo?[...g.querySelectorAll("#g-locs input:checked")].map(i=>i.value):op.ids).map(i=>S.locales[i]).filter(Boolean), firmado=op.estado==="firmada";
   g.innerHTML=`<div class="gbar"><button id="g-x">← Volver</button><h2>${op.nuevo?"Crear boleto":`Boleto ${esc(op.codigo)}`}</h2><div class="gacc">${op.documento&&!op.nuevo?`<button id="g-res">Ver reserva</button>`:""}<button id="g-imp">Imprimir / PDF</button>${editable?`<button class="prim" id="g-reg">Guardar boleto</button>`:""}</div></div>
   <div class="gcuerpo"><aside class="gpanel" id="g-form">
@@ -2787,7 +2825,7 @@ function generadorBoleto(op){
       ${inp1("escribano","Escribano y registro")}<label for="g-escDesigna">Lo designa</label>${sel1("escDesigna",[["COMPRADOR","El comprador"],["VENDEDOR","La vendedora"]])}
       ${txt1("catastro","Nomenclatura catastral y partida")}${txt1("titulo","Título de la vendedora")}</fieldset>
     <fieldset><legend>Quien firma por la vendedora</legend>${inp1("vendFirmante","Nombre y apellido")}<div class="dos"><div>${inp1("vendDni","DNI")}</div><div>${inp1("vendCaracter","Carácter")}</div></div></fieldset>
-    <fieldset><legend>Corredor público</legend><div class="dos"><div>${inp1("corrNombre","Nombre")}</div><div>${inp1("corrMat","Matrícula")}</div></div>${inp1("corrInmob","Inmobiliaria")}<div class="dos"><div>${inp1("honOf","Honorarios comprador % + IVA","number")}</div><div>${inp1("honProp","Honorarios vendedora % + IVA","number")}</div></div></fieldset>
+    <fieldset><legend>Corredor público</legend>${chk1("conCorredor","Interviene un corredor público")}<p class="muted" id="g-sincorr" style="font-size:12px">Venta directa: el documento sale sin corredor ni honorarios.</p><div id="g-corrcaja"><div class="dos"><div>${inp1("corrNombre","Nombre")}</div><div>${inp1("corrMat","Matrícula")}</div></div>${inp1("corrInmob","Inmobiliaria")}<div class="dos"><div>${inp1("honOf","Honorarios comprador % + IVA","number")}</div><div>${inp1("honProp","Honorarios vendedora % + IVA","number")}</div></div></div></fieldset>
     <details class="fijos"><summary>Cláusulas opcionales</summary>${chk1("altBonos","Alternativa por bonos si se restringe el dólar")}${chk1("billetes","Billetes de USD 100 en buen estado, serie 1996 o posterior")}${chk1("estadoActual","Se entrega en el estado en que se encuentra")}<div class="dos"><div>${inp1("multaDiaria","Multa por día de demora","number")}</div><div>${inp1("jurisdiccion","Tribunales de")}</div></div>${txt1("adicionales","Cláusulas adicionales",3)}</details>
     </fieldset></aside><div class="gvista"><div class="gdoc" id="g-doc-vista"></div></div></div>`;
   let pintar=()=>{}; const leerComps=listaCompradores(g,(ya&&ya.compradores)||R.compradores||[{nombre:op.cliente,tipoDoc:"D.N.I."}],()=>pintar());
@@ -2795,7 +2833,7 @@ function generadorBoleto(op){
   const leer=()=>{ const ls=elegidos(), coch=op.nuevo?Math.max(0,Math.round(+($("#g-coch")||{}).value||0)):ya&&ya.cocheras||R.cocheras||0;
     if(op.nuevo){ if(!precioTocado) $("#g-precio").value=ls.length?ls.reduce((s,l)=>s+(((op.presu&&op.presu.items||[]).find(i=>i.id===l.id)||{}).precio||precioDe(l)||0),0)+coch*cocheraCfg().precio:""; const pr=+$("#g-precio").value||0; if(!antTocado) $("#g-anticipo").value=pr?Math.round(pr*(op.pct||(+$("#g-cuotas").value?70:100))/100):""; }
     return {...leerCampos(g),compradores:leerComps(),precio:op.nuevo?+$("#g-precio").value||0:op.precio,entregado:b0.entregado,cocheras:coch,locales:ls}; };
-  pintar=()=>{ const B=leer(), saldo=B.precio-B.anticipo, pl=cuotasBoleto(B); $("#g-primercaja").hidden=!B.cuotas; $("#g-saldo").textContent=!B.precio?"Elegí al menos una unidad.":`${num(B.anticipo/B.precio*100)}% a la firma · saldo ${usd(saldo)}${pl.length?` en ${pl.length} cuotas de ${usd(pl[0].monto)}`:saldo>0?" a la escritura":""}`; $("#g-doc-vista").innerHTML=docBoletoHTML(B); };
+  pintar=()=>{ const B=leer(), saldo=B.precio-B.anticipo, pl=cuotasBoleto(B); $("#g-primercaja").hidden=!B.cuotas; $("#g-corrcaja").hidden=!B.conCorredor; $("#g-sincorr").hidden=B.conCorredor; $("#g-saldo").textContent=!B.precio?"Elegí al menos una unidad.":`${num(B.anticipo/B.precio*100)}% a la firma · saldo ${usd(saldo)}${pl.length?` en ${pl.length} cuotas de ${usd(pl[0].monto)}`:saldo>0?" a la escritura":""}`; $("#g-doc-vista").innerHTML=docBoletoHTML(B); };
   $("#g-form").addEventListener("input",pintar); $("#g-form").addEventListener("change",pintar); pintar();
   $("#g-x").onclick=cerrarGenerador; if($("#g-res")) $("#g-res").onclick=()=>generadorReserva({ids:op.ids.map(String),reserva:op});
   $("#g-imp").onclick=()=>{ const B=leer(); imprimirDoc(documentoLegal(`Boleto ${B.locales.map(l=>l.codigo).join("-")} ${B.compradores[0].nombre}`,docBoletoHTML(B))); };
